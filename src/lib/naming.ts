@@ -1,11 +1,11 @@
 // Reine Funktionen für Namen, Sortierung und Nummerierung (getestet in naming.test.ts).
 
-const collator = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
-
-/** Natürliche Sortierung: 2.png vor 10.png, Gross/Klein egal. */
-export function naturalCompare(a: string, b: string): number {
-  return collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0);
-}
+// Natürliche Sortierung (2.png vor 10.png, Gross/Klein egal) und „Originalname“ in der Beschreibung kommen aus
+// der gemeinsamen Datei mit dem Nacht-Job – so sortieren und benennen App und Server garantiert gleich.
+export {
+  describeOriginal as withOriginalName,
+  naturalCompare,
+} from "../../supabase/functions/_shared/aufzaehlung";
 
 export function splitExt(name: string): { base: string; ext: string } {
   const i = name.lastIndexOf(".");
@@ -64,14 +64,4 @@ export function validFolderName(name: string): string | null {
   if (n.includes("/")) return "Der Name darf kein „/“ enthalten";
   if (n.length > 200) return "Name ist zu lang";
   return null;
-}
-
-/**
- * Beschreibung beim Umbenennen: „Originalname: …“ festhalten. Steht schon ein Originalname drin (früher
- * umbenannt), bleibt er – das ist der echte. Eigene Beschreibungen bleiben, die Zeile kommt dazu.
- */
-export function withOriginalName(description: string | null | undefined, original: string): string {
-  const d = (description ?? "").trimEnd();
-  if (/^Originalname: /m.test(d)) return d;
-  return d ? `${d}\nOriginalname: ${original}` : `Originalname: ${original}`;
 }

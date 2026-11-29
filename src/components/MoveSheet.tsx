@@ -70,6 +70,7 @@ export default function MoveSheet({
     [content, current.key, items, conflictMode],
   );
   const count = (s: string) => plan.filter((e) => e.status === s).length;
+  const between = plan.filter((e) => e.status === "move" && e.reason === "dazwischen").length;
   // Ordner: nicht in sich selbst, und wenn sie schon hier liegen, bleiben sie
   const parentOf = (k: string) => k.split("/").slice(0, -1).join("/");
   const folderTodo = folders.filter((f) => parentOf(f.key) !== current.key);
@@ -107,7 +108,7 @@ export default function MoveSheet({
   useEffect(() => {
     if (!target || autoTried.current || phase !== "pick" || !content || !current.key) return;
     autoTried.current = true;
-    if (!sealed && total > 0 && conflictsIfSkip === 0 && count("limit") === 0 && merging.length === 0) void run();
+    if (!sealed && total > 0 && conflictsIfSkip === 0 && between === 0 && count("limit") === 0 && merging.length === 0) void run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content, current.key, phase]);
 
@@ -183,7 +184,7 @@ export default function MoveSheet({
             path: childPath(current.path, name),
           });
           if (e.renamed) {
-            logs.push({ kind: "rename", message: `„${e.item.name}“ → „${e.targetName}“ (Namenskonflikt beim Verschieben)` });
+            logs.push({ kind: "rename", message: `„${e.item.name}“ → „${e.targetName}“ (${e.reason === "dazwischen" ? "stünde zwischen den Nummern" : "Namenskonflikt beim Verschieben"})` });
           }
         } catch (err) {
           errors.push(`${e.item.name}: ${err instanceof Error ? err.message : String(err)}`);
@@ -295,6 +296,12 @@ export default function MoveSheet({
                         Mit „Foto_Datum“-Namen verschieben
                       </label>
                     </div>
+                  )}
+                  {between > 0 && (
+                    <p className="faint small" style={{ margin: 0 }}>
+                      {between} Foto{between === 1 ? " stünde" : "s stünden"} dort zwischen den Nummern und{" "}
+                      {between === 1 ? "bekommt" : "bekommen"} „Foto_“ vorne dran.
+                    </p>
                   )}
                   {count("limit") > 0 && (
                     <div className="banner warn" style={{ margin: 0, width: "100%" }}>

@@ -1,5 +1,6 @@
 // Upload-Plan: Duplikate, 15-GB-Grenze, Nummerierung, Zahlen-Schutz und Namenskonflikte.
-import { naturalCompare, protectedName, pureNumber, splitExt } from "./naming";
+import { isInTheWay, numberRange, outOfTheWayName } from "../../supabase/functions/_shared/aufzaehlung";
+import { protectedName, pureNumber, splitExt } from "./naming";
 
 export const FOLDER_LIMIT_BYTES = 15 * 1024 ** 3;
 
@@ -134,24 +135,18 @@ export function planUpload(input: PlanInput): PlanEntry[] {
     taken.add(e.targetName.toLowerCase());
   }
 
-  // 4. Nicht angetippte Fotos, die sonst zwischen den neuen Nummern stünden
-  //    (z. B. „9MDID_JJD.png“ zwischen 9.png und 10.png), bekommen „Foto_“ vorne dran.
-  const numbered = entries.filter((e) => e.status === "upload" && e.renamed === "reihenfolge").map((e) => e.targetName);
-  if (numbered.length) {
-    numbered.sort(naturalCompare);
-    const lo = numbered[0];
-    const hi = numbered[numbered.length - 1];
-    for (const e of entries) {
-      if (e.status !== "upload" || e.renamed === "reihenfolge") continue;
-      if (naturalCompare(lo, e.targetName) >= 0 || naturalCompare(e.targetName, hi) >= 0) continue;
-      const { base, ext } = splitExt(e.targetName);
-      let name = `Foto_${base}${ext}`;
-      for (let i = 2; taken.has(name.toLowerCase()); i++) name = `Foto_${base}_${i}${ext}`;
-      taken.delete(e.targetName.toLowerCase());
-      taken.add(name.toLowerCase());
-      e.targetName = name;
-      e.renamed = "dazwischen";
-    }
+  // 4. Aufzählungs-Schutz (Regel 16): Fotos ohne reine Zahl, die sonst zwischen den Nummern stünden –
+  //    den schon vorhandenen im Zielordner (alle Konten) und den neu vergebenen –, bekommen „Foto_“ vorne dran.
+  //    Beispiel: Ordner mit 1.png … 50.png, Upload „12_Tafel.png“ → „Foto_12_Tafel.png“ (hinter allen Zahlen).
+  const range = numberRange([
+    ...input.existingNames,
+    ...entries.filter((e) => e.status === "upload" && e.renamed === "reihenfolge").map((e) => e.targetName),
+  ]);
+  for (const e of entries) {
+    if (e.status !== "upload" || e.renamed === "reihenfolge" || !isInTheWay(e.targetName, range)) continue;
+    taken.delete(e.targetName.toLowerCase());
+    e.targetName = outOfTheWayName(e.targetName, taken);
+    e.renamed = "dazwischen";
   }
   return entries;
 }

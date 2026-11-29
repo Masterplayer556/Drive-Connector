@@ -38,3 +38,13 @@ describe("planSort", () => {
     expect(planSort([], [f("o1", "5a.png")])).toEqual([]);
   });
 });
+
+describe("planSort – Aufzählungs-Schutz (Regel 16)", () => {
+  it("räumt beim Sortieren auch Fotos zwischen den schon vorhandenen Nummern auf", () => {
+    const r = planSort([f("a", "IMG_1.png")], [f("o1", "1.png"), f("o2", "5.png"), f("o3", "2_alt.png"), f("o4", "Urlaub.png")]);
+    expect(r.map((x) => [x.from, x.to, x.reason])).toEqual([
+      ["IMG_1.png", "6.png", "nummer"],
+      ["2_alt.png", "Foto_2_alt.png", "dazwischen"],
+    ]);
+  });
+});

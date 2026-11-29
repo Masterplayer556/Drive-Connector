@@ -12,6 +12,7 @@ import { supabase } from "../lib/supabase";
 import type { Account } from "../lib/types";
 import { THEMES } from "../lib/theme";
 import { lastSealReport, sealSummary } from "../lib/health";
+import { guardSummary, lastGuardReport } from "../lib/aufzaehlungCheck";
 import { buildInventoryZip, saveFile } from "../lib/inventory";
 import { useThemeId } from "../lib/useTheme";
 import { offlineFolders } from "../lib/offline";
@@ -145,6 +146,7 @@ export default function MehrView({ session, accounts }: { session: Session; acco
   const [offlineOpen, setOfflineOpen] = useState(false);
   const offline = offlineFolders();
   const [seal] = useState(lastSealReport);
+  const [guard] = useState(lastGuardReport);
   const [exporting, setExporting] = useState<string | null>(null);
   const [exportFile, setExportFile] = useState<File | null>(null);
 
@@ -276,6 +278,13 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           title="Duplikate"
           sub="Doppelte Fotos finden und aufräumen"
           onClick={() => navigate("duplikate")}
+        />
+        <Item
+          icon="sortNum"
+          bg={guard && guard.total ? "linear-gradient(135deg,#fbbf24,#f97316)" : "linear-gradient(135deg,#a78bfa,#6366f1)"}
+          title="Aufzählungen"
+          sub={guard ? guardSummary(guard) : "Nichts drängt sich zwischen deine Nummern – nachts geprüft"}
+          onClick={() => navigate("aufzaehlung")}
         />
         <Item
           icon="sparkles"

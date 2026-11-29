@@ -16,6 +16,8 @@ import { haptic } from "../lib/haptic";
 import { useKeepAwake } from "../lib/wakelock";
 import { movePathPrefs } from "../lib/folders";
 import { cachedFolder, invalidateAll, invalidateFolder, loadFolder, patchFolder, prefetchFolder } from "../lib/cache";
+import { guardFolder } from "../lib/aufzaehlung";
+import { moveOutOfTheWay } from "../lib/aufzaehlungCheck";
 import { countSubtreeFiles, fetchBigFolders, fetchDuplicates, fetchStats, fetchSubtreeFiles, syncAccounts, writeLog } from "../lib/db";
 import { suggestRemoval } from "../lib/duplicates";
 import { isScrollLocked } from "../lib/scrollLock";
@@ -462,6 +464,38 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
     }
   };
 
+  // Aufzählungs-Schutz (Regel 16): stehen hier Fotos zwischen den Nummern (z. B. über die Drive-App dazugekommen)?
+  const inTheWay = useMemo(
+    () => (content && !content.offlineAt && current.key ? guardFolder(content.files) : []),
+    [content, current.key],
+  );
+  const [guardBusy, setGuardBusy] = useState(false);
+  const fixInTheWay = async () => {
+    const n = inTheWay.length;
+    const ok = await ui.confirm({
+      title: `${n} Foto${n === 1 ? "" : "s"} aus der Aufzählung nehmen?`,
+      message:
+        inTheWay
+          .slice(0, 3)
+          .map((r) => `„${r.from}“ → „${r.to}“`)
+          .join(", ") +
+        (n > 3 ? ` und ${n - 3} weitere` : "") +
+        ". Danach stehen sie hinter allen Nummern, der alte Name bleibt in der Beschreibung.",
+      confirmLabel: "Umbenennen",
+    });
+    if (!ok) return;
+    setGuardBusy(true);
+    try {
+      const r = await moveOutOfTheWay([{ key: current.key, path: current.path, renames: inTheWay }]);
+      if (r.errors.length) ui.toast(`${r.errors.length} fehlgeschlagen: ${r.errors[0]}`, "error");
+      else ui.toast(`${r.renamed} Foto${r.renamed === 1 ? "" : "s"} umbenannt`, "ok");
+    } finally {
+      setGuardBusy(false);
+      invalidateFolder(current.key);
+      reload();
+    }
+  };
+
   const toggle = (f: Item) =>
     setSelected((s) => {
       const n = new Set(s);
@@ -664,6 +698,15 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
                     onLongPress={setActionFolder}
                     select={selectMode ? { keys: selectedFolders, toggle: toggleFolder } : undefined}
                   />
+                )}
+                {inTheWay.length > 0 && !selectMode && (
+                  <button className="banner warn pressable" disabled={guardBusy} onClick={fixInTheWay}>
+                    {guardBusy ? <span className="spinner" /> : <Icon name="sortNum" size={18} />}
+                    <span>
+                      {inTheWay.length} Foto{inTheWay.length === 1 ? " steht" : "s stehen"} zwischen deinen Nummern – antippen
+                      zum Aufräumen
+                    </span>
+                  </button>
                 )}
                 {files.length > 0 && (
                   <>

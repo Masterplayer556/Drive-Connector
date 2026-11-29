@@ -161,3 +161,47 @@ describe("Duplikate trotzdem hochladen", () => {
     expect(r.map((e) => e.status)).toEqual(["upload", "upload", "upload"]);
   });
 });
+
+describe("Aufzählungs-Schutz beim Upload (Regel 16)", () => {
+  it("Fotos, die zwischen vorhandene Nummern rutschen würden, bekommen „Foto_“ vorne dran", () => {
+    const r = planUpload({
+      ...base,
+      existingNames: ["1.png", "2.png", "50.png", "IMG_7.png"],
+      files: [f("a", "12_Tafel.png"), f("b", "IMG_8.png"), f("c", "50a.png"), f("d", "3 (1).jpg")],
+    });
+    expect(r.map((e) => [e.targetName, e.renamed])).toEqual([
+      ["Foto_12_Tafel.png", "dazwischen"],
+      ["IMG_8.png", null],
+      ["50a.png", null],
+      ["Foto_3 (1).jpg", "dazwischen"],
+    ]);
+    expect(summarize(r)).toMatchObject({ renamed: 2 });
+  });
+
+  it("ohne Nummern im Ordner bleibt alles, wie es ist", () => {
+    const r = planUpload({ ...base, existingNames: ["Blatt.png"], files: [f("a", "12_Tafel.png")] });
+    expect(r[0]).toMatchObject({ targetName: "12_Tafel.png", renamed: null });
+  });
+
+  it("neuer Name kollidiert nicht mit vorhandenen Fotos", () => {
+    const r = planUpload({ ...base, existingNames: ["1.png", "9.png", "Foto_5a.png"], files: [f("a", "5a.png")] });
+    expect(r[0].targetName).toBe("Foto_5a_2.png");
+  });
+
+  it("Reihenfolge-Upload: Bereich umfasst vorhandene und neue Nummern", () => {
+    const r = planUpload({
+      ...base,
+      orderMode: true,
+      order: ["a", "b"],
+      startNumber: 51,
+      existingNames: ["1.png", "50.png"],
+      files: [f("a", "x.png"), f("b", "y.png"), f("c", "20b.png"), f("d", "51 alt.png")],
+    });
+    expect(r.map((e) => e.targetName)).toEqual(["51.png", "52.png", "Foto_20b.png", "Foto_51 alt.png"]);
+  });
+
+  it("Duplikate und übersprungene Fotos werden nicht umbenannt", () => {
+    const r = planUpload({ ...base, existingNames: ["1.png", "9.png"], knownMd5: new Set(["d"]), files: [f("a", "5a.png", 1, "d")] });
+    expect(r[0]).toMatchObject({ status: "duplicate", targetName: "5a.png", renamed: null });
+  });
+});

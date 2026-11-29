@@ -1,7 +1,9 @@
 // Nächtlicher Job (#13), gestartet von pg_cron in der Datenbank:
-// alle Konten abgleichen, Papierkorb nach Einstellung leeren, abgelaufene Teilen-Links entfernen,
-// Speicherverlauf für die Statistik festhalten. Zugang nur mit dem Geheimnis aus der Datenbank.
+// alle Konten abgleichen, Aufzählungen prüfen (Regel 16), Papierkorb nach Einstellung leeren,
+// abgelaufene Teilen-Links entfernen, Speicherverlauf für die Statistik festhalten.
+// Zugang nur mit dem Geheimnis aus der Datenbank.
 import { adminClient } from "../_shared/auth.ts";
+import { describeOriginal, guardFolder } from "../_shared/aufzaehlung.ts";
 import { DRIVE, getAccessToken, gfetch } from "../_shared/google.ts";
 import { errorResponse, HttpError, json } from "../_shared/http.ts";
 import { runRebalance } from "../_shared/rebalance.ts";
@@ -34,9 +36,12 @@ Deno.serve(async (req) => {
     let changed = 0;
     const failed: string[] = [];
     const unfinished: string[] = [];
+    // Konten, deren Index heute Nacht nicht ganz aktuell ist – dort benennt der Aufzählungs-Schutz nichts um
+    const stale = new Set<string>();
     for (const acc of (accounts ?? []) as Account[]) {
       if (timeLeft() < 20_000) {
         failed.push(`${acc.email}: übersprungen (Zeitlimit)`);
+        stale.add(acc.id);
         continue;
       }
       try {
@@ -45,17 +50,48 @@ Deno.serve(async (req) => {
           log: (m) => step(`${acc.email}: ${m}`),
         });
         changed += r.changed;
-        if (r.more) unfinished.push(acc.email);
+        if (r.more) {
+          unfinished.push(acc.email);
+          stale.add(acc.id);
+        }
         step(`Abgleich ${acc.email}: ${r.mode}, ${r.changed} Änderungen`);
       } catch (e) {
         failed.push(`${acc.email}: ${e instanceof Error ? e.message : String(e)}`);
+        stale.add(acc.id);
       }
     }
+    step("Abgleich fertig");
+    // Fehlt die Spalte order_guard noch (Migration nicht eingespielt), nicht auch das Papierkorb-Leeren verlieren
+    let { data: settings, error: settingsError } = await admin
+      .from("settings")
+      .select("trash_auto_days, order_guard")
+      .eq("owner_id", ownerId)
+      .maybeSingle();
+    if (settingsError) {
+      const r = await admin.from("settings").select("trash_auto_days").eq("owner_id", ownerId).maybeSingle();
+      settings = r.data ? { ...r.data, order_guard: null } : null;
+    }
+
+    // 1b. Aufzählungs-Schutz (Regel 16): in jedem Ordner mit Nummern prüfen, ob Fotos ohne reine Zahl
+    //     zwischen den Nummern stehen – und sie mit „Foto_“ vorne aus dem Weg nehmen (oder nur melden).
+    let guardRenamed = 0;
+    let guardFound = 0;
+    let guardSkipped = 0;
+    if (timeLeft() > 40_000) {
+      try {
+        const r = await guardAufzaehlungen(admin, ownerId, settings?.order_guard === "melden", stale, () => timeLeft() > 30_000);
+        guardRenamed = r.renamed;
+        guardFound = r.found;
+        guardSkipped = r.skipped;
+        failed.push(...r.errors);
+      } catch (e) {
+        failed.push(`Aufzählungen: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    step("Aufzählungen fertig");
 
     // 2. Papierkorb nach Einstellung leeren
-    step("Abgleich fertig");
     let purged = 0;
-    const { data: settings } = await admin.from("settings").select("trash_auto_days").eq("owner_id", ownerId).maybeSingle();
     if (settings?.trash_auto_days) {
       const cutoff = Date.now() - settings.trash_auto_days * 86_400_000;
       for (const acc of (accounts ?? []) as Account[]) {
@@ -182,6 +218,11 @@ Deno.serve(async (req) => {
     });
 
     const parts = [`${changed} Änderungen`];
+    if (guardRenamed) parts.push(`${guardRenamed} Foto${guardRenamed === 1 ? "" : "s"} aus Aufzählungen genommen`);
+    if (guardFound > guardRenamed) {
+      const open = guardFound - guardRenamed;
+      parts.push(`${open} Foto${open === 1 ? " steht" : "s stehen"} zwischen Nummern${guardSkipped ? " (Konto nicht ganz abgeglichen)" : ""}`);
+    }
     if (purged) parts.push(`${purged} aus dem Papierkorb gelöscht`);
     if (expired) parts.push(`${expired} abgelaufene Links entfernt`);
     if (rebalanceMore) parts.push("Rebalancing läuft weiter");
@@ -194,8 +235,111 @@ Deno.serve(async (req) => {
     });
 
     step("fertig");
-    return json({ changed, purged, expired, failed, unfinished, ms: Date.now() - started });
+    return json({ changed, guardRenamed, guardFound, purged, expired, failed, unfinished, ms: Date.now() - started });
   } catch (e) {
     return errorResponse(e);
   }
 });
+
+type Admin = ReturnType<typeof adminClient>;
+
+interface GuardRow {
+  account_id: string;
+  drive_id: string;
+  name: string;
+  parent_key: string;
+  path: string;
+  description: string | null;
+}
+
+/**
+ * Aufzählungs-Schutz für alle Ordner. `reportOnly` = nur melden (Einstellung „Nur melden“).
+ * Ordner mit einem Teil in einem nicht ganz abgeglichenen Konto werden nur gezählt, nicht umbenannt
+ * (sonst könnte ein noch unbekannter Name doppelt vergeben werden).
+ */
+async function guardAufzaehlungen(
+  admin: Admin,
+  ownerId: string,
+  reportOnly: boolean,
+  stale: Set<string>,
+  hasTime: () => boolean,
+): Promise<{ found: number; renamed: number; skipped: number; errors: string[] }> {
+  // Alle Fotos aus Ordnern mit Nummern, seitenweise
+  const rows: GuardRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.rpc("numbered_folder_files", { p_owner: ownerId }).range(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...((data ?? []) as GuardRow[]));
+    if (!data || data.length < 1000) break;
+  }
+  const byFolder = new Map<string, GuardRow[]>();
+  for (const r of rows) {
+    const list = byFolder.get(r.parent_key);
+    if (list) list.push(r);
+    else byFolder.set(r.parent_key, [r]);
+  }
+
+  let found = 0;
+  let renamed = 0;
+  let skipped = 0;
+  const errors: string[] = [];
+  const logs: { owner_id: string; kind: string; message: string; details: unknown }[] = [];
+  const report: string[] = [];
+  const tokens = new Map<string, string>();
+
+  for (const files of byFolder.values()) {
+    const steps = guardFolder(files);
+    if (!steps.length) continue;
+    found += steps.length;
+    const folder = files[0].path.replace(/\/[^/]*$/, "");
+    if (reportOnly || files.some((f) => stale.has(f.account_id))) {
+      if (!reportOnly) skipped += steps.length;
+      report.push(`${folder}: ${steps.map((s) => s.from).slice(0, 10).join(", ")}${steps.length > 10 ? " …" : ""}`);
+      continue;
+    }
+    for (const s of steps) {
+      if (!hasTime()) break;
+      try {
+        let token = tokens.get(s.file.account_id);
+        if (!token) {
+          token = (await getAccessToken(admin, s.file.account_id)).token;
+          tokens.set(s.file.account_id, token);
+        }
+        const description = describeOriginal(s.file.description, s.from);
+        await gfetch(token, `${DRIVE}/files/${s.file.drive_id}?fields=id`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: s.to, description }),
+        });
+        // Index gleich nachführen (der nächste Abgleich bestätigt es)
+        await admin
+          .from("items")
+          .update({ name: s.to, path: `${s.file.path.replace(/\/[^/]*$/, "")}/${s.to}`, description })
+          .eq("account_id", s.file.account_id)
+          .eq("drive_id", s.file.drive_id);
+        renamed++;
+        logs.push({
+          owner_id: ownerId,
+          kind: "rename",
+          message: `„${s.from}“ → „${s.to}“ (stand zwischen den Nummern, Nacht-Job)`,
+          details: { ordner: folder },
+        });
+      } catch (e) {
+        errors.push(`Aufzählung ${folder}/${s.from}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  }
+
+  for (let i = 0; i < logs.length; i += 200) await admin.from("activity_log").insert(logs.slice(i, i + 200));
+  if (report.length) {
+    await admin.from("activity_log").insert({
+      owner_id: ownerId,
+      kind: "check",
+      message: reportOnly
+        ? `Aufzählungen geprüft: ${found} Foto${found === 1 ? " steht" : "s stehen"} zwischen den Nummern (nur gemeldet)`
+        : `Aufzählungen: ${skipped} Foto${skipped === 1 ? "" : "s"} nicht umbenannt – Konto nicht ganz abgeglichen, nächste Nacht erneut`,
+      details: { ordner: report.slice(0, 50) },
+    });
+  }
+  return { found, renamed, skipped, errors };
+}
