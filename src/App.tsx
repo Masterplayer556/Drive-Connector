@@ -34,6 +34,7 @@ const RegalView = lazy(() => import("./views/RegalView"));
 const LinksView = lazy(() => import("./views/LinksView"));
 const DesignView = lazy(() => import("./views/DesignView"));
 const AbschottungView = lazy(() => import("./views/AbschottungView"));
+const AufzaehlungView = lazy(() => import("./views/AufzaehlungView"));
 const PlatzView = lazy(() => import("./views/PlatzView"));
 const AiIndexer = lazy(() => import("./ai/AiIndexer")); // KI-SUCHE
 
@@ -185,7 +186,7 @@ function Shell() {
     );
   }
 
-  const active = ["einrichtung", "duplikate", "papierkorb", "favoriten", "statistik", "links", "regal", "design", "pruefung", "platz"].includes(route.name)
+  const active = ["einrichtung", "duplikate", "papierkorb", "favoriten", "statistik", "links", "regal", "design", "pruefung", "platz", "aufzaehlung"].includes(route.name)
     ? "mehr"
     : route.name;
   const activeIndex = Math.max(0, TABS.findIndex((t) => t.name === active));
@@ -245,6 +246,7 @@ function Shell() {
             {route.name === "links" && <LinksView accounts={accounts} />}
             {route.name === "design" && <DesignView />}
             {route.name === "pruefung" && <AbschottungView />}
+            {route.name === "aufzaehlung" && <AufzaehlungView />}
             {route.name === "platz" && <PlatzView />}
           </Suspense>
         </ErrorBoundary>

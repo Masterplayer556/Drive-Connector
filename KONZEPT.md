@@ -61,7 +61,7 @@ Konto B:  Archiv/Mathe/   41.png … 60.png   ┴─►  Frontend:  Archiv/Mathe
 Ordner verschiedener Konten werden über den Pfad zusammengeführt. Oberste Ebene: `Archiv/`, `Privat/` und `Claude/`.
 
 ### Regel 2 – Dateien bleiben in ihrem Ordner, kein automatisches Umbenennen
-- Die App benennt **nie von sich aus** um. Ausnahmen sind nur Regel 11, 12 und 14.
+- Die App benennt **nie von sich aus** um. Ausnahmen sind nur Regel 11, 12, 14 und 16.
 - Beim Verschieben zwischen Konten bleibt der Name 1:1 erhalten.
 - **Namenskonflikt** (z. B. zweites `1.png` im selben Ordner): Die App hängt nichts an, sondern stoppt und fragt nach – „überspringen“ oder „mit `Foto_Datum`-Namen hochladen“.
 
@@ -140,7 +140,7 @@ Ordner können gesperrt werden. Gesperrte Ordner werden **nie** verschoben oder 
 - Schalter **„Reihenfolge festlegen“** beim Upload.
 - Fotos werden in der gewünschten Reihenfolge angetippt (Badges ① ② ③) oder per Drag & Drop sortiert.
 - **Nur angetippte Fotos werden nummeriert**, die übrigen behalten ihren Namen (Zahlen-Schutz und Namenskonflikt gelten für sie wie sonst).
-- Nicht angetippte Fotos, die sonst zwischen den neuen Nummern stünden (z. B. `9MDID_JJD.png` zwischen `9.png` und `10.png`), bekommen `Foto_` vorne dran.
+- Fotos ohne reine Zahl, die sonst zwischen den Nummern stünden (z. B. `9MDID_JJD.png` zwischen `9.png` und `10.png`), bekommen `Foto_` vorne dran – das gilt für die neuen **und** die schon vorhandenen Nummern im Ordner (Regel 16).
 - Die App sucht die **höchste reine Zahl** im Zielordner (über alle Konten-Hälften) und zählt weiter, **ohne führende Nullen**: `0080.png` → `81.png`, `82.png` …
 - Ohne nummerierte Dateien im Ordner: Start bei `1`.
 - Dateiendung bleibt erhalten. Originalname wird in der Google-Beschreibung der Datei gespeichert.
@@ -151,7 +151,7 @@ Ordner können gesperrt werden. Gesperrte Ordner werden **nie** verschoben oder 
 1. Dateien im Ordner markieren → **Sortieren**.
 2. Mini-Menü mit Vorschaubildern, Reihenfolge durch Antippen festlegen. **Nur angetippte Fotos werden nummeriert**, die übrigen behalten ihren Namen.
 3. Die App sucht die höchste reine Zahl im Ordner (die angetippten Dateien zählen nicht mit) und zählt weiter, ohne führende Nullen.
-   Fotos, die sonst zwischen den neuen Nummern stünden (z. B. `9MDID_JJD.png` zwischen `9.png` und `10.png`), bekommen `Foto_` vorne dran und rutschen hinter alle Zahlen.
+   Fotos, die sonst zwischen den Nummern stünden – den neuen und den schon vorhandenen (z. B. `9MDID_JJD.png` zwischen `9.png` und `10.png`) –, bekommen `Foto_` vorne dran und rutschen hinter alle Zahlen (Regel 16).
 4. Vorschau („`IMG_4821.jpg` → `81.jpg`“), Umbenennen erst nach Bestätigung.
 5. Originalname wird in der Beschreibung gespeichert, Eintrag im Protokoll.
 
@@ -179,6 +179,23 @@ Ein einzelner Riesen-Download (z. B. 10 GB auf einmal) ist auf dem iPhone nicht 
 - Upload ausschliesslich über die Foto-Auswahl.
 - Ein einzelnes Foto ist nie zu gross für ein Konto.
 - Grössenordnung: ca. 2–4 MB pro Foto → 60 GB ≈ 15'000–25'000 Fotos.
+
+### Regel 16 – Aufzählungs-Schutz
+In einem Ordner mit nummerierten Fotos (`1.png`, `2.png` … – reine Zahlen) darf sich nichts **zwischen** die Nummern schieben.
+- „Dazwischen“ heisst: in der Ordner-Sortierung nach der ersten und vor der letzten reinen Zahl, über alle Konten-Hälften.
+  Beispiele bei `1.png` … `50.png`: `12_Tafel.png`, `12 (1).png`, `12.5.png`, `3a.jpg`. Nicht betroffen: `IMG_4821.jpg`, `50a.png`
+  (hinter der letzten Zahl), `_Titel.png` (vor der ersten), `2024-05-01 Tafel.png` (2024 liegt hinter 50).
+- Lösung: `Foto_` vorne dran (`12_Tafel.png` → `Foto_12_Tafel.png`), bei Gleichstand `_2`, `_3` … – damit steht es hinter allen Zahlen.
+  Originalname in der Beschreibung, Eintrag im Protokoll.
+- **Sofort** beim Hochladen (auch automatische Ablage), beim **Verschieben** in einen Ordner (Hinweis im Verschieben-Dialog;
+  per Ziehen wird dann nicht mehr ohne Rückfrage verschoben) und beim **Sortieren** (räumt dabei den ganzen Ordner auf).
+- **Im Ordner**: Stehen dort schon Fotos dazwischen (z. B. über die Google-Drive-App hochgeladen), zeigt die App einen Hinweis
+  mit Umbenennen-Knopf (mit Rückgängig).
+- **Nachts** prüft der Nacht-Job **jeden Ordner** mit Nummern und benennt solche Fotos selbst um. Einstellbar unter
+  Mehr → Aufzählungen: „Automatisch umbenennen“ (Standard) oder „Nur melden“ (`settings.order_guard`).
+  Ordner mit einem Teil in einem Konto, dessen Abgleich in dieser Nacht nicht fertig wurde, werden nur gemeldet (nächste Nacht erneut).
+- Mehr → Aufzählungen: Prüfung aller Ordner auf Knopfdruck, Liste „alt → neu“ pro Ordner, „Alle umbenennen“.
+- Dieselbe Regel (eine gemeinsame Datei `supabase/functions/_shared/aufzaehlung.ts`) nutzen App und Nacht-Job.
 
 ### Protokoll
 Die App führt ein einsehbares Protokoll (filterbar) über Uploads, Umbenennungen, Löschungen, Rebalancing und Fehler, jeweils mit Datum.

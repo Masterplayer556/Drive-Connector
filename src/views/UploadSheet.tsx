@@ -39,7 +39,7 @@ const NEWEST_KEY = "drivepool.upload.neuesteZuerst";
 const REASON: Record<string, string> = {
   reihenfolge: "Reihenfolge",
   zahlenschutz: "Zahlen-Schutz",
-  dazwischen: "lag zwischen den Nummern",
+  dazwischen: "stünde zwischen den Nummern",
   konflikt: "Namenskonflikt",
 };
 

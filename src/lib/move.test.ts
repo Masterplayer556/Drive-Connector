@@ -30,3 +30,22 @@ describe("planMove", () => {
     expect(r.map((e) => e.status)).toEqual(["move", "limit"]);
   });
 });
+
+describe("planMove – Aufzählungs-Schutz (Regel 16)", () => {
+  it("Fotos, die im Ziel zwischen den Nummern stünden, bekommen „Foto_“ vorne dran", () => {
+    const r = planMove({ ...base, existingNames: ["1.png", "30.png"], items: [it_("12_Tafel.png"), it_("IMG_1.png"), it_("31.png")] });
+    expect(r.map((e) => [e.targetName, e.reason ?? null])).toEqual([
+      ["Foto_12_Tafel.png", "dazwischen"],
+      ["IMG_1.png", null],
+      ["31.png", null],
+    ]);
+    expect(r[0].renamed).toBe(true);
+  });
+  it("mitverschobene Zahlen-Fotos zählen zur Aufzählung", () => {
+    const r = planMove({ ...base, existingNames: [], items: [it_("1.png"), it_("10.png"), it_("5b.png")] });
+    expect(r[2]).toMatchObject({ targetName: "Foto_5b.png", reason: "dazwischen" });
+  });
+  it("ohne Nummern im Ziel bleibt der Name", () => {
+    expect(planMove({ ...base, existingNames: ["a.png"], items: [it_("5b.png")] })[0]).toMatchObject({ targetName: "5b.png", renamed: false });
+  });
+});

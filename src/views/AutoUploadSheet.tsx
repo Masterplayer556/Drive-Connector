@@ -194,7 +194,7 @@ export default function AutoUploadSheet({
           logs.push({ kind: "upload", message: `${mediaCount(countMedia(filesOf(r.uploaded.map((u) => u.id))), "Fotos/Videos")} nach „${g.target.path}“ abgelegt (automatisch)` });
         }
         for (const u of r.uploaded.filter((x) => x.renamed)) {
-          logs.push({ kind: "rename", message: `„${u.originalName}“ → „${u.targetName}“ (${u.renamed === "zahlenschutz" ? "Zahlen-Schutz" : "Namenskonflikt"})`, details: { ordner: g.target.path } });
+          logs.push({ kind: "rename", message: `„${u.originalName}“ → „${u.targetName}“ (${u.renamed === "zahlenschutz" ? "Zahlen-Schutz" : u.renamed === "dazwischen" ? "stand zwischen den Nummern" : "Namenskonflikt"})`, details: { ordner: g.target.path } });
         }
         for (const c of r.createdFolders) logs.push({ kind: "folder", message: `Ordner „${c.path}“ angelegt` });
       } catch (e) {

@@ -290,6 +290,7 @@ export async function ignoreLook(key: string, parentKeys: string[]): Promise<voi
 
 export interface Settings {
   trash_auto_days: number | null;
+  order_guard?: GuardMode | null;
 }
 
 export async function fetchSettings(): Promise<Settings> {
@@ -306,6 +307,36 @@ export async function saveSettings(patch: Partial<Settings>): Promise<void> {
     .from("settings")
     .upsert({ owner_id, ...patch, updated_at: new Date().toISOString() }, { onConflict: "owner_id" });
   if (error) throw new Error(error.message);
+}
+
+// ---------------------------------------------------------------------------
+// Aufzählungs-Schutz (Regel 16)
+// ---------------------------------------------------------------------------
+export type GuardMode = "auto" | "melden";
+
+/** Nachts automatisch umbenennen (Standard) oder nur melden? */
+export async function fetchGuardMode(): Promise<GuardMode> {
+  const { data, error } = await supabase.from("settings").select("order_guard").maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.order_guard === "melden" ? "melden" : "auto";
+}
+
+export async function saveGuardMode(mode: GuardMode): Promise<void> {
+  await saveSettings({ order_guard: mode === "auto" ? null : mode });
+}
+
+export interface GuardRow {
+  account_id: string;
+  drive_id: string;
+  name: string;
+  parent_key: string;
+  path: string;
+  description: string | null;
+}
+
+/** Alle Fotos aus Ordnern mit mindestens einem Zahlen-Foto (die Datenbank sucht die Ordner heraus). */
+export function fetchNumberedFolderFiles(): Promise<GuardRow[]> {
+  return fetchAll<GuardRow>((from, to) => supabase.rpc("numbered_folder_files").range(from, to));
 }
 
 /** Alle Fotos in einem Ordner und seinen Unterordnern (für ZIP-Download). */
