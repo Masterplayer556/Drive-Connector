@@ -184,8 +184,8 @@ describe("Aufzählungs-Schutz beim Upload (Regel 16)", () => {
   });
 
   it("neuer Name kollidiert nicht mit vorhandenen Fotos", () => {
-    const r = planUpload({ ...base, existingNames: ["1.png", "9.png", "Foto_5a.png"], files: [f("a", "5a.png")] });
-    expect(r[0].targetName).toBe("Foto_5a_2.png");
+    const r = planUpload({ ...base, existingNames: ["1.png", "9.png", "Foto_5_a.png"], files: [f("a", "5_a.png")] });
+    expect(r[0].targetName).toBe("Foto_5_a_2.png");
   });
 
   it("Reihenfolge-Upload: Bereich umfasst vorhandene und neue Nummern", () => {
@@ -195,9 +195,9 @@ describe("Aufzählungs-Schutz beim Upload (Regel 16)", () => {
       order: ["a", "b"],
       startNumber: 51,
       existingNames: ["1.png", "50.png"],
-      files: [f("a", "x.png"), f("b", "y.png"), f("c", "20b.png"), f("d", "51 alt.png")],
+      files: [f("a", "x.png"), f("b", "y.png"), f("c", "20_b.png"), f("d", "51 alt.png"), f("e", "20b.png")],
     });
-    expect(r.map((e) => e.targetName)).toEqual(["51.png", "52.png", "Foto_20b.png", "Foto_51 alt.png"]);
+    expect(r.map((e) => e.targetName)).toEqual(["51.png", "52.png", "Foto_20_b.png", "Foto_51 alt.png", "20b.png"]);
   });
 
   it("Duplikate und übersprungene Fotos werden nicht umbenannt", () => {

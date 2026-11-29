@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { findInTheWay, guardFolder, isInTheWay, isNumberName, numberRange, outOfTheWayName } from "./aufzaehlung";
+import { findInTheWay, guardFolder, isInTheWay, isSequenceName, numberRange, outOfTheWayName } from "./aufzaehlung";
 import { naturalCompare } from "./naming";
 
 const files = (...names: string[]) => names.map((name, i) => ({ id: String(i), name }));
 
 describe("Aufzählungs-Schutz (Regel 16)", () => {
-  it("erkennt reine Zahlen wie der Zahlen-Schutz", () => {
-    expect(["1.png", "0080.jpg", "12", "5.HEIC"].map(isNumberName)).toEqual([true, true, true, true]);
-    expect(["12.5.png", "12a.png", "IMG_1.png", ".5", "12 (1).png", "Foto_1.png"].map(isNumberName)).toEqual([
-      false, false, false, false, false, false,
+  it("Glieder der Aufzählung: Zahlen und Zahlen mit Buchstaben, jede Endung", () => {
+    expect(["1.png", "0080.jpg", "12", "5.HEIC", "1a", "3b.PNG", "4E.jpg", "12ab.jpeg"].map(isSequenceName)).toEqual([
+      true, true, true, true, true, true, true, true,
     ]);
+    expect(
+      ["12.5.png", "12abc.png", "12a1.png", "IMG_0008.png", ".5", "12 (1).png", "Foto_1.png", "1d25cf915fa3b075.PNG", "4ECB9A3D-3282.jpeg"].map(
+        isSequenceName,
+      ),
+    ).toEqual([false, false, false, false, false, false, false, false, false]);
   });
 
   it("Bereich = erste und letzte Zahl in Ordner-Reihenfolge (nicht alphabetisch)", () => {
@@ -19,22 +23,24 @@ describe("Aufzählungs-Schutz (Regel 16)", () => {
 
   it("findet Fotos zwischen den Nummern – auch solche, die mit einer Zahl beginnen", () => {
     const range = numberRange(["1.png", "50.png"]);
-    for (const n of ["12_Tafel.png", "12 (1).png", "12.5.png", "3a.jpg", "9MDID_JJD.png"]) expect(isInTheWay(n, range)).toBe(true);
+    for (const n of ["12_Tafel.png", "12 (1).png", "12.5.png", "3a1.jpg", "9MDID_JJD.png", "1d25cf915fa3b075.PNG", "4ECB9A3D-3282.jpeg"]) {
+      expect(isInTheWay(n, range)).toBe(true);
+    }
     // hinter allen Zahlen, vor allen Zahlen oder selbst eine Zahl → in Ordnung
-    for (const n of ["IMG_4821.jpg", "Foto_3.png", "50a.png", "2024-05-01 Tafel.png", "_Titel.png", "7.png"]) {
+    for (const n of ["IMG_4821.jpg", "IMG_0008.png", "Foto_3.png", "50a.png", "2024-05-01 Tafel.png", "_Titel.png", "7.png", "3a.jpg"]) {
       expect(isInTheWay(n, range)).toBe(false);
     }
   });
 
   it("ohne oder mit nur einer Zahl gibt es nichts dazwischen", () => {
     expect(isInTheWay("1a.png", null)).toBe(false);
-    expect(guardFolder(files("1.png", "1a.png", "IMG.png"))).toEqual([]);
+    expect(guardFolder(files("1.png", "1_alt.png", "IMG.png"))).toEqual([]);
   });
 
   it("prüft einen ganzen Ordner und vergibt eindeutige Namen", () => {
-    const r = guardFolder(files("1.png", "2.png", "10.png", "2a.png", "Foto_2a.png", "9 Kopie.jpg", "Urlaub.png"));
+    const r = guardFolder(files("1.png", "2.png", "10.png", "2_x.png", "Foto_2_x.png", "9 Kopie.jpg", "Urlaub.png"));
     expect(r.map((x) => [x.from, x.to])).toEqual([
-      ["2a.png", "Foto_2a_2.png"],
+      ["2_x.png", "Foto_2_x_2.png"],
       ["9 Kopie.jpg", "Foto_9 Kopie.jpg"],
     ]);
   });
@@ -47,10 +53,19 @@ describe("Aufzählungs-Schutz (Regel 16)", () => {
     expect(guardFolder(files(...after))).toEqual([]);
   });
 
+  it("Zahlen mit Buchstaben bleiben in der Aufzählung, alles andere dazwischen muss weg", () => {
+    const r = guardFolder(files("1.png", "1a", "2.png", "3b.PNG", "4e.jpg", "5.png", "3d20766-8141.PNG", "IMG_0008.png", "2_Kopie.png"));
+    expect(r.map((x) => x.from)).toEqual(["2_Kopie.png", "3d20766-8141.PNG"]);
+  });
+
+  it("ein Ordner nur mit Zahl+Buchstabe ist auch eine Aufzählung", () => {
+    expect(guardFolder(files("1a.png", "1b.png", "1c_alt.png", "2a.png")).map((x) => x.from)).toEqual(["1c_alt.png"]);
+  });
+
   it("Gross-/Kleinschreibung zählt beim Belegt-Prüfen nicht", () => {
-    const taken = new Set(["foto_3a.png"]);
-    expect(outOfTheWayName("3a.png", taken)).toBe("Foto_3a_2.png");
-    expect(taken.has("foto_3a_2.png")).toBe(true);
+    const taken = new Set(["foto_3_x.png"]);
+    expect(outOfTheWayName("3_x.png", taken)).toBe("Foto_3_x_2.png");
+    expect(taken.has("foto_3_x_2.png")).toBe(true);
   });
 
   it("gruppiert alle Konten-Hälften eines Ordners zusammen", () => {
@@ -62,7 +77,7 @@ describe("Aufzählungs-Schutz (Regel 16)", () => {
       row("B", "mathe", "40.png"), // zweite Hälfte im anderen Konto
       row("B", "mathe", "17_Tafel.png"),
       row("A", "deutsch", "Blatt.png"),
-      row("A", "deutsch", "3a.png"), // keine Zahlen im Ordner → kein Befund
+      row("A", "deutsch", "3_alt.png"), // keine Zahlen im Ordner → kein Befund
     ]);
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ key: "mathe", path: "Archiv/mathe" });

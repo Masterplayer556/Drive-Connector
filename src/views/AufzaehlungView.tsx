@@ -85,8 +85,8 @@ export default function AufzaehlungView() {
         }
       />
       <p className="muted pad small">
-        In Ordnern mit nummerierten Fotos (1, 2, 3 …) darf sich nichts zwischen die Nummern schieben – etwa
-        „12_Tafel.png“ zwischen 12 und 13. Beim Hochladen, Verschieben und Sortieren passt die App das sofort an:
+        In Ordnern mit nummerierten Fotos (1, 2, 3 … und 1a, 3b, 4e …) darf sich nichts zwischen die Nummern
+        schieben – etwa „12_Tafel.png“ oder „1d25cf91….PNG“ zwischen 12 und 13. Beim Hochladen, Verschieben und Sortieren passt die App das sofort an:
         solche Fotos bekommen „Foto_“ vorne dran und stehen hinter allen Nummern. Jede Nacht prüft sie zusätzlich jeden
         Ordner – auch Fotos, die über die Google-Drive-App dazukamen.
       </p>
