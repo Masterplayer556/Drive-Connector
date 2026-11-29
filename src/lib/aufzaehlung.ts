@@ -7,7 +7,7 @@ import type { Item } from "./types";
 export {
   guardFolder,
   isInTheWay,
-  isNumberName,
+  isSequenceName,
   numberRange,
   outOfTheWayName,
   type GuardRename,

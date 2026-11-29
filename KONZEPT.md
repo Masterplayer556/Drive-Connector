@@ -181,10 +181,13 @@ Ein einzelner Riesen-Download (z. B. 10 GB auf einmal) ist auf dem iPhone nicht 
 - Grössenordnung: ca. 2–4 MB pro Foto → 60 GB ≈ 15'000–25'000 Fotos.
 
 ### Regel 16 – Aufzählungs-Schutz
-In einem Ordner mit nummerierten Fotos (`1.png`, `2.png` … – reine Zahlen) darf sich nichts **zwischen** die Nummern schieben.
-- „Dazwischen“ heisst: in der Ordner-Sortierung nach der ersten und vor der letzten reinen Zahl, über alle Konten-Hälften.
-  Beispiele bei `1.png` … `50.png`: `12_Tafel.png`, `12 (1).png`, `12.5.png`, `3a.jpg`. Nicht betroffen: `IMG_4821.jpg`, `50a.png`
-  (hinter der letzten Zahl), `_Titel.png` (vor der ersten), `2024-05-01 Tafel.png` (2024 liegt hinter 50).
+In einem Ordner mit einer Aufzählung darf sich nichts **zwischen** die Glieder schieben.
+- **Glied der Aufzählung** (jede Endung, auch ohne): eine Zahl (`1`, `2.png`, `0080.jpg`) oder eine Zahl mit ein oder zwei
+  Buchstaben (`1a`, `3b.PNG`, `4e.jpg`, `12ab.jpeg`).
+- „Dazwischen“ heisst: in der Ordner-Sortierung nach dem ersten und vor dem letzten Glied, über alle Konten-Hälften –
+  **egal wie der Name aussieht**. Beispiele bei `1.png` … `50.png`: `12_Tafel.png`, `12 (1).png`, `12.5.png`,
+  `1d25cf915fa3….PNG`, `4ECB9A3D-3282-….jpeg`. Nicht betroffen: `6a.png` (Glied), `IMG_0008.png`, `50c_alt.png`
+  (hinter dem letzten Glied), `_Titel.png` (vor dem ersten), `2024-05-01 Tafel.png` (2024 liegt hinter 50).
 - Lösung: `Foto_` vorne dran (`12_Tafel.png` → `Foto_12_Tafel.png`), bei Gleichstand `_2`, `_3` … – damit steht es hinter allen Zahlen.
   Originalname in der Beschreibung, Eintrag im Protokoll.
 - **Sofort** beim Hochladen (auch automatische Ablage), beim **Verschieben** in einen Ordner (Hinweis im Verschieben-Dialog;

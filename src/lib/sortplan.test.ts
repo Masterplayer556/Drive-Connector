@@ -23,16 +23,16 @@ describe("planSort", () => {
   });
   it("benennt Fotos um, die zwischen den neuen Nummern stehen würden", () => {
     const ordered = Array.from({ length: 10 }, (_, i) => f(`s${i}`, `IMG_${i}.png`));
-    const r = planSort(ordered, [f("o1", "9MDID_JJD.png"), f("o2", "3a.jpg"), f("o3", "10b.png"), f("o4", "Urlaub.png")]);
+    const r = planSort(ordered, [f("o1", "9MDID_JJD.png"), f("o2", "3_a.jpg"), f("o3", "10b.png"), f("o4", "Urlaub.png"), f("o5", "3a.jpg")]);
     const between = r.filter((x) => x.reason === "dazwischen");
     expect(between.map((x) => [x.from, x.to])).toEqual([
       ["9MDID_JJD.png", "Foto_9MDID_JJD.png"],
-      ["3a.jpg", "Foto_3a.jpg"],
+      ["3_a.jpg", "Foto_3_a.jpg"],
     ]);
   });
   it("vermeidet doppelte Namen beim Umbenennen", () => {
-    const r = planSort([f("a", "x.png"), f("b", "y.png")], [f("o1", "1a.png"), f("o2", "Foto_1a.png")]);
-    expect(r.find((x) => x.id === "o1")?.to).toBe("Foto_1a_2.png");
+    const r = planSort([f("a", "x.png"), f("b", "y.png")], [f("o1", "1x1.png"), f("o2", "Foto_1x1.png")]);
+    expect(r.find((x) => x.id === "o1")?.to).toBe("Foto_1x1_2.png");
   });
   it("ohne angetippte Fotos passiert nichts", () => {
     expect(planSort([], [f("o1", "5a.png")])).toEqual([]);

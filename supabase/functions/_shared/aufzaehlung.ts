@@ -1,5 +1,6 @@
-// Aufzählungs-Schutz (Regel 16): Fotos ohne reine Zahl als Namen dürfen nicht zwischen den
-// nummerierten Fotos eines Ordners stehen (z. B. „12_Tafel.png“ zwischen 12.png und 13.png).
+// Aufzählungs-Schutz (Regel 16): zur Aufzählung eines Ordners gehören reine Zahlen (1, 2, 3 …) und Zahlen mit
+// Buchstaben (1a, 3b, 4e …), jeweils mit beliebiger Endung. Alles andere darf nicht dazwischen stehen
+// (z. B. „12_Tafel.png“ oder „1d25cf91….PNG“ zwischen 12.png und 13.png) – egal wie es heisst.
 // Wer dort landen würde, bekommt „Foto_“ vorne dran und rutscht hinter alle Zahlen.
 //
 // Bewusst ohne Importe: dieselbe Datei nutzen die App (src/lib/aufzaehlung.ts) und der Nacht-Job (Deno).
@@ -18,28 +19,29 @@ function splitName(name: string): { base: string; ext: string } {
 }
 
 /**
- * Name ohne Endung nur aus Ziffern („0080.png“, „5.jpg“) – Teil der Aufzählung.
- * Dieselbe Regel steht als Regex in der Datenbank (numbered_folder_files): ^[0-9]{1,15}(\.[^.]*)?$
+ * Teil der Aufzählung: Name ohne Endung ist eine Zahl, optional mit ein oder zwei Buchstaben dahinter –
+ * „5.jpg“, „0080.png“, „1a“, „3b.PNG“, „12ab.jpg“. Nicht: „12_Tafel“, „12a1“, „1d25cf91…“, „IMG_0008“.
+ * Dieselbe Regel steht als Regex in der Datenbank (numbered_folder_files): ^[0-9]{1,15}[a-z]{0,2}(\.[^.]*)?$ (ohne Gross/Klein)
  */
-export function isNumberName(name: string): boolean {
-  return /^[0-9]{1,15}$/.test(splitName(name).base);
+export function isSequenceName(name: string): boolean {
+  return /^[0-9]{1,15}[a-z]{0,2}$/i.test(splitName(name).base);
 }
 
-/** Bereich der Aufzählung: erste und letzte reine Zahl in Ordner-Reihenfolge (null = keine). */
+/** Bereich der Aufzählung: erstes und letztes Glied (Zahl oder Zahl+Buchstabe) in Ordner-Reihenfolge (null = keine). */
 export function numberRange(names: Iterable<string>): { lo: string; hi: string } | null {
   let lo: string | null = null;
   let hi: string | null = null;
   for (const n of names) {
-    if (!isNumberName(n)) continue;
+    if (!isSequenceName(n)) continue;
     if (lo === null || naturalCompare(n, lo) < 0) lo = n;
     if (hi === null || naturalCompare(n, hi) > 0) hi = n;
   }
   return lo !== null && hi !== null ? { lo, hi } : null;
 }
 
-/** Steht der Name (keine reine Zahl) zwischen der ersten und der letzten Zahl? */
+/** Steht der Name (kein Glied der Aufzählung) zwischen dem ersten und dem letzten Glied? */
 export function isInTheWay(name: string, range: { lo: string; hi: string } | null): boolean {
-  if (!range || isNumberName(name)) return false;
+  if (!range || isSequenceName(name)) return false;
   return naturalCompare(range.lo, name) < 0 && naturalCompare(name, range.hi) < 0;
 }
 

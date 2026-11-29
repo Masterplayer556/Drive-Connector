@@ -42,8 +42,9 @@ describe("planMove – Aufzählungs-Schutz (Regel 16)", () => {
     expect(r[0].renamed).toBe(true);
   });
   it("mitverschobene Zahlen-Fotos zählen zur Aufzählung", () => {
-    const r = planMove({ ...base, existingNames: [], items: [it_("1.png"), it_("10.png"), it_("5b.png")] });
-    expect(r[2]).toMatchObject({ targetName: "Foto_5b.png", reason: "dazwischen" });
+    const r = planMove({ ...base, existingNames: [], items: [it_("1.png"), it_("10.png"), it_("5_b.png"), it_("5b.png")] });
+    expect(r[2]).toMatchObject({ targetName: "Foto_5_b.png", reason: "dazwischen" });
+    expect(r[3]).toMatchObject({ targetName: "5b.png", renamed: false }); // Zahl+Buchstabe gehört dazu
   });
   it("ohne Nummern im Ziel bleibt der Name", () => {
     expect(planMove({ ...base, existingNames: ["a.png"], items: [it_("5b.png")] })[0]).toMatchObject({ targetName: "5b.png", renamed: false });
