@@ -20,6 +20,8 @@ export interface UploadResult {
   failed: { entry: PlanEntry; error: string }[];
   accountIds: string[];
   createdFolders: { accountId: string; path: string }[];
+  /** Kurz vor dem Hochladen übersprungen (z. B. als „sieht gleich aus“ erkannt, während der Upload schon lief) */
+  skipped: PlanEntry[];
 }
 
 const PARALLEL = 3;
@@ -30,9 +32,11 @@ export async function executeUpload(opts: {
   files: Map<string, File>;
   accounts: Account[];
   onProgress: (p: UploadProgress) => void;
+  /** Wird direkt vor jedem Foto gefragt: true = doch nicht hochladen (zählt im Fortschritt als erledigt) */
+  skip?: (e: PlanEntry) => boolean;
 }): Promise<UploadResult> {
   const release = await keepAwake();
-  const result: UploadResult = { uploaded: [], failed: [], accountIds: [], createdFolders: [] };
+  const result: UploadResult = { uploaded: [], failed: [], accountIds: [], createdFolders: [], skipped: [] };
   try {
     const todo = opts.entries.filter((e) => e.status === "upload");
     const states = accountStates(opts.accounts);
@@ -83,6 +87,12 @@ export async function executeUpload(opts: {
     const worker = async () => {
       for (let e = queue.shift(); e; e = queue.shift()) {
         const accountId = assigned.get(e.id)!;
+        if (opts.skip?.(e)) {
+          result.skipped.push(e);
+          done++;
+          report();
+          continue;
+        }
         try {
           const file = opts.files.get(e.id);
           if (!file) throw new Error("Datei nicht mehr verfügbar");
