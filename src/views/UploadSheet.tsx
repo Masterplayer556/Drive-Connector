@@ -8,8 +8,7 @@ import { invalidateFolder, loadFolder } from "../lib/cache";
 import { formatBytes } from "../lib/format";
 import { byCaptureTime, captureDate } from "../lib/exif";
 import { md5OfFile } from "../lib/md5";
-import { localLook, lookDuplicates, rememberLooks, type LocalFile } from "../lib/lookUpload";
-import type { LocalLook } from "../lib/lookScan";
+import { startLookCheck, type LookCheck } from "../lib/lookUpload";
 import { maxNumber } from "../lib/naming";
 import { planUpload, summarize, type PlanEntry, type PlanFile, type PlanInput } from "../lib/plan";
 import { executeUpload, retryFailedUploads, type UploadProgress, type UploadResult } from "../lib/upload";
@@ -28,11 +27,16 @@ interface Batch {
   known: Set<string>;
   /** Duplikate in diesem Stapel trotzdem hochladen (Häkchen gilt nur für diese Auswahl) */
   force: boolean;
+  /** „Sieht gleich aus“-Vergleich mit dem Zielordner – läuft im Hintergrund weiter */
+  look: LookCheck | null;
 }
+
+/** Wie viele Prüfsummen gleichzeitig berechnet werden */
+const ANALYSE_PARALLEL = 3;
 
 const NO_MEDIA: MediaCount = { photos: 0, videos: 0 };
 
-const NO_SCAN = { list: [] as PlanFile[], time: new Map<string, number>(), looks: new Map<string, LocalLook | null>() };
+const NO_SCAN = { list: [] as PlanFile[], time: new Map<string, number>() };
 /** Gemerkte Sortierung der Upload-Vorschau: „1“ = neueste zuerst */
 const NEWEST_KEY = "drivepool.upload.neuesteZuerst";
 
@@ -64,11 +68,15 @@ export default function UploadSheet({
   useKeepAwake(phase === "analyse" || phase === "upload"); // Bildschirm bleibt an, solange es läuft
   const [analysed, setAnalysed] = useState(0);
   // Geprüfte Dateien in iOS-Reihenfolge + Aufnahmezeiten; angezeigt wird nach Aufnahmezeit sortiert
-  const [scanned, setScanned] = useState<{ list: PlanFile[]; time: Map<string, number>; looks: Map<string, LocalLook | null> }>(NO_SCAN);
-  /** Sieht gleich aus wie ein Foto im Zielordner (andere Datei): Datei-ID → Name des Fotos */
-  const [lookDup, setLookDup] = useState<Map<string, string>>(new Map());
-  /** Wird gerade mit dem Zielordner verglichen? */
-  const [lookBusy, setLookBusy] = useState(false);
+  const [scanned, setScanned] = useState<{ list: PlanFile[]; time: Map<string, number> }>(NO_SCAN);
+  /** „Sieht gleich aus“-Vergleich der aktuellen Auswahl mit dem Zielordner (läuft im Hintergrund, blockiert nichts) */
+  const [look, setLook] = useState<LookCheck | null>(null);
+  /** Zählt Funde der Hintergrund-Vergleiche hoch, damit neu Gefundenes angezeigt wird */
+  const [lookTick, setLookTick] = useState(0);
+  /** Vergleiche, die zu einem vorgemerkten Stapel gehören (laufen weiter, wenn die Auswahl wechselt) */
+  const keptLooks = useRef(new Set<LookCheck>());
+  /** Nach dem Upload: hochgeladene Fotos je Vergleich – was sich danach als „sieht gleich aus“ herausstellt */
+  const [late, setLate] = useState<{ look: LookCheck; ids: string[] }[]>([]);
   /** Neueste zuerst statt älteste zuerst (wird gemerkt) */
   const [newestFirst, setNewestFirst] = useState(() => localStorage.getItem(NEWEST_KEY) === "1");
   const [known, setKnown] = useState<Set<string>>(new Set());
@@ -112,23 +120,28 @@ export default function UploadSheet({
     let cancelled = false;
     (async () => {
       try {
-        const list: PlanFile[] = [];
+        // Nur Prüfsumme (byte-gleich) und Aufnahmezeit – der „Sieht gleich aus“-Vergleich läuft danach im Hintergrund
+        const all = [...byId];
+        const slots: (PlanFile | undefined)[] = new Array(all.length);
         const time = new Map<string, number>();
-        const looks = new Map<string, LocalLook | null>();
         let i = 0;
-        for (const [id, f] of byId) {
-          if (cancelled) return;
-          // Prüfsumme (byte-gleich) und Abbild („sieht gleich aus“, z. B. HEIC und JPEG desselben Fotos)
-          const [md5, date, look] = await Promise.all([md5OfFile(f), captureDate(f), localLook(f)]);
-          list.push({ id, name: f.name, size: f.size, md5 });
-          if (date) time.set(id, date.getTime());
-          looks.set(id, look);
-          setAnalysed(++i);
-        }
+        let nextIdx = 0;
+        const worker = async () => {
+          for (let n = nextIdx++; n < all.length; n = nextIdx++) {
+            if (cancelled) return;
+            const [id, f] = all[n];
+            const [md5, date] = await Promise.all([md5OfFile(f), captureDate(f)]);
+            slots[n] = { id, name: f.name, size: f.size, md5 };
+            if (date) time.set(id, date.getTime());
+            if (!cancelled) setAnalysed(++i);
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(ANALYSE_PARALLEL, all.length) }, worker));
+        if (cancelled) return;
+        const list = slots.filter((f): f is PlanFile => !!f);
         const k = await knownMd5(list.map((f) => f.md5));
         if (cancelled) return;
-        rememberLooks(list.map((f) => ({ id: f.id, file: byId.get(f.id)!, md5: f.md5, look: looks.get(f.id) ?? null })));
-        setScanned({ list, time, looks });
+        setScanned({ list, time });
         setKnown(k);
         setPhase("review");
       } catch (e) {
@@ -148,23 +161,38 @@ export default function UploadSheet({
     };
     return byCaptureTime(scanned.list, t, (f) => isVideo(byId.get(f.id)!));
   }, [scanned, newestFirst, byId]);
-  // Gleich aussehende Fotos im Zielordner suchen (bei jedem Wechsel des Ziels neu)
+  // Gleich aussehende Fotos im Zielordner suchen (bei jedem Wechsel des Ziels neu) – im Hintergrund:
+  // Hochladen geht sofort, was bis dahin als „sieht gleich aus“ erkannt ist, wird übersprungen.
   useEffect(() => {
     if (!content || !scanned.list.length) {
-      setLookBusy(false);
+      setLook(null);
       return;
     }
-    const ac = new AbortController();
-    setLookBusy(true);
-    const locals: LocalFile[] = planFiles.map((f) => ({ id: f.id, file: byId.get(f.id)!, md5: f.md5, look: scanned.looks.get(f.id) ?? null }));
-    lookDuplicates(locals, content.files, ac.signal)
-      .then((m) => !ac.signal.aborted && setLookDup(m))
-      .catch(() => !ac.signal.aborted && setLookDup(new Map()))
-      .finally(() => !ac.signal.aborted && setLookBusy(false));
-    return () => ac.abort();
+    const check = startLookCheck(
+      planFiles.map((f) => ({ id: f.id, file: byId.get(f.id)!, md5: f.md5 })),
+      content.files,
+      () => setLookTick((t) => t + 1),
+    );
+    setLook(check);
+    // Gehört der Vergleich inzwischen zu einem vorgemerkten Stapel oder läuft der Upload, läuft er weiter
+    return () => {
+      if (!keptLooks.current.has(check)) check.abort();
+    };
     // Reihenfolge der Anzeige ändert nichts daran, welches Foto in der Auswahl zuerst kommt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content, scanned, byId]);
+  // Fenster zu: alle Hintergrund-Vergleiche beenden
+  useEffect(
+    () => () => {
+      for (const c of keptLooks.current) c.abort();
+    },
+    [],
+  );
+  /** Bisher als „sieht gleich aus“ erkannt: Datei-ID → Name des gleichen Fotos */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lookDup = useMemo(() => new Map(look?.found ?? []), [look, lookTick]);
+  /** Vergleicht noch im Hintergrund? */
+  const lookBusy = !!look && !look.isDone();
 
   /** Sind die Fotos nach Aufnahmezeit sortiert (mind. 2 mit Datum)? */
   const byTime = scanned.time.size > 1;
@@ -212,10 +240,12 @@ export default function UploadSheet({
   /** Fotos/Videos der Einträge, die hochgeladen werden */
   const mediaOf = (ids: string[], from: Map<string, File>) => countMedia(ids.map((id) => from.get(id)).filter((f): f is File => !!f));
   const upMedia = mediaOf(plan.filter((e) => e.status === "upload").map((e) => e.id), byId);
-  const snapshot = (): Batch => ({ byId, target, input: baseInput, known, force: forceDups });
+  const snapshot = (): Batch => ({ byId, target, input: baseInput, known, force: forceDups, look });
+  /** Plan-Eingabe eines Stapels mit allem, was der Hintergrund-Vergleich bis jetzt gefunden hat */
+  const inputOf = (b: Batch): PlanInput => (b.look ? { ...b.input, lookDup: new Set(b.look.found.keys()) } : b.input);
   /** Was von einem Stapel wirklich hochgeladen wird (je nach Duplikat-Häkchen/-Regler) */
   const batchInfo = (b: Batch, force: boolean) => {
-    const p = planUpload({ ...b.input, allowDuplicates: force });
+    const p = planUpload({ ...inputOf(b), allowDuplicates: force });
     const up = p.filter((e) => e.status === "upload").map((e) => e.id);
     return { count: up.length, media: mediaOf(up, b.byId), dups: force ? 0 : summarize(p).duplicate };
   };
@@ -223,19 +253,21 @@ export default function UploadSheet({
   const allMedia = batchInfos.reduce((m, x) => addMedia(m, x.media), upMedia);
   /** Duplikate, die (noch) übersprungen würden – in dieser Auswahl und in den vorgemerkten Stapeln */
   const rawDups = summarize(rawPlan).duplicate;
-  const allRawDups = rawDups + batches.reduce((n, b) => n + summarize(planUpload(b.input)).duplicate, 0);
+  const allRawDups = rawDups + batches.reduce((n, b) => n + summarize(planUpload(inputOf(b))).duplicate, 0);
 
   /** „Weiter“: aktuellen Stapel vormerken und mit neuen Fotos von vorne beginnen (anderer Ordner). */
   const next = (list: File[]) => {
     if (!list.length) return;
     // Auch reine Duplikat-Stapel vormerken – der Regler „Alle Duplikate“ kann sie später noch mitnehmen
-    if (sum.upload > 0 || rawDups > 0) setBatches((b) => [...b, snapshot()]);
+    if (sum.upload > 0 || rawDups > 0) {
+      if (look) keptLooks.current.add(look); // Vergleich läuft für den vorgemerkten Stapel weiter
+      setBatches((b) => [...b, snapshot()]);
+    }
     setFiles(videosLast(list));
     setForceDups(false); // Häkchen gilt nur für die eben vorgemerkte Auswahl
     setPhase("analyse");
     setAnalysed(0);
     setScanned(NO_SCAN);
-    setLookDup(new Map());
     setKnown(new Set());
     setOrderMode(false);
     setOrder([]);
@@ -246,7 +278,7 @@ export default function UploadSheet({
   /** Einen Stapel hochladen; Protokoll + Index laufen danach im Hintergrund weiter. */
   const runBatch = async (b: Batch, force: boolean, accs: Account[], onProgress: (p: UploadProgress) => void) => {
     let reserved: number[] = [];
-    const input: PlanInput = { ...b.input, allowDuplicates: force };
+    const input: PlanInput = { ...inputOf(b), allowDuplicates: force };
     try {
       const numbered = summarize(planUpload(input)).numbered;
       let finalPlan: PlanEntry[];
@@ -260,10 +292,17 @@ export default function UploadSheet({
       // Duplikate, die ohne Häkchen/Regler übersprungen worden wären (nur byte-gleiche – „sieht gleich aus“ hat keine
       // gemeinsame Prüfsumme, die man als „bewusst behalten“ merken könnte)
       const forcedMd5 = force
-        ? new Set(planUpload({ ...b.input, allowDuplicates: false }).filter((e) => e.status === "duplicate" && !e.look).map((e) => e.md5))
+        ? new Set(planUpload({ ...inputOf(b), allowDuplicates: false }).filter((e) => e.status === "duplicate" && !e.look).map((e) => e.md5))
         : new Set<string>();
 
-      const upload = await executeUpload({ target: b.target, entries: finalPlan, files: b.byId, accounts: accs, onProgress });
+      // Erkennt der Hintergrund-Vergleich ein Foto erst jetzt als „sieht gleich aus“, wird es noch übersprungen –
+      // ausser es hat eine Nummer bekommen (sonst entstünde eine Lücke in der Reihenfolge)
+      const lateSkip = (e: PlanEntry) => !force && e.renamed !== "reihenfolge" && !!b.look?.found.has(e.id);
+      const upload = await executeUpload({ target: b.target, entries: finalPlan, files: b.byId, accounts: accs, onProgress, skip: lateSkip });
+      const skippedIds = new Set(upload.skipped.map((e) => e.id));
+      if (skippedIds.size) {
+        finalPlan = finalPlan.map((e) => (skippedIds.has(e.id) ? { ...e, status: "duplicate" as const, look: true } : e));
+      }
 
       const s = summarize(finalPlan);
       const emailOf = (id: string) => accounts.find((a) => a.id === id)?.email ?? id;
@@ -315,7 +354,7 @@ export default function UploadSheet({
           () => undefined,
         ),
       ]);
-      return { upload, plan: finalPlan, bg, media: mediaOf(upload.uploaded.map((u) => u.id), b.byId) };
+      return { upload, plan: finalPlan, bg, media: mediaOf(upload.uploaded.map((u) => u.id), b.byId), lookIds: force ? [] : upload.uploaded.map((u) => u.id) };
     } catch (e) {
       await releaseNumbers(b.target.key, reserved).catch(() => undefined);
       throw e;
@@ -330,7 +369,10 @@ export default function UploadSheet({
       { b: snapshot(), force: forceNow, count: sum.upload },
     ].filter((x) => x.count > 0);
     const total = all.reduce((n, x) => n + x.count, 0);
-    const merged: UploadResult = { uploaded: [], failed: [], accountIds: [], createdFolders: [] };
+    const merged: UploadResult = { uploaded: [], failed: [], accountIds: [], createdFolders: [], skipped: [] };
+    const lateList: { look: LookCheck; ids: string[] }[] = [];
+    // Vergleiche laufen während des Uploads weiter (auch der der aktuellen Auswahl)
+    for (const { b } of all) if (b.look) keptLooks.current.add(b.look);
     const plans: PlanEntry[] = [];
     const bgs: Promise<unknown>[] = [];
     let media = NO_MEDIA;
@@ -347,7 +389,7 @@ export default function UploadSheet({
         } catch (e) {
           // Ganzer Stapel gescheitert (z. B. kurz offline): die übrigen Ordner trotzdem versuchen
           const msg = e instanceof Error ? e.message : String(e);
-          const p = planUpload({ ...b.input, allowDuplicates: force });
+          const p = planUpload({ ...inputOf(b), allowDuplicates: force });
           if (summarize(p).numbered > 0) {
             // Nummern wurden wieder freigegeben – die Reihenfolge muss neu gewählt werden
             errors.push(`„${b.target.path}“: ${msg}`);
@@ -358,7 +400,7 @@ export default function UploadSheet({
               retryable.push({ entry, error: msg, target: b.target, files: b.byId });
             }
           }
-          before = { done: merged.uploaded.length, failed: merged.failed.length };
+          before = { done: merged.uploaded.length + merged.skipped.length, failed: merged.failed.length };
           continue;
         }
         retryable.push(...r.upload.failed.map((f) => ({ ...f, target: b.target, files: b.byId })));
@@ -370,10 +412,12 @@ export default function UploadSheet({
         merged.failed.push(...r.upload.failed);
         merged.accountIds = [...new Set([...merged.accountIds, ...r.upload.accountIds])];
         merged.createdFolders.push(...r.upload.createdFolders);
+        merged.skipped.push(...r.upload.skipped);
+        if (b.look && r.lookIds.length) lateList.push({ look: b.look, ids: r.lookIds });
         plans.push(...r.plan);
         bgs.push(r.bg);
         media = addMedia(media, r.media);
-        before = { done: merged.uploaded.length, failed: merged.failed.length };
+        before = { done: merged.uploaded.length + merged.skipped.length, failed: merged.failed.length };
       }
       if (errors.length) setError(errors.join(" · "));
       setResult({ upload: merged, plan: plans, folders: all.length, media });
@@ -383,6 +427,7 @@ export default function UploadSheet({
     } finally {
       background.current = Promise.all(bgs);
       setFailedItems(retryable);
+      setLate(lateList);
       setTargetsDone(all.map((x) => x.b.target.key));
       setPhase("done");
     }
@@ -429,6 +474,7 @@ export default function UploadSheet({
           failed: r.failed.map(({ entry, error }) => ({ entry, error })),
           accountIds: [...new Set([...result.upload.accountIds, ...r.accountIds])],
           createdFolders: [...result.upload.createdFolders, ...r.createdFolders],
+          skipped: result.upload.skipped,
         },
         media: addMedia(result.media, countMedia(ok.map(fileOf).filter((f): f is File => !!f))),
       });
@@ -473,6 +519,9 @@ export default function UploadSheet({
 
   const totalBytes = plan.filter((e) => e.status === "upload").reduce((s, e) => s + e.size, 0);
   const done = result ? summarize(result.plan) : null;
+  /** Erst nach dem Hochladen als „sieht gleich aus“ erkannt (liegen jetzt doppelt im Ordner → unter Duplikate) */
+  const lateLook = late.reduce((n, l) => n + l.ids.filter((id) => l.look.found.has(id)).length, 0);
+  const lateBusy = late.some((l) => !l.look.isDone());
   const renamedCount = result ? result.upload.uploaded.filter((u) => u.renamed && u.renamed !== "reihenfolge").length : 0;
 
   return (
@@ -529,12 +578,18 @@ export default function UploadSheet({
                   <span className="faint small">
                     {mediaCount(batchInfos[i].media)}
                     {batchInfos[i].dups > 0 && ` · ${batchInfos[i].dups} doppelt`}
-                    {forceOf(b) && summarize(planUpload(b.input)).duplicate > 0 && " · mit Duplikaten"}
+                    {forceOf(b) && summarize(planUpload(inputOf(b))).duplicate > 0 && " · mit Duplikaten"}
                   </span>
                   <button
                     className="icon-btn"
                     style={{ width: 28, height: 28 }}
-                    onClick={() => setBatches((x) => x.filter((_, j) => j !== i))}
+                    onClick={() => {
+                      if (b.look) {
+                        b.look.abort();
+                        keptLooks.current.delete(b.look);
+                      }
+                      setBatches((x) => x.filter((_, j) => j !== i));
+                    }}
                     aria-label={`Vormerkung für ${b.target.path} entfernen`}
                   >
                     <Icon name="x" size={14} />
@@ -686,6 +741,12 @@ export default function UploadSheet({
                 )}
               </div>
 
+              {lookBusy && (
+                <p className="faint small" style={{ textAlign: "center", margin: 0 }}>
+                  Vergleicht im Hintergrund, ob etwas gleich aussieht wie ein Foto im Ordner – du kannst schon hochladen.
+                </p>
+              )}
+
               <button className="link small" style={{ alignSelf: "center" }} onClick={() => setShowNames((s) => !s)}>
                 {showNames ? "Namen ausblenden" : "Neue Namen anzeigen"}
               </button>
@@ -702,14 +763,14 @@ export default function UploadSheet({
               )}
 
               {more ? (
-                <label className={`btn primary block ${!content || lookBusy || usedKeys.has(target.key) ? "disabled" : ""}`}>
+                <label className={`btn primary block ${!content || usedKeys.has(target.key) ? "disabled" : ""}`}>
                   Weiter – Fotos für einen anderen Ordner <Icon name="chevronRight" size={19} />
                   <input
                     type="file"
                     accept="image/*,video/*"
                     multiple
                     hidden
-                    disabled={!content || lookBusy || usedKeys.has(target.key)}
+                    disabled={!content || usedKeys.has(target.key)}
                     onChange={(e) => {
                       const list = e.target.files ? [...e.target.files] : [];
                       e.target.value = "";
@@ -720,13 +781,11 @@ export default function UploadSheet({
               ) : (
                 <button
                   className="btn primary block"
-                  disabled={allMedia.photos + allMedia.videos === 0 || !content || lookBusy || usedKeys.has(target.key)}
+                  disabled={allMedia.photos + allMedia.videos === 0 || !content || usedKeys.has(target.key)}
                   onClick={start}
                 >
                   <Icon name="upload" size={19} />{" "}
-                  {lookBusy
-                    ? "Vergleiche mit dem Ordner …"
-                    : batches.length
+                  {batches.length
                     ? `${mediaCount(allMedia)} in ${batches.length + 1} Ordner hochladen`
                     : `${mediaCount(upMedia)} hochladen`}
                 </button>
@@ -816,6 +875,20 @@ export default function UploadSheet({
                   </span>
                 )}
               </div>
+              {lateBusy && (
+                <p className="faint small" style={{ textAlign: "center" }}>
+                  <span className="spinner" /> Vergleicht noch, ob etwas gleich aussieht wie ein Foto im Ordner …
+                </p>
+              )}
+              {lateLook > 0 && (
+                <div className="banner warn" style={{ margin: 0, width: "100%" }}>
+                  <Icon name="alert" size={18} />
+                  <span>
+                    {lateLook === 1 ? "1 Foto sieht" : `${lateLook} Fotos sehen`} gleich aus wie eines im Ordner – erst nach dem
+                    Hochladen erkannt. Unter „Duplikate“ kannst du entscheiden, welches bleibt.
+                  </span>
+                </div>
+              )}
               {result.upload.failed.length > 0 && (
                 <div className="banner error" style={{ margin: 0, width: "100%", display: "block" }}>
                   <strong>{result.upload.failed.length} fehlgeschlagen</strong>
