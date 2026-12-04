@@ -1,6 +1,36 @@
-// Designs: Aurora (Standard, Polarnacht), Sunset, Polar (hell, Polartag), Neon, Düne (hell), Tinte, Botanik (hell), Terminal, Tiefsee, Kosmos. Farben stehen in styles.css unter [data-theme].
+// Designs: Aurora (Standard, Polarnacht), Sunset, Polar (hell, Polartag), Neon, Düne (hell), Tinte, Botanik (hell), Terminal, Tiefsee, Kosmos.
+// Farben stehen in styles.css unter [data-theme]. Dazu die schlichteren Designs aus designs.css:
+// Aquarell, Origami, Kirschblüte, Sepia, Morgenrot, Nebel, Zen (hell) – Blaupause, Kreidetafel, Kerze, Glut, Regen, Espresso, Kupfer (dunkel).
 
-export type ThemeId = "aurora" | "sunset" | "polar" | "neon" | "duene" | "tinte" | "botanik" | "terminal" | "tiefsee" | "kosmos";
+export type ThemeId =
+  | "aurora"
+  | "sunset"
+  | "polar"
+  | "neon"
+  | "duene"
+  | "tinte"
+  | "botanik"
+  | "terminal"
+  | "tiefsee"
+  | "kosmos"
+  | "aquarell"
+  | "origami"
+  | "kirschbluete"
+  | "sepia"
+  | "morgenrot"
+  | "nebel"
+  | "zen"
+  | "blaupause"
+  | "kreide"
+  | "kerze"
+  | "glut"
+  | "regen"
+  | "espresso"
+  | "kupfer";
+
+/** Speicher-Ring der Vorschau: drei Konten (gleiche Farben wie im Diagramm), dahinter die Spur im Ton des Designs. */
+const previewRing = (track: string) =>
+  `conic-gradient(#8b5cf6 0 18%,transparent 0 20%,#0891b2 0 32%,transparent 0 34%,#d97706 0 42%,${track} 0)`;
 
 /** Mini-Ansicht der App für die Design-Kachel unter „Mehr“ (Titel, Speicher-Karte mit Ring, Archiv/Privat). */
 export interface ThemePreview {
@@ -255,6 +285,287 @@ export const THEMES: ThemeInfo[] = [
       areas: ["linear-gradient(160deg,#5a45d6,#2f1f8f 48%,#140d45)", "linear-gradient(160deg,#d6459a,#86256a 48%,#3a0f33)"],
       areaShadow: "inset 0 1px 0 rgba(255,255,255,.3)",
       radius: 9,
+    },
+  },
+  // ---- Schlichtere Designs (designs.css): nur Farben, Hintergrund, Karten und Schrift ----
+  {
+    id: "aquarell",
+    pair: "blaupause",
+    name: "Aquarell",
+    description: "Weisses Papier mit weichen Farbklecksen",
+    light: true,
+    themeColor: "#fffdf9",
+    preview: {
+      bg: "#fffdf9",
+      blobs: ["#8dbce9", "#f2a7c3", "#f6d27a"],
+      title: "linear-gradient(100deg,#2c3e66,#3d5fa0,#9a3f6c)",
+      card: "linear-gradient(168deg,rgba(255,255,255,.88),rgba(255,255,255,.66))",
+      cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(60,80,120,.14)",
+      ring: previewRing("rgba(44,62,102,.1)"),
+      line: "rgba(44,62,102,.22)",
+      areas: ["radial-gradient(130% 110% at 15% 0%,#8fbbe8,#4f80c8 50%,#33609f)", "radial-gradient(130% 110% at 15% 0%,#efa0c0,#c95889 50%,#9c3a66)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.5), 0 4px 10px rgba(60,80,120,.18)",
+      radius: 9,
+    },
+  },
+  {
+    id: "origami",
+    pair: "tinte",
+    name: "Origami",
+    description: "Pastellflächen mit Faltkanten",
+    light: true,
+    themeColor: "#f5f2ed",
+    preview: {
+      bg: "linear-gradient(25deg,rgba(46,42,58,.04) 0 30%,transparent 30%),linear-gradient(155deg,#f5f2ed 0 58%,#ebe5dc 58%)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#24212e,#3e3a58)",
+      card: "linear-gradient(135deg,#fff 0 50%,#f5f2f8 50%)",
+      cardShadow: "0 1px 2px rgba(60,55,80,.12), 0 4px 10px rgba(60,55,80,.08)",
+      ring: previewRing("rgba(46,42,58,.1)"),
+      line: "rgba(46,42,58,.2)",
+      areas: ["linear-gradient(45deg,#43709f 0 50%,#6893c4 50%)", "linear-gradient(45deg,#b4553d 0 50%,#d77d63 50%)"],
+      areaShadow: "0 2px 6px rgba(60,55,80,.18)",
+      radius: 4,
+    },
+  },
+  {
+    id: "kirschbluete",
+    pair: "kosmos",
+    name: "Kirschblüte",
+    description: "Rosa Himmel, der ins Weiss ausläuft",
+    light: true,
+    themeColor: "#f9c9d8",
+    preview: {
+      bg: "linear-gradient(180deg,#f9c9d8,#fce3eb 36%,#fdf2f6 68%,#fff9fb)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#7a1f48,#a8325f,#7a4aae)",
+      card: "linear-gradient(168deg,rgba(255,255,255,.9),rgba(255,240,246,.7))",
+      cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(160,60,100,.14)",
+      ring: previewRing("rgba(92,30,58,.1)"),
+      line: "rgba(92,30,58,.2)",
+      areas: ["linear-gradient(160deg,#ee9dbb,#cf5586 50%,#a32f61)", "linear-gradient(160deg,#c3a4ec,#8e62c9 50%,#63409c)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.5), 0 4px 10px rgba(160,60,100,.2)",
+      radius: 9,
+    },
+  },
+  {
+    id: "sepia",
+    pair: "espresso",
+    name: "Sepia",
+    description: "Altes Fotoalbum – Beige, Braun, Serifen",
+    light: true,
+    themeColor: "#efe3cc",
+    preview: {
+      bg: "radial-gradient(ellipse 110% 85% at 50% 45%,rgba(110,76,40,0) 55%,rgba(110,76,40,.25)),linear-gradient(180deg,#efe3cc,#eadcbf)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#3b2a1e,#6b4a30)",
+      card: "linear-gradient(180deg,#fbf5e9,#f7eedd)",
+      cardShadow: "inset 0 0 0 1px rgba(59,42,30,.14), 0 3px 8px rgba(90,60,30,.12)",
+      ring: "conic-gradient(#8a6d8f 0 18%,transparent 0 20%,#4f7c80 0 32%,transparent 0 34%,#a8742e 0 42%,rgba(59,42,30,.1) 0)",
+      line: "rgba(59,42,30,.22)",
+      areas: ["linear-gradient(170deg,#b8966b,#8a6642 50%,#634427)", "linear-gradient(170deg,#ad8e7e,#855c52 50%,#5a3933)"],
+      areaShadow: "0 3px 8px rgba(90,60,30,.22)",
+      radius: 5,
+    },
+  },
+  {
+    id: "morgenrot",
+    pair: "kerze",
+    name: "Morgenrot",
+    description: "Ein Verlauf von Pfirsich zu Hellblau",
+    light: true,
+    themeColor: "#ffd3b6",
+    preview: {
+      bg: "linear-gradient(180deg,#ffd3b6,#fbc4cf 42%,#dfd3ef 72%,#cfe3f7)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#7a2e3c,#a8424f,#5f4f9c)",
+      card: "linear-gradient(168deg,rgba(255,255,255,.78),rgba(255,255,255,.52))",
+      cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(150,70,90,.14)",
+      ring: previewRing("rgba(91,42,60,.12)"),
+      line: "rgba(91,42,60,.22)",
+      areas: ["linear-gradient(165deg,rgba(255,255,255,.88),rgba(255,228,212,.7))", "linear-gradient(165deg,rgba(255,255,255,.88),rgba(228,216,248,.7))"],
+      areaShadow: "inset 0 1px 0 #fff, 0 4px 10px rgba(150,70,90,.14)",
+      radius: 9,
+    },
+  },
+  {
+    id: "nebel",
+    pair: "regen",
+    name: "Nebel",
+    description: "Fast weiss, leise Nebelbänke",
+    light: true,
+    themeColor: "#eef1f4",
+    preview: {
+      bg: "radial-gradient(70% 9% at 28% 30%,rgba(255,255,255,.95),rgba(255,255,255,0)),radial-gradient(80% 11% at 76% 56%,rgba(255,255,255,.9),rgba(255,255,255,0)),radial-gradient(75% 10% at 36% 82%,rgba(255,255,255,.85),rgba(255,255,255,0)),linear-gradient(180deg,#eef1f4,#dde3e8)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#1f2a36,#465c74)",
+      card: "linear-gradient(168deg,rgba(255,255,255,.82),rgba(255,255,255,.58))",
+      cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(60,75,92,.12)",
+      ring: previewRing("rgba(40,52,66,.1)"),
+      line: "rgba(40,52,66,.2)",
+      areas: ["linear-gradient(165deg,#9cafc1,#6a8196 50%,#4a5f73)", "linear-gradient(165deg,#b3aac1,#807594 50%,#5d5373)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.45), 0 4px 10px rgba(60,75,92,.18)",
+      radius: 9,
+    },
+  },
+  {
+    id: "zen",
+    pair: "kreide",
+    name: "Zen",
+    description: "Steingarten – gezogene Kreise im Sand",
+    light: true,
+    themeColor: "#ece7dc",
+    preview: {
+      bg: "radial-gradient(circle at 104% 4%,#ece7dc 0 9px,rgba(236,231,220,0) 9.5px),radial-gradient(circle at 104% 4%,rgba(236,231,220,0) 0 50px,#ece7dc 95px),repeating-radial-gradient(circle at 104% 4%,#ece7dc 0 4px,#d6cebd 4.5px 5.5px,#ece7dc 6px),#ece7dc",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#2b2722,#4f4a3c)",
+      card: "rgba(251,249,243,.94)",
+      cardShadow: "inset 0 0 0 1px rgba(63,58,51,.12), 0 3px 8px rgba(70,60,45,.1)",
+      ring: previewRing("rgba(63,58,51,.1)"),
+      line: "rgba(63,58,51,.2)",
+      areas: ["linear-gradient(165deg,#98a687,#6c7d5c 50%,#4f5f42)", "linear-gradient(165deg,#b0a186,#877760 50%,#665843)"],
+      areaShadow: "0 3px 8px rgba(70,60,45,.2)",
+      radius: 7,
+    },
+  },
+  {
+    id: "blaupause",
+    pair: "aquarell",
+    name: "Blaupause",
+    description: "Bauplan-Blau mit feinem Raster",
+    light: false,
+    themeColor: "#1b4680",
+    preview: {
+      bg: "linear-gradient(rgba(234,242,255,.16) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(234,242,255,.16) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(234,242,255,.07) 1px,transparent 1px) 0 0/6px 6px,linear-gradient(90deg,rgba(234,242,255,.07) 1px,transparent 1px) 0 0/6px 6px,#1b4680",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(#eaf2ff,#eaf2ff)",
+      card: "rgba(25,66,120,.82)",
+      cardShadow: "inset 0 0 0 1px rgba(234,242,255,.5)",
+      ring: previewRing("rgba(234,242,255,.14)"),
+      line: "rgba(234,242,255,.45)",
+      areas: ["rgba(234,242,255,.07)", "rgba(156,195,245,.16)"],
+      areaShadow: "inset 0 0 0 1px rgba(234,242,255,.55)",
+      radius: 4,
+    },
+  },
+  {
+    id: "kreide",
+    pair: "zen",
+    name: "Kreidetafel",
+    description: "Dunkelgrüne Tafel, Kreideschrift",
+    light: false,
+    themeColor: "#2f4b3c",
+    preview: {
+      bg: "radial-gradient(ellipse 60% 14% at 70% 62%,rgba(255,255,255,.07),rgba(255,255,255,0)),radial-gradient(ellipse 70% 16% at 25% 28%,rgba(255,255,255,.06),rgba(255,255,255,0)),radial-gradient(120% 90% at 30% 10%,#36584a,#2b4436 60%,#233a2d)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(#f4f1e8,#f4f1e8)",
+      card: "rgba(255,255,255,.045)",
+      cardShadow: "inset 0 0 0 1.5px rgba(244,241,232,.6)",
+      ring: previewRing("rgba(244,241,232,.14)"),
+      line: "rgba(244,241,232,.45)",
+      areas: ["rgba(255,255,255,.05)", "rgba(246,215,118,.07)"],
+      areaShadow: "inset 0 0 0 1.5px rgba(244,241,232,.8)",
+      radius: 7,
+    },
+  },
+  {
+    id: "kerze",
+    pair: "morgenrot",
+    name: "Kerze",
+    description: "Fast schwarz, warmer Lichtschein",
+    light: false,
+    themeColor: "#0c0907",
+    preview: {
+      bg: "radial-gradient(95% 60% at 50% 108%,rgba(255,170,80,.42),rgba(255,120,40,.12) 50%,rgba(255,120,40,0) 75%),#0c0907",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#fff1dc,#ffd29a,#f5b06a)",
+      card: "linear-gradient(165deg,rgba(255,214,160,.13),rgba(255,214,160,.05))",
+      cardShadow: "inset 0 1px 0 rgba(255,226,190,.4), inset 0 0 0 .5px rgba(255,214,160,.22)",
+      ring: previewRing("rgba(255,224,186,.12)"),
+      line: "rgba(255,224,186,.32)",
+      areas: ["linear-gradient(165deg,#dd8a42,#9c4c1c 50%,#55270d)", "linear-gradient(165deg,#b86456,#74342e 50%,#391813)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.35)",
+      radius: 9,
+    },
+  },
+  {
+    id: "glut",
+    pair: "duene",
+    name: "Glut",
+    description: "Schwarz mit roter Glut von unten",
+    light: false,
+    themeColor: "#0a0605",
+    preview: {
+      bg: "radial-gradient(85% 34% at 50% 104%,rgba(255,90,30,.45),rgba(255,90,30,0) 75%),linear-gradient(180deg,#0a0605,#0a0605 45%,#2a0904 78%,#5a1606)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#ffe2a8,#ffb05a,#ff7434)",
+      card: "linear-gradient(165deg,rgba(255,140,80,.13),rgba(255,120,60,.05))",
+      cardShadow: "inset 0 1px 0 rgba(255,210,170,.4), inset 0 0 0 .5px rgba(255,160,110,.25)",
+      ring: previewRing("rgba(255,214,190,.12)"),
+      line: "rgba(255,214,190,.32)",
+      areas: ["linear-gradient(165deg,#f0782e,#b23a0c 50%,#5e1806)", "linear-gradient(165deg,#d84a64,#901c36 50%,#440916)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.35)",
+      radius: 9,
+    },
+  },
+  {
+    id: "regen",
+    pair: "nebel",
+    name: "Regen",
+    description: "Blaugrau, Karten wie beschlagenes Glas",
+    light: false,
+    themeColor: "#2c3541",
+    preview: {
+      bg: "linear-gradient(180deg,#2c3541,#232b35 50%,#1a2029)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#f0f5fa,#b9d2e8)",
+      card: "linear-gradient(165deg,rgba(220,232,245,.2),rgba(220,232,245,.08))",
+      cardShadow: "inset 0 1px 0 rgba(230,240,250,.4), inset 0 0 0 .5px rgba(220,232,245,.25)",
+      ring: previewRing("rgba(220,230,240,.12)"),
+      line: "rgba(220,230,240,.35)",
+      areas: ["linear-gradient(165deg,#7f9fc0,#4f6f92 50%,#2f4560)", "linear-gradient(165deg,#9a8fb8,#655a88 50%,#3d3558)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.35)",
+      radius: 9,
+    },
+  },
+  {
+    id: "espresso",
+    pair: "sepia",
+    name: "Espresso",
+    description: "Brauntöne mit Crema",
+    light: false,
+    themeColor: "#2e1f17",
+    preview: {
+      bg: "radial-gradient(110% 70% at 50% -10%,#3a271c,#1e1410 60%,#160e0b)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#fff4e4,#f1dfc8,#d9ae7a)",
+      card: "linear-gradient(180deg,rgba(214,166,110,.24),rgba(214,166,110,.06) 50%,rgba(241,223,200,.05))",
+      cardShadow: "inset 0 1px 0 rgba(241,214,176,.4), inset 0 0 0 .5px rgba(214,166,110,.25)",
+      ring: previewRing("rgba(241,223,200,.12)"),
+      line: "rgba(241,223,200,.32)",
+      areas: ["linear-gradient(180deg,#c89560,#7a4b2c 30%,#3b2418)", "linear-gradient(180deg,#b88a6a,#6e4232 30%,#38201a)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.3)",
+      radius: 9,
+    },
+  },
+  {
+    id: "kupfer",
+    pair: "sepia",
+    name: "Kupfer",
+    description: "Gebürstetes Metall, Kupfer und Messing",
+    light: false,
+    themeColor: "#26262b",
+    preview: {
+      bg: "repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,rgba(255,255,255,0) 1px 3px),radial-gradient(120% 70% at 30% -10%,#34343a,#1d1d21 55%,#141416)",
+      blobs: ["transparent", "transparent", "transparent"],
+      title: "linear-gradient(100deg,#f8d6bc,#e0956a,#f3c29e)",
+      card: "linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.04))",
+      cardShadow: "inset 0 1px 0 rgba(255,222,196,.45), inset 0 0 0 .5px rgba(255,255,255,.12)",
+      ring: previewRing("rgba(240,236,232,.1)"),
+      line: "rgba(240,236,232,.3)",
+      areas: ["linear-gradient(160deg,#d98a5f,#a0532e 40%,#5e2c14)", "linear-gradient(160deg,#c99c4c,#8f6a2a 40%,#533c12)"],
+      areaShadow: "inset 0 1px 0 rgba(255,255,255,.45)",
+      radius: 7,
     },
   },
 ];

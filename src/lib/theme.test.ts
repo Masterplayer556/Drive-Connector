@@ -1,5 +1,31 @@
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dayKey, isLight, rollIfNewDay, rollThemes, THEMES, type ThemePrefs } from "./theme";
+
+// Vitest lädt CSS-Dateien als leeren Text → direkt von der Platte lesen
+const readCss = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+
+describe("Designs", () => {
+  it("jede Kennung nur einmal", () => {
+    expect(new Set(THEMES.map((t) => t.id)).size).toBe(THEMES.length);
+  });
+  it("Gegenstück für Automatisch hell/dunkel: gibt es und ist das Gegenteil (hell ↔ dunkel)", () => {
+    for (const t of THEMES) {
+      const pair = THEMES.find((x) => x.id === t.pair);
+      expect(pair, `${t.id} → ${t.pair}`).toBeDefined();
+      expect(pair!.light, `${t.id} → ${t.pair}`).toBe(!t.light);
+    }
+  });
+  it("jedes Design hat seine Farben im CSS, helle Designs mit color-scheme: light", () => {
+    const css = readCss("styles.css") + readCss("designs.css");
+    for (const t of THEMES) {
+      const block = css.match(new RegExp(`:root\\[data-theme="${t.id}"\\] \\{([^}]*)\\}`));
+      expect(block, t.id).not.toBeNull();
+      expect(block![1].includes("color-scheme: light"), t.id).toBe(t.light);
+    }
+  });
+});
 
 const base: ThemePrefs = { theme: "aurora", auto: false, light: "polar", dark: "aurora", daily: true, day: "2026-11-15" };
 /** Feste „Zufalls“-Folge für die Tests */

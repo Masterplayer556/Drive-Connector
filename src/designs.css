@@ -1,0 +1,1128 @@
+/* =========================================================================
+   Weitere Designs – bewusst schlicht: Farben, Hintergrund, Karten und Schrift.
+   Keine Szenen und keine eigenen Animationen (die kommen später dazu).
+   Reihenfolge wie in der Auswahl: Aquarell, Origami, Kirschblüte, Sepia, Morgenrot, Nebel, Zen (hell) –
+   Blaupause, Kreidetafel, Kerze, Glut, Regen, Espresso, Kupfer (dunkel).
+   Gemeinsame Regeln (Hintergrund ohne Vorhang, helle Designs, flache Karten, Serifen-Titel) stehen am Ende.
+   ========================================================================= */
+
+/* =========================================================================
+   Aquarell: weisses Papier, drei weiche Farbkleckse, helles Milchglas
+   ========================================================================= */
+:root[data-theme="aquarell"] {
+  color-scheme: light;
+  --bg: #fffdf9;
+  --bg-rgb: 255, 253, 249;
+  --surface-rgb: 255, 255, 255;
+  --scrim-rgb: 30, 40, 60;
+  --tint-rgb: 44, 62, 102;
+  --shadow-rgb: 60, 80, 120;
+  --shadow-k: 0.25;
+  --text: #1e2a44;
+  --muted: #56607a;
+  --faint: #7d869b;
+  --glow-rgb: 91, 143, 214;
+  --accent-rgb: 61, 108, 182;
+  --accent2-rgb: 184, 74, 122;
+  --accent3-rgb: 110, 88, 180;
+  --violet: #6d4fbf;
+  --blue: #3563ad;
+  --cyan: #3563ad;
+  --pink: #b84a7a;
+  --green: #2f7a45;
+  --red: #c4303f;
+  --amber: #9a5a0a;
+  --grad: linear-gradient(135deg, #3d6cb6 0%, #6e58b4 50%, #b84a7a 100%);
+  --grad-text: linear-gradient(100deg, #2c3e66 0%, #3d5fa0 50%, #9a3f6c 100%);
+  --on-accent: #fff;
+  --tab-active: #1e2a44;
+  --inset-bg: rgba(44, 62, 102, 0.05);
+  --glass-border: rgba(44, 62, 102, 0.1);
+  --blob1: #8dbce9;
+  --blob2: #f2a7c3;
+  --blob3: #f6d27a;
+  --blob-opacity: 0.8;
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --area-archiv: radial-gradient(130% 110% at 15% 0%, #8fbbe8 0%, #4f80c8 50%, #33609f 100%);
+  --area-privat: radial-gradient(130% 110% at 15% 0%, #efa0c0 0%, #c95889 50%, #9c3a66 100%);
+  --area-claude: radial-gradient(140% 160% at 95% 0%, #f6c77a 0%, #cf7a2c 45%, #9a5214 100%);
+  --lg-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.64) 55%, rgba(255, 255, 255, 0.74) 100%);
+  --lg-blur: blur(20px) saturate(130%);
+  --lg-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    inset 0 0 0 0.5px rgba(44, 62, 102, 0.1),
+    0 10px 26px rgba(60, 80, 120, 0.1),
+    0 1px 3px rgba(60, 80, 120, 0.08);
+  --lg-rim: linear-gradient(140deg, #fff 0%, rgba(255, 255, 255, 0.4) 35%, rgba(255, 255, 255, 0) 55%, rgba(141, 188, 233, 0.35) 80%, #fff 100%);
+}
+
+:root[data-theme="aquarell"] .aurora {
+  background: #fffdf9;
+}
+
+/* Die Kleckse sind die drei Flecken im Hintergrund – nur in Aquarell-Farben und weicher */
+:root[data-theme="aquarell"] .aurora i:nth-child(3) {
+  opacity: 0.6;
+}
+
+/* =========================================================================
+   Origami: flache Pastellflächen, jede Fläche mit einer schrägen Faltkante
+   ========================================================================= */
+:root[data-theme="origami"] {
+  color-scheme: light;
+  --bg: #f5f2ed;
+  --bg-rgb: 245, 242, 237;
+  --surface-rgb: 255, 255, 255;
+  --scrim-rgb: 40, 36, 52;
+  --tint-rgb: 46, 42, 58;
+  --shadow-rgb: 60, 55, 80;
+  --shadow-k: 0.28;
+  --text: #24212e;
+  --muted: #5c576b;
+  --faint: #8a8497;
+  --glow-rgb: 74, 120, 176;
+  --accent-rgb: 62, 108, 166;
+  --accent2-rgb: 196, 88, 66;
+  --accent3-rgb: 84, 98, 170;
+  --violet: #3e6ca6;
+  --blue: #345f9c;
+  --cyan: #345f9c;
+  --pink: #b8466a;
+  --green: #2f7346;
+  --red: #c0352f;
+  --amber: #9a5a0a;
+  --grad: linear-gradient(135deg, #3e6ca6 0%, #4f7fbb 100%);
+  --grad-text: linear-gradient(100deg, #24212e 0%, #3e3a58 100%);
+  --on-accent: #fff;
+  --tab-active: #24212e;
+  --inset-bg: rgba(46, 42, 58, 0.05);
+  --glass-border: rgba(46, 42, 58, 0.1);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --area-archiv: linear-gradient(45deg, #43709f 0 50%, #6893c4 50%);
+  --area-privat: linear-gradient(45deg, #b4553d 0 50%, #d77d63 50%);
+  --area-claude: linear-gradient(45deg, #94491f 0 50%, #c27240 50%);
+  --lg-fill: linear-gradient(135deg, #ffffff 0 50%, #f5f2f8 50%);
+  --lg-blur: none;
+  --lg-shadow:
+    0 1px 2px rgba(60, 55, 80, 0.1),
+    0 6px 16px rgba(60, 55, 80, 0.08);
+  --lg-rim: none;
+}
+
+/* Zwei grosse, gefaltete Bogen Papier */
+:root[data-theme="origami"] .aurora {
+  background:
+    linear-gradient(25deg, rgba(46, 42, 58, 0.035) 0 30%, rgba(46, 42, 58, 0) 30%),
+    linear-gradient(155deg, #f5f2ed 0 58%, #ebe5dc 58%);
+}
+
+/* Papier-Designs: kein Glanzfleck auf den Bereichen */
+:root[data-theme="origami"] .area-card::after,
+:root[data-theme="sepia"] .area-card::after,
+:root[data-theme="zen"] .area-card::after {
+  display: none;
+}
+
+/* =========================================================================
+   Kirschblüte: rosa Himmel, der nach unten ins Weiss ausläuft. Helles Glas, Titel in Serifen.
+   ========================================================================= */
+:root[data-theme="kirschbluete"] {
+  color-scheme: light;
+  --bg: #f9cbda;
+  --bg-rgb: 249, 203, 218;
+  --surface-rgb: 255, 250, 252;
+  --scrim-rgb: 70, 20, 40;
+  --tint-rgb: 92, 30, 58;
+  --shadow-rgb: 160, 60, 100;
+  --shadow-k: 0.3;
+  --text: #3d1427;
+  --muted: #74445a;
+  --faint: #8e6276;
+  --glow-rgb: 229, 107, 149;
+  --accent-rgb: 190, 56, 106;
+  --accent2-rgb: 132, 84, 186;
+  --accent3-rgb: 166, 62, 140;
+  --violet: #be386a;
+  --blue: #3a64b0;
+  --cyan: #a8325f;
+  --pink: #be386a;
+  --green: #2c7a49;
+  --red: #c82c48;
+  --amber: #9e5609;
+  --grad: linear-gradient(135deg, #be386a 0%, #a63e8c 50%, #8454ba 100%);
+  --grad-text: linear-gradient(100deg, #7a1f48 0%, #a8325f 55%, #7a4aae 100%);
+  --on-accent: #fff;
+  --tab-active: #5c1e3a;
+  --inset-bg: rgba(92, 30, 58, 0.05);
+  --glass-border: rgba(92, 30, 58, 0.1);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --area-archiv: linear-gradient(160deg, #ee9dbb 0%, #cf5586 50%, #a32f61 100%);
+  --area-privat: linear-gradient(160deg, #c3a4ec 0%, #8e62c9 50%, #63409c 100%);
+  --area-claude: linear-gradient(110deg, #a23b1c 0%, #cf6a48 55%, #eea07a 100%);
+  --lg-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 247, 250, 0.62) 50%, rgba(255, 236, 243, 0.72) 100%);
+  --lg-blur: blur(22px) saturate(150%);
+  --lg-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    inset 0 0 0 0.5px rgba(160, 60, 100, 0.12),
+    0 10px 26px rgba(160, 60, 100, 0.1),
+    0 1px 3px rgba(160, 60, 100, 0.08);
+  --lg-rim: linear-gradient(140deg, #fff 0%, rgba(255, 255, 255, 0.4) 35%, rgba(255, 255, 255, 0) 55%, rgba(232, 150, 180, 0.35) 80%, #fff 100%);
+}
+
+:root[data-theme="kirschbluete"] .aurora {
+  background: linear-gradient(180deg, #f9c9d8 0%, #fce3eb 36%, #fdf2f6 68%, #fff9fb 100%);
+}
+
+/* =========================================================================
+   Sepia: altes Fotoalbum. Warmes Beige mit dunklerem Rand, Karten wie Fotopapier, Serifen.
+   ========================================================================= */
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --bg: #ecdec4;
+  --bg-rgb: 236, 222, 196;
+  --surface-rgb: 250, 243, 230;
+  --scrim-rgb: 46, 32, 22;
+  --tint-rgb: 59, 42, 30;
+  --shadow-rgb: 90, 60, 30;
+  --shadow-k: 0.35;
+  --text: #2e2016;
+  --muted: #65503f;
+  --faint: #8a7560;
+  --glow-rgb: 140, 94, 52;
+  --accent-rgb: 128, 84, 46;
+  --accent2-rgb: 150, 106, 64;
+  --accent3-rgb: 112, 72, 40;
+  --violet: #80542e;
+  --blue: #45627e;
+  --cyan: #80542e;
+  --pink: #9a4a62;
+  --green: #476f33;
+  --red: #a3362a;
+  --amber: #8a5a0c;
+  --grad: linear-gradient(135deg, #704828 0%, #966a40 100%);
+  --grad-text: linear-gradient(100deg, #3b2a1e 0%, #6b4a30 100%);
+  --on-accent: #fff8ec;
+  --tab-active: #2e2016;
+  --inset-bg: rgba(59, 42, 30, 0.05);
+  --glass-border: rgba(59, 42, 30, 0.12);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --area-archiv: linear-gradient(170deg, #b8966b 0%, #8a6642 50%, #634427 100%);
+  --area-privat: linear-gradient(170deg, #ad8e7e 0%, #855c52 50%, #5a3933 100%);
+  --area-claude: linear-gradient(110deg, #634427 0%, #8f6338 55%, #b99060 100%);
+  --lg-fill: linear-gradient(180deg, #fbf5e9 0%, #f7eedd 100%);
+  --lg-blur: none;
+  --lg-shadow:
+    inset 0 0 0 1px rgba(59, 42, 30, 0.13),
+    0 6px 18px rgba(90, 60, 30, 0.1);
+  --lg-rim: none;
+}
+
+/* Fotopapier mit dunklerem Rand (Vignette) */
+:root[data-theme="sepia"] .aurora {
+  background:
+    radial-gradient(ellipse 110% 85% at 50% 45%, rgba(110, 76, 40, 0) 55%, rgba(110, 76, 40, 0.22) 100%),
+    linear-gradient(180deg, #efe3cc 0%, #eadcbf 100%);
+}
+
+/* Kontofarben in Sepia: Ring und Legende bekommen denselben Filter, damit sie zusammenpassen */
+.donut-sepia .donut-seg,
+:root[data-theme="sepia"] .legend .dot {
+  filter: sepia(0.55) saturate(1.1);
+}
+
+:root[data-theme="sepia"] .folder-icon {
+  background: linear-gradient(135deg, hsl(var(--h) 32% 52%), hsl(calc(var(--h) + var(--folder-blend, 45)) 32% 42%));
+  box-shadow: 0 4px 10px hsl(var(--h) 25% 30% / 0.22);
+}
+
+/* =========================================================================
+   Morgenrot: nur ein Verlauf von Pfirsich über Rosa zu Hellblau, alles andere ist weisses Glas
+   ========================================================================= */
+:root[data-theme="morgenrot"] {
+  color-scheme: light;
+  --bg: #ffd3b6;
+  --bg-rgb: 255, 211, 182;
+  --surface-rgb: 255, 250, 248;
+  --scrim-rgb: 60, 24, 40;
+  --tint-rgb: 91, 42, 60;
+  --shadow-rgb: 150, 70, 90;
+  --shadow-k: 0.3;
+  --text: #3a1828;
+  --muted: #6f4656;
+  --faint: #93707f;
+  --glow-rgb: 224, 122, 90;
+  --accent-rgb: 182, 74, 52;
+  --accent2-rgb: 128, 90, 170;
+  --accent3-rgb: 172, 72, 112;
+  --violet: #b64a34;
+  --blue: #3866ad;
+  --cyan: #a8424f;
+  --pink: #ac4870;
+  --green: #2c7346;
+  --red: #c02c3e;
+  --amber: #9a560a;
+  --grad: linear-gradient(135deg, #b64a34 0%, #ac4870 50%, #805aaa 100%);
+  --grad-text: linear-gradient(100deg, #7a2e3c 0%, #a8424f 50%, #5f4f9c 100%);
+  --on-accent: #fff;
+  --tab-active: #3a1828;
+  --inset-bg: rgba(91, 42, 60, 0.05);
+  --glass-border: rgba(91, 42, 60, 0.1);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --area-archiv: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 228, 212, 0.66) 100%);
+  --area-privat: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(228, 216, 248, 0.66) 100%);
+  --area-claude: linear-gradient(110deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 216, 192, 0.7) 100%);
+  --lg-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0.6) 100%);
+  --lg-blur: blur(24px) saturate(140%);
+  --lg-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.6),
+    0 10px 26px rgba(150, 70, 90, 0.12),
+    0 1px 3px rgba(150, 70, 90, 0.08);
+  --lg-rim: linear-gradient(140deg, #fff 0%, rgba(255, 255, 255, 0.5) 35%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.4) 80%, #fff 100%);
+}
+
+:root[data-theme="morgenrot"] .aurora {
+  background: linear-gradient(180deg, #ffd3b6 0%, #fbc4cf 42%, #dfd3ef 72%, #cfe3f7 100%);
+}
+
+/* Bereiche aus weissem Glas mit dunkler Schrift – Archiv pfirsich, Privat lavendel getönt */
+:root[data-theme="morgenrot"] .area-card {
+  color: #3a1828;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.7),
+    0 12px 28px rgba(150, 70, 90, 0.14);
+}
+
+:root[data-theme="morgenrot"] .area-card::after {
+  display: none;
+}
+
+:root[data-theme="morgenrot"] .area-card .area-icon {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 0.5px rgba(91, 42, 60, 0.12);
+}
+
+/* =========================================================================
+   Nebel: fast weiss, ein paar ruhende Nebelbänke, Karten aus Milchglas
+   ========================================================================= */
+:root[data-theme="nebel"] {
+  color-scheme: light;
+  --bg: #eef1f4;
+  --bg-rgb: 238, 241, 244;
+  --surface-rgb: 248, 250, 252;
+  --scrim-rgb: 30, 40, 52;
+  --tint-rgb: 40, 52, 66;
+  --shadow-rgb: 60, 75, 92;
+  --shadow-k: 0.28;
+  --text: #1f2a36;
+  --muted: #515e6b;
+  --faint: #7b8794;
+  --glow-rgb: 110, 130, 150;
+  --accent-rgb: 70, 92, 116;
+  --accent2-rgb: 92, 116, 140;
+  --accent3-rgb: 80, 104, 128;
+  --violet: #465c74;
+  --blue: #36618f;
+  --cyan: #36618f;
+  --pink: #9c4664;
+  --green: #2f6f47;
+  --red: #b8323f;
+  --amber: #93570b;
+  --grad: linear-gradient(135deg, #465c74 0%, #5c748c 100%);
+  --grad-text: linear-gradient(100deg, #1f2a36 0%, #465c74 100%);
+  --on-accent: #fff;
+  --tab-active: #1f2a36;
+  --inset-bg: rgba(40, 52, 66, 0.05);
+  --glass-border: rgba(40, 52, 66, 0.1);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --area-archiv: linear-gradient(165deg, #9cafc1 0%, #6a8196 50%, #4a5f73 100%);
+  --area-privat: linear-gradient(165deg, #b3aac1 0%, #807594 50%, #5d5373 100%);
+  --area-claude: linear-gradient(110deg, #6f4f3d 0%, #9a7258 55%, #c6a58c 100%);
+  --lg-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.52) 60%, rgba(255, 255, 255, 0.62) 100%);
+  --lg-blur: blur(24px) saturate(120%);
+  --lg-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    inset 0 0 0 0.5px rgba(40, 52, 66, 0.08),
+    0 10px 26px rgba(60, 75, 92, 0.1),
+    0 1px 3px rgba(60, 75, 92, 0.08);
+  --lg-rim: linear-gradient(140deg, #fff 0%, rgba(255, 255, 255, 0.5) 35%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.4) 80%, #fff 100%);
+}
+
+/* Ruhende Nebelbänke über einem kühlen Grau */
+:root[data-theme="nebel"] .aurora {
+  background:
+    radial-gradient(70% 9% at 28% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0)),
+    radial-gradient(80% 11% at 76% 56%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)),
+    radial-gradient(75% 10% at 36% 82%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, #eef1f4 0%, #dde3e8 100%);
+}
+
+/* =========================================================================
+   Zen: Steingarten. Gezogene Kreise im Sand um einen Stein knapp ausserhalb des Bildes, ruhige Papierkarten, Serifen.
+   ========================================================================= */
+:root[data-theme="zen"] {
+  color-scheme: light;
+  --bg: #ece7dc;
+  --bg-rgb: 236, 231, 220;
+  --surface-rgb: 250, 248, 242;
+  --scrim-rgb: 40, 36, 30;
+  --tint-rgb: 63, 58, 51;
+  --shadow-rgb: 70, 60, 45;
+  --shadow-k: 0.3;
+  --text: #2b2722;
+  --muted: #625b50;
+  --faint: #8a8276;
+  --glow-rgb: 110, 127, 94;
+  --accent-rgb: 84, 100, 70;
+  --accent2-rgb: 112, 102, 80;
+  --accent3-rgb: 96, 112, 82;
+  --violet: #546446;
+  --blue: #45637a;
+  --cyan: #546446;
+  --pink: #8f4f5a;
+  --green: #456f37;
+  --red: #a0392e;
+  --amber: #85590c;
+  --grad: linear-gradient(135deg, #546446 0%, #6e7f5e 100%);
+  --grad-text: linear-gradient(100deg, #2b2722 0%, #4f4a3c 100%);
+  --on-accent: #fbf9f2;
+  --tab-active: #2b2722;
+  --inset-bg: rgba(63, 58, 51, 0.05);
+  --glass-border: rgba(63, 58, 51, 0.1);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --area-archiv: linear-gradient(165deg, #98a687 0%, #6c7d5c 50%, #4f5f42 100%);
+  --area-privat: linear-gradient(165deg, #b0a186 0%, #877760 50%, #665843 100%);
+  --area-claude: linear-gradient(110deg, #6f4f30 0%, #9a7550 55%, #c4a580 100%);
+  --lg-fill: linear-gradient(180deg, #fbf9f3 0%, #f7f4ec 100%);
+  --lg-blur: none;
+  --lg-shadow:
+    inset 0 0 0 1px rgba(63, 58, 51, 0.1),
+    0 6px 18px rgba(70, 60, 45, 0.08);
+  --lg-rim: none;
+}
+
+/* Gezogene Kreise um einen Stein knapp rechts oberhalb des Bildes; nach aussen gehen sie in glatten Sand über */
+:root[data-theme="zen"] .aurora {
+  background:
+    radial-gradient(circle at 104% 6%, #ece7dc 0 28px, rgba(236, 231, 220, 0) 28.5px),
+    radial-gradient(circle at 104% 6%, rgba(236, 231, 220, 0) 0 26vmax, #ece7dc 56vmax),
+    repeating-radial-gradient(circle at 104% 6%, #ece7dc 0 9px, #ddd5c5 10px 11px, #ece7dc 12px),
+    #ece7dc;
+}
+
+:root[data-theme="zen"] .folder-icon {
+  background: linear-gradient(135deg, hsl(var(--h) 30% 54%), hsl(calc(var(--h) + var(--folder-blend, 45)) 30% 44%));
+  box-shadow: 0 4px 10px hsl(var(--h) 25% 30% / 0.2);
+}
+
+/* =========================================================================
+   Blaupause: Bauplan-Blau mit feinem Raster, Karten nur als Umriss, Titel in Mono
+   ========================================================================= */
+:root[data-theme="blaupause"] {
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  --bg: #1b4680;
+  --bg-rgb: 27, 70, 128;
+  --surface-rgb: 22, 60, 110;
+  --scrim-rgb: 6, 18, 36;
+  --tint-rgb: 234, 242, 255;
+  --shadow-rgb: 4, 14, 30;
+  --shadow-k: 0.8;
+  --text: #eaf2ff;
+  --muted: #b3cbea;
+  --faint: #8eaad2;
+  --glow-rgb: 156, 195, 245;
+  --accent-rgb: 156, 195, 245;
+  --accent2-rgb: 214, 230, 252;
+  --accent3-rgb: 184, 212, 249;
+  --violet: #9cc3f5;
+  --blue: #9cc3f5;
+  --cyan: #b9d6fa;
+  --pink: #ffb0d0;
+  --green: #9be8b0;
+  --red: #ffa3a3;
+  --amber: #ffd27a;
+  --grad: linear-gradient(135deg, #d6e6fc 0%, #9cc3f5 100%);
+  --grad-text: linear-gradient(#eaf2ff, #eaf2ff);
+  --on-accent: #0f2f57;
+  --tab-active: #ffffff;
+  --inset-bg: rgba(6, 18, 36, 0.25);
+  --glass-border: rgba(234, 242, 255, 0.3);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --area-archiv: rgba(234, 242, 255, 0.07);
+  --area-privat: rgba(156, 195, 245, 0.16);
+  --area-claude: rgba(255, 210, 122, 0.12);
+  --lg-fill: linear-gradient(rgba(25, 66, 120, 0.82), rgba(25, 66, 120, 0.82));
+  --lg-blur: none;
+  --lg-shadow: inset 0 0 0 1px rgba(234, 242, 255, 0.45);
+  --lg-rim: none;
+}
+
+/* Feines Raster mit kräftigeren Hauptlinien */
+:root[data-theme="blaupause"] .aurora {
+  background:
+    linear-gradient(rgba(234, 242, 255, 0.13) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(90deg, rgba(234, 242, 255, 0.13) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(rgba(234, 242, 255, 0.055) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, rgba(234, 242, 255, 0.055) 1px, transparent 1px) 0 0 / 12px 12px,
+    radial-gradient(120% 80% at 50% 0%, #1f4f8c 0%, #173f73 60%, #123462 100%);
+}
+
+:root[data-theme="blaupause"] .topbar-title h1,
+:root[data-theme="blaupause"] .auth-card h1,
+:root[data-theme="blaupause"] .splash h1,
+:root[data-theme="blaupause"] .hero-big,
+:root[data-theme="blaupause"] .area-card strong,
+:root[data-theme="blaupause"] .modal h3,
+:root[data-theme="blaupause"] .donut-center strong,
+:root[data-theme="blaupause"] .theme-meta strong,
+:root[data-theme="blaupause"] .design-tile-text strong {
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+:root[data-theme="blaupause"] .area-card {
+  box-shadow: inset 0 0 0 1px rgba(234, 242, 255, 0.55);
+}
+
+:root[data-theme="blaupause"] .area-card.claude {
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 122, 0.6);
+}
+
+:root[data-theme="blaupause"] .area-card::after {
+  display: none;
+}
+
+:root[data-theme="blaupause"] .area-card .area-icon {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+:root[data-theme="blaupause"] .tab-indicator {
+  background: rgba(234, 242, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(234, 242, 255, 0.55);
+}
+
+/* =========================================================================
+   Kreidetafel: dunkelgrüne Tafel mit verwischten Kreidespuren, Karten als Kreide-Umriss
+   ========================================================================= */
+:root[data-theme="kreide"] {
+  --chalk: "Chalkboard SE", "Marker Felt", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --bg: #2f4b3c;
+  --bg-rgb: 47, 75, 60;
+  --surface-rgb: 36, 58, 46;
+  --scrim-rgb: 10, 18, 14;
+  --tint-rgb: 244, 241, 232;
+  --shadow-rgb: 5, 12, 8;
+  --shadow-k: 0.7;
+  --text: #f4f1e8;
+  --muted: #c3ccbf;
+  --faint: #9aab9e;
+  --glow-rgb: 246, 215, 118;
+  --accent-rgb: 246, 215, 118;
+  --accent2-rgb: 244, 241, 232;
+  --accent3-rgb: 240, 226, 168;
+  --violet: #f6d776;
+  --blue: #a9d0f0;
+  --cyan: #f6d776;
+  --pink: #f4b4ca;
+  --green: #bde3a4;
+  --red: #f6a090;
+  --amber: #f6d776;
+  --grad: linear-gradient(135deg, #f6d776 0%, #f2e6b4 100%);
+  --grad-text: linear-gradient(#f4f1e8, #f4f1e8);
+  --on-accent: #22362a;
+  --tab-active: #f6d776;
+  --inset-bg: rgba(10, 18, 14, 0.22);
+  --glass-border: rgba(244, 241, 232, 0.3);
+  --grain-opacity: 0.22;
+  --seg-glow: none;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --area-archiv: rgba(255, 255, 255, 0.05);
+  --area-privat: rgba(246, 215, 118, 0.07);
+  --area-claude: rgba(242, 180, 138, 0.07);
+  --lg-fill: linear-gradient(rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.045));
+  --lg-blur: none;
+  --lg-shadow: inset 0 0 0 1.5px rgba(244, 241, 232, 0.55);
+  --lg-rim: none;
+}
+
+/* Tafel mit leicht verwischten Kreidespuren */
+:root[data-theme="kreide"] .aurora {
+  background:
+    radial-gradient(ellipse 60% 12% at 70% 62%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 70% 14% at 25% 28%, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 50% 9% at 40% 88%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0)),
+    radial-gradient(120% 90% at 30% 10%, #36584a 0%, #2b4436 60%, #233a2d 100%);
+}
+
+:root[data-theme="kreide"] .topbar-title h1,
+:root[data-theme="kreide"] .auth-card h1,
+:root[data-theme="kreide"] .splash h1,
+:root[data-theme="kreide"] .hero-big,
+:root[data-theme="kreide"] .area-card strong,
+:root[data-theme="kreide"] .modal h3,
+:root[data-theme="kreide"] .donut-center strong,
+:root[data-theme="kreide"] .theme-meta strong,
+:root[data-theme="kreide"] .design-tile-text strong {
+  font-family: var(--chalk);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:root[data-theme="kreide"] .area-card {
+  box-shadow: inset 0 0 0 2px rgba(244, 241, 232, 0.8);
+}
+
+:root[data-theme="kreide"] .area-card.privat {
+  color: #f6d776;
+  box-shadow: inset 0 0 0 2px rgba(246, 215, 118, 0.85);
+}
+
+:root[data-theme="kreide"] .area-card.claude {
+  color: #f6c4a0;
+  box-shadow: inset 0 0 0 2px rgba(242, 180, 138, 0.8);
+}
+
+:root[data-theme="kreide"] .area-card::after {
+  display: none;
+}
+
+:root[data-theme="kreide"] .area-card .area-icon {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+:root[data-theme="kreide"] .tab-indicator {
+  background: rgba(244, 241, 232, 0.1);
+  box-shadow: inset 0 0 0 1.5px rgba(246, 215, 118, 0.7);
+}
+
+/* =========================================================================
+   Kerze: fast schwarz, von unten ein warmer Lichtschein, Glas mit warmer Kante, Serifen
+   ========================================================================= */
+:root[data-theme="kerze"] {
+  --bg: #0c0907;
+  --bg-rgb: 12, 9, 7;
+  --surface-rgb: 30, 22, 16;
+  --scrim-rgb: 4, 3, 2;
+  --tint-rgb: 255, 224, 186;
+  --text: #f8e8d4;
+  --muted: #c9ad90;
+  --faint: #94806b;
+  --glow-rgb: 255, 170, 80;
+  --accent-rgb: 240, 150, 70;
+  --accent2-rgb: 255, 190, 110;
+  --accent3-rgb: 236, 128, 66;
+  --violet: #ffbe6e;
+  --blue: #9fbde4;
+  --cyan: #ffbe6e;
+  --pink: #f2a6b4;
+  --green: #a3d99c;
+  --red: #ff8070;
+  --amber: #ffbe6e;
+  --grad: linear-gradient(135deg, #ffbe6e 0%, #f09646 55%, #ec8042 100%);
+  --grad-text: linear-gradient(100deg, #fff1dc 0%, #ffd29a 55%, #f5b06a 100%);
+  --on-accent: #2a1606;
+  --tab-active: #ffd8a8;
+  --grain-opacity: 0;
+  --area-archiv: linear-gradient(165deg, #dd8a42 0%, #9c4c1c 50%, #55270d 100%);
+  --area-privat: linear-gradient(165deg, #b86456 0%, #74342e 50%, #391813 100%);
+  --area-claude: linear-gradient(110deg, #55270d 0%, #9c4c1c 55%, #dd8a42 100%);
+  --lg-fill: linear-gradient(165deg, rgba(255, 214, 160, 0.11) 0%, rgba(255, 214, 160, 0.035) 50%, rgba(255, 190, 120, 0.07) 100%);
+  --lg-rim: linear-gradient(140deg, rgba(255, 226, 190, 0.6) 0%, rgba(255, 214, 160, 0.1) 30%, rgba(255, 255, 255, 0) 50%, rgba(255, 170, 80, 0.2) 75%, rgba(255, 214, 160, 0.4) 100%);
+}
+
+/* Warmer Lichtschein von unten, als stünde die Kerze knapp unter dem Bildschirm */
+:root[data-theme="kerze"] .aurora {
+  background:
+    radial-gradient(ellipse 95% 55% at 50% 106%, rgba(255, 170, 80, 0.34) 0%, rgba(255, 120, 40, 0.1) 50%, rgba(255, 120, 40, 0) 75%),
+    #0c0907;
+}
+
+/* =========================================================================
+   Glut: schwarz, unten dunkelrot glühend, Bereiche wie glühende Kohle
+   ========================================================================= */
+:root[data-theme="glut"] {
+  --bg: #0a0605;
+  --bg-rgb: 10, 6, 5;
+  --surface-rgb: 28, 13, 10;
+  --scrim-rgb: 4, 2, 1;
+  --tint-rgb: 255, 214, 190;
+  --text: #ffeee4;
+  --muted: #d4a894;
+  --faint: #9a7564;
+  --glow-rgb: 255, 106, 43;
+  --accent-rgb: 255, 116, 52;
+  --accent2-rgb: 255, 201, 77;
+  --accent3-rgb: 255, 150, 60;
+  --violet: #ff963c;
+  --blue: #9fbcf2;
+  --cyan: #ffb05a;
+  --pink: #ff8fa4;
+  --green: #a8e08a;
+  --red: #ff6b5a;
+  --amber: #ffc94d;
+  --grad: linear-gradient(135deg, #ff7434 0%, #ff963c 50%, #ffc94d 100%);
+  --grad-text: linear-gradient(100deg, #ffe2a8 0%, #ffb05a 50%, #ff7434 100%);
+  --on-accent: #200a04;
+  --tab-active: #ffc98f;
+  --grain-opacity: 0;
+  --area-archiv: linear-gradient(165deg, #f0782e 0%, #b23a0c 50%, #5e1806 100%);
+  --area-privat: linear-gradient(165deg, #d84a64 0%, #901c36 50%, #440916 100%);
+  --area-claude: linear-gradient(110deg, #5e1806 0%, #b23a0c 55%, #f39a48 100%);
+  --lg-fill: linear-gradient(165deg, rgba(255, 140, 80, 0.11) 0%, rgba(255, 120, 60, 0.035) 50%, rgba(255, 140, 80, 0.07) 100%);
+  --lg-rim: linear-gradient(140deg, rgba(255, 210, 170, 0.6) 0%, rgba(255, 160, 110, 0.1) 30%, rgba(255, 255, 255, 0) 50%, rgba(255, 106, 43, 0.25) 75%, rgba(255, 180, 120, 0.45) 100%);
+}
+
+:root[data-theme="glut"] .aurora {
+  background:
+    radial-gradient(ellipse 85% 30% at 50% 102%, rgba(255, 90, 30, 0.34) 0%, rgba(255, 90, 30, 0) 75%),
+    linear-gradient(180deg, #0a0605 0%, #0a0605 45%, #2a0904 78%, #5a1606 100%);
+}
+
+/* =========================================================================
+   Regen: Blaugrau, Karten wie beschlagenes Glas
+   ========================================================================= */
+:root[data-theme="regen"] {
+  --bg: #2c3541;
+  --bg-rgb: 44, 53, 65;
+  --surface-rgb: 38, 47, 58;
+  --scrim-rgb: 8, 11, 15;
+  --tint-rgb: 220, 230, 240;
+  --shadow-k: 0.9;
+  --text: #e6edf4;
+  --muted: #a8b6c4;
+  --faint: #7f8d9b;
+  --glow-rgb: 127, 176, 224;
+  --accent-rgb: 122, 170, 220;
+  --accent2-rgb: 168, 200, 224;
+  --accent3-rgb: 142, 184, 226;
+  --violet: #8fbbe8;
+  --blue: #8fbbe8;
+  --cyan: #8fbbe8;
+  --pink: #f0a8c0;
+  --green: #9ed8a8;
+  --red: #ff8f8f;
+  --amber: #f6c86a;
+  --grad: linear-gradient(135deg, #a8c8e0 0%, #7aaadc 100%);
+  --grad-text: linear-gradient(100deg, #f0f5fa 0%, #b9d2e8 100%);
+  --on-accent: #0f1a24;
+  --tab-active: #ffffff;
+  --grain-opacity: 0;
+  --area-archiv: linear-gradient(165deg, #7f9fc0 0%, #4f6f92 50%, #2f4560 100%);
+  --area-privat: linear-gradient(165deg, #9a8fb8 0%, #655a88 50%, #3d3558 100%);
+  --area-claude: linear-gradient(110deg, #5a3a28 0%, #8f5e3e 55%, #c48e64 100%);
+  --lg-fill: linear-gradient(165deg, rgba(220, 232, 245, 0.17) 0%, rgba(220, 232, 245, 0.08) 50%, rgba(220, 232, 245, 0.12) 100%);
+  --lg-blur: blur(28px) saturate(120%);
+  --lg-rim: linear-gradient(140deg, rgba(230, 240, 250, 0.6) 0%, rgba(220, 232, 245, 0.1) 30%, rgba(255, 255, 255, 0) 50%, rgba(160, 190, 220, 0.2) 75%, rgba(220, 232, 245, 0.4) 100%);
+}
+
+:root[data-theme="regen"] .aurora {
+  background: linear-gradient(180deg, #2c3541 0%, #232b35 50%, #1a2029 100%);
+}
+
+/* =========================================================================
+   Espresso: Brauntöne, Karten mit Crema-Verlauf oben, Serifen
+   ========================================================================= */
+:root[data-theme="espresso"] {
+  --bg: #2e1f17;
+  --bg-rgb: 46, 31, 23;
+  --surface-rgb: 44, 30, 23;
+  --scrim-rgb: 10, 6, 4;
+  --tint-rgb: 241, 223, 200;
+  --text: #f6e8d6;
+  --muted: #cbb196;
+  --faint: #97806a;
+  --glow-rgb: 214, 166, 110;
+  --accent-rgb: 214, 166, 110;
+  --accent2-rgb: 233, 211, 180;
+  --accent3-rgb: 200, 146, 94;
+  --violet: #d6a66e;
+  --blue: #a9c2e2;
+  --cyan: #e3bd8a;
+  --pink: #f0aabb;
+  --green: #a9d59c;
+  --red: #f2877b;
+  --amber: #e8b870;
+  --grad: linear-gradient(135deg, #e9d3b4 0%, #d6a66e 55%, #c8925e 100%);
+  --grad-text: linear-gradient(100deg, #fff4e4 0%, #f1dfc8 50%, #d9ae7a 100%);
+  --on-accent: #24150d;
+  --tab-active: #f1dfc8;
+  --grain-opacity: 0;
+  --area-archiv: linear-gradient(180deg, #c89560 0%, #7a4b2c 30%, #3b2418 100%);
+  --area-privat: linear-gradient(180deg, #b88a6a 0%, #6e4232 30%, #38201a 100%);
+  --area-claude: linear-gradient(110deg, #3b2418 0%, #7a4b2c 55%, #c89560 100%);
+  --lg-fill: linear-gradient(180deg, rgba(214, 166, 110, 0.2) 0%, rgba(214, 166, 110, 0.05) 45%, rgba(241, 223, 200, 0.04) 100%);
+  --lg-rim: linear-gradient(140deg, rgba(241, 214, 176, 0.6) 0%, rgba(214, 166, 110, 0.12) 30%, rgba(255, 255, 255, 0) 50%, rgba(214, 166, 110, 0.2) 75%, rgba(241, 214, 176, 0.4) 100%);
+}
+
+:root[data-theme="espresso"] .aurora {
+  background: radial-gradient(110% 70% at 50% -10%, #3a271c 0%, #1e1410 60%, #160e0b 100%);
+}
+
+/* =========================================================================
+   Kupfer: gebürstetes Metall, Kupfer und Messing, feine helle Glanzkante
+   ========================================================================= */
+:root[data-theme="kupfer"] {
+  --bg: #26262b;
+  --bg-rgb: 38, 38, 43;
+  --surface-rgb: 38, 38, 43;
+  --scrim-rgb: 6, 6, 8;
+  --tint-rgb: 240, 236, 232;
+  --text: #f2eee9;
+  --muted: #b8afa7;
+  --faint: #857e77;
+  --glow-rgb: 217, 138, 95;
+  --accent-rgb: 217, 138, 95;
+  --accent2-rgb: 232, 192, 122;
+  --accent3-rgb: 226, 160, 104;
+  --violet: #d98a5f;
+  --blue: #9fbce2;
+  --cyan: #e8a27a;
+  --pink: #f2a6ae;
+  --green: #a9d293;
+  --red: #f2826f;
+  --amber: #e8c07a;
+  --grad: linear-gradient(135deg, #f0b08a 0%, #d98a5f 50%, #e8c07a 100%);
+  --grad-text: linear-gradient(100deg, #f8d6bc 0%, #e0956a 50%, #f3c29e 100%);
+  --on-accent: #2a1408;
+  --tab-active: #f3c29e;
+  --grain-opacity: 0;
+  --area-archiv: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0) 1px 3px), linear-gradient(160deg, #d98a5f 0%, #a0532e 40%, #5e2c14 100%);
+  --area-privat: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0) 1px 3px), linear-gradient(160deg, #c99c4c 0%, #8f6a2a 40%, #533c12 100%);
+  --area-claude: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0) 1px 3px), linear-gradient(110deg, #5e2c14 0%, #a0532e 55%, #dc9a6a 100%);
+  --lg-fill: linear-gradient(165deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.035) 50%, rgba(255, 255, 255, 0.06) 100%);
+  --lg-rim: linear-gradient(140deg, rgba(255, 222, 196, 0.7) 0%, rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0) 50%, rgba(217, 138, 95, 0.25) 75%, rgba(255, 214, 180, 0.5) 100%);
+}
+
+/* Gebürstetes Metall: feine senkrechte Schliffspuren, oben links etwas heller */
+:root[data-theme="kupfer"] .aurora {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    radial-gradient(120% 70% at 30% -10%, #34343a 0%, #1d1d21 55%, #141416 100%);
+}
+
+/* =========================================================================
+   Gemeinsam für alle Designs dieser Datei
+   ========================================================================= */
+
+/* Kein Nordlicht-Vorhang – jedes Design hat seinen Hintergrund direkt in .aurora */
+:root[data-theme="aquarell"] .aurora::before,
+:root[data-theme="origami"] .aurora::before,
+:root[data-theme="kirschbluete"] .aurora::before,
+:root[data-theme="sepia"] .aurora::before,
+:root[data-theme="morgenrot"] .aurora::before,
+:root[data-theme="nebel"] .aurora::before,
+:root[data-theme="zen"] .aurora::before,
+:root[data-theme="blaupause"] .aurora::before,
+:root[data-theme="kreide"] .aurora::before,
+:root[data-theme="kerze"] .aurora::before,
+:root[data-theme="glut"] .aurora::before,
+:root[data-theme="regen"] .aurora::before,
+:root[data-theme="espresso"] .aurora::before,
+:root[data-theme="kupfer"] .aurora::before {
+  display: none;
+}
+
+/* Keine wandernden Farbflecken (nur Aquarell nutzt sie als Kleckse) */
+:root[data-theme="origami"] .aurora i,
+:root[data-theme="kirschbluete"] .aurora i,
+:root[data-theme="sepia"] .aurora i,
+:root[data-theme="morgenrot"] .aurora i,
+:root[data-theme="nebel"] .aurora i,
+:root[data-theme="zen"] .aurora i,
+:root[data-theme="blaupause"] .aurora i,
+:root[data-theme="kreide"] .aurora i,
+:root[data-theme="kerze"] .aurora i,
+:root[data-theme="glut"] .aurora i,
+:root[data-theme="regen"] .aurora i,
+:root[data-theme="espresso"] .aurora i,
+:root[data-theme="kupfer"] .aurora i {
+  display: none;
+}
+
+/* ---------- Helle Designs: dunkle Schrift, sanfte Schatten, kein Leuchten ---------- */
+:root[data-theme="aquarell"] .dot,
+:root[data-theme="origami"] .dot,
+:root[data-theme="kirschbluete"] .dot,
+:root[data-theme="sepia"] .dot,
+:root[data-theme="morgenrot"] .dot,
+:root[data-theme="nebel"] .dot,
+:root[data-theme="zen"] .dot {
+  box-shadow: none;
+}
+
+/* Glanz mit „screen“ ist auf hellem Grund nur ein grauer Schleier */
+:root[data-theme="aquarell"] .glass::after,
+:root[data-theme="aquarell"] .icon-btn::after,
+:root[data-theme="kirschbluete"] .glass::after,
+:root[data-theme="kirschbluete"] .icon-btn::after,
+:root[data-theme="morgenrot"] .glass::after,
+:root[data-theme="morgenrot"] .icon-btn::after,
+:root[data-theme="nebel"] .glass::after,
+:root[data-theme="nebel"] .icon-btn::after {
+  display: none;
+}
+
+:root[data-theme="aquarell"] .modal-backdrop,
+:root[data-theme="origami"] .modal-backdrop,
+:root[data-theme="kirschbluete"] .modal-backdrop,
+:root[data-theme="sepia"] .modal-backdrop,
+:root[data-theme="morgenrot"] .modal-backdrop,
+:root[data-theme="nebel"] .modal-backdrop,
+:root[data-theme="zen"] .modal-backdrop {
+  background: rgba(var(--scrim-rgb), 0.28);
+}
+
+:root[data-theme="aquarell"] .sheet-backdrop,
+:root[data-theme="origami"] .sheet-backdrop,
+:root[data-theme="kirschbluete"] .sheet-backdrop,
+:root[data-theme="sepia"] .sheet-backdrop,
+:root[data-theme="morgenrot"] .sheet-backdrop,
+:root[data-theme="nebel"] .sheet-backdrop,
+:root[data-theme="zen"] .sheet-backdrop {
+  background: rgba(var(--scrim-rgb), 0.2);
+}
+
+:root[data-theme="aquarell"] .sheet,
+:root[data-theme="origami"] .sheet,
+:root[data-theme="kirschbluete"] .sheet,
+:root[data-theme="sepia"] .sheet,
+:root[data-theme="morgenrot"] .sheet,
+:root[data-theme="nebel"] .sheet,
+:root[data-theme="zen"] .sheet {
+  box-shadow: 0 -12px 40px rgba(var(--shadow-rgb), 0.14);
+}
+
+:root[data-theme="aquarell"] .tab-indicator,
+:root[data-theme="origami"] .tab-indicator,
+:root[data-theme="kirschbluete"] .tab-indicator,
+:root[data-theme="sepia"] .tab-indicator,
+:root[data-theme="morgenrot"] .tab-indicator,
+:root[data-theme="nebel"] .tab-indicator,
+:root[data-theme="zen"] .tab-indicator {
+  background:
+    radial-gradient(120% 90% at 30% -10%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent2-rgb), 0.16));
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    inset 0 0 0 0.5px rgba(var(--accent-rgb), 0.26),
+    0 4px 14px rgba(var(--glow-rgb), 0.18);
+}
+
+:root[data-theme="aquarell"] .btn.primary,
+:root[data-theme="aquarell"] .fab,
+:root[data-theme="origami"] .btn.primary,
+:root[data-theme="origami"] .fab,
+:root[data-theme="kirschbluete"] .btn.primary,
+:root[data-theme="kirschbluete"] .fab,
+:root[data-theme="sepia"] .btn.primary,
+:root[data-theme="sepia"] .fab,
+:root[data-theme="morgenrot"] .btn.primary,
+:root[data-theme="morgenrot"] .fab,
+:root[data-theme="nebel"] .btn.primary,
+:root[data-theme="nebel"] .fab,
+:root[data-theme="zen"] .btn.primary,
+:root[data-theme="zen"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.25),
+    0 8px 22px rgba(var(--glow-rgb), 0.3);
+}
+
+:root[data-theme="aquarell"] .status-pill,
+:root[data-theme="origami"] .status-pill,
+:root[data-theme="kirschbluete"] .status-pill,
+:root[data-theme="sepia"] .status-pill,
+:root[data-theme="morgenrot"] .status-pill,
+:root[data-theme="nebel"] .status-pill,
+:root[data-theme="zen"] .status-pill {
+  background: rgba(22, 163, 74, 0.1);
+}
+
+:root[data-theme="aquarell"] .status-pill.err,
+:root[data-theme="origami"] .status-pill.err,
+:root[data-theme="kirschbluete"] .status-pill.err,
+:root[data-theme="sepia"] .status-pill.err,
+:root[data-theme="morgenrot"] .status-pill.err,
+:root[data-theme="nebel"] .status-pill.err,
+:root[data-theme="zen"] .status-pill.err {
+  background: rgba(225, 29, 72, 0.1);
+}
+
+/* Füllstand ab 80 %: dunkles Gelb, auf hellem Grund lesbar */
+:root[data-theme="aquarell"] .donut-center strong.lvl-warn,
+:root[data-theme="origami"] .donut-center strong.lvl-warn,
+:root[data-theme="kirschbluete"] .donut-center strong.lvl-warn,
+:root[data-theme="sepia"] .donut-center strong.lvl-warn,
+:root[data-theme="morgenrot"] .donut-center strong.lvl-warn,
+:root[data-theme="nebel"] .donut-center strong.lvl-warn,
+:root[data-theme="zen"] .donut-center strong.lvl-warn {
+  color: #a16207;
+}
+
+:root[data-theme="aquarell"] .theme-card.on,
+:root[data-theme="origami"] .theme-card.on,
+:root[data-theme="kirschbluete"] .theme-card.on,
+:root[data-theme="sepia"] .theme-card.on,
+:root[data-theme="morgenrot"] .theme-card.on,
+:root[data-theme="nebel"] .theme-card.on,
+:root[data-theme="zen"] .theme-card.on {
+  box-shadow:
+    inset 0 0 0 2px rgba(var(--accent-rgb), 0.9),
+    0 8px 22px rgba(var(--shadow-rgb), 0.18);
+}
+
+/* ---------- Flache Karten (Papier, Kreide, Bauplan): keine Lichtkante, kein Glanz, deckende Flächen ---------- */
+:root[data-theme="origami"] .glass::before,
+:root[data-theme="origami"] .icon-btn::before,
+:root[data-theme="origami"] .folder::before,
+:root[data-theme="origami"] .glass::after,
+:root[data-theme="origami"] .icon-btn::after,
+:root[data-theme="sepia"] .glass::before,
+:root[data-theme="sepia"] .icon-btn::before,
+:root[data-theme="sepia"] .folder::before,
+:root[data-theme="sepia"] .glass::after,
+:root[data-theme="sepia"] .icon-btn::after,
+:root[data-theme="zen"] .glass::before,
+:root[data-theme="zen"] .icon-btn::before,
+:root[data-theme="zen"] .folder::before,
+:root[data-theme="zen"] .glass::after,
+:root[data-theme="zen"] .icon-btn::after,
+:root[data-theme="blaupause"] .glass::before,
+:root[data-theme="blaupause"] .icon-btn::before,
+:root[data-theme="blaupause"] .folder::before,
+:root[data-theme="blaupause"] .glass::after,
+:root[data-theme="blaupause"] .icon-btn::after,
+:root[data-theme="kreide"] .glass::before,
+:root[data-theme="kreide"] .icon-btn::before,
+:root[data-theme="kreide"] .folder::before,
+:root[data-theme="kreide"] .glass::after,
+:root[data-theme="kreide"] .icon-btn::after {
+  display: none;
+}
+
+:root[data-theme="origami"] .tabbar,
+:root[data-theme="sepia"] .tabbar,
+:root[data-theme="zen"] .tabbar,
+:root[data-theme="blaupause"] .tabbar,
+:root[data-theme="kreide"] .tabbar {
+  background: rgb(var(--surface-rgb));
+}
+
+:root[data-theme="origami"] .modal,
+:root[data-theme="origami"] .menu,
+:root[data-theme="origami"] .toast,
+:root[data-theme="origami"] .actionbar,
+:root[data-theme="origami"] .sheet,
+:root[data-theme="sepia"] .modal,
+:root[data-theme="sepia"] .menu,
+:root[data-theme="sepia"] .toast,
+:root[data-theme="sepia"] .actionbar,
+:root[data-theme="sepia"] .sheet,
+:root[data-theme="zen"] .modal,
+:root[data-theme="zen"] .menu,
+:root[data-theme="zen"] .toast,
+:root[data-theme="zen"] .actionbar,
+:root[data-theme="zen"] .sheet,
+:root[data-theme="blaupause"] .modal,
+:root[data-theme="blaupause"] .menu,
+:root[data-theme="blaupause"] .toast,
+:root[data-theme="blaupause"] .actionbar,
+:root[data-theme="blaupause"] .sheet,
+:root[data-theme="kreide"] .modal,
+:root[data-theme="kreide"] .menu,
+:root[data-theme="kreide"] .toast,
+:root[data-theme="kreide"] .actionbar,
+:root[data-theme="kreide"] .sheet {
+  background: rgb(var(--surface-rgb));
+}
+
+/* ---------- Serifen-Titel ---------- */
+:root[data-theme="kirschbluete"],
+:root[data-theme="sepia"],
+:root[data-theme="zen"],
+:root[data-theme="kerze"],
+:root[data-theme="espresso"] {
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+}
+
+:root[data-theme="kirschbluete"] .topbar-title h1,
+:root[data-theme="kirschbluete"] .auth-card h1,
+:root[data-theme="kirschbluete"] .splash h1,
+:root[data-theme="kirschbluete"] .hero-big,
+:root[data-theme="kirschbluete"] .area-card strong,
+:root[data-theme="kirschbluete"] .modal h3,
+:root[data-theme="kirschbluete"] .theme-meta strong,
+:root[data-theme="kirschbluete"] .design-tile-text strong,
+:root[data-theme="sepia"] .topbar-title h1,
+:root[data-theme="sepia"] .auth-card h1,
+:root[data-theme="sepia"] .splash h1,
+:root[data-theme="sepia"] .hero-big,
+:root[data-theme="sepia"] .area-card strong,
+:root[data-theme="sepia"] .modal h3,
+:root[data-theme="sepia"] .theme-meta strong,
+:root[data-theme="sepia"] .design-tile-text strong,
+:root[data-theme="zen"] .topbar-title h1,
+:root[data-theme="zen"] .auth-card h1,
+:root[data-theme="zen"] .splash h1,
+:root[data-theme="zen"] .hero-big,
+:root[data-theme="zen"] .area-card strong,
+:root[data-theme="zen"] .modal h3,
+:root[data-theme="zen"] .theme-meta strong,
+:root[data-theme="zen"] .design-tile-text strong,
+:root[data-theme="kerze"] .topbar-title h1,
+:root[data-theme="kerze"] .auth-card h1,
+:root[data-theme="kerze"] .splash h1,
+:root[data-theme="kerze"] .hero-big,
+:root[data-theme="kerze"] .area-card strong,
+:root[data-theme="kerze"] .modal h3,
+:root[data-theme="kerze"] .theme-meta strong,
+:root[data-theme="kerze"] .design-tile-text strong,
+:root[data-theme="espresso"] .topbar-title h1,
+:root[data-theme="espresso"] .auth-card h1,
+:root[data-theme="espresso"] .splash h1,
+:root[data-theme="espresso"] .hero-big,
+:root[data-theme="espresso"] .area-card strong,
+:root[data-theme="espresso"] .modal h3,
+:root[data-theme="espresso"] .theme-meta strong,
+:root[data-theme="espresso"] .design-tile-text strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Sepia: Seitentitel kursiv wie eine Albumbeschriftung; Zen: leichter, ruhiger Schnitt */
+:root[data-theme="sepia"] .topbar-title h1 {
+  font-style: italic;
+}
+
+:root[data-theme="zen"] .topbar-title h1,
+:root[data-theme="zen"] .hero-big {
+  font-weight: 500;
+}
