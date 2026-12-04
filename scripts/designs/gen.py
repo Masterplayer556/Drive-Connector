@@ -16,6 +16,17 @@ def repl(m):
     return svgs.uri(getattr(svgs, name))
 
 
+THEMES = ["aquarell", "origami", "kirschbluete", "sepia", "morgenrot", "nebel", "zen",
+          "blaupause", "kreide", "kerze", "glut", "regen", "espresso", "kupfer"]
+DISPLAY = [".topbar-title h1", ".auth-card h1", ".splash h1", ".hero-big", ".area-card strong", ".modal h3", ".theme-meta strong", ".design-tile-text strong"]
+LABEL = [".section-title", ".topbar-title .eyebrow"]
+
+
+def selectors(parts):
+    return ",\n".join(f':root[data-theme="{t}"] {p}' for t in THEMES for p in parts)
+
+
+tpl = tpl.replace("[[DISPLAY]]", selectors(DISPLAY)).replace("[[LABEL]]", selectors(LABEL))
 css = re.sub(r"\{\{([A-Z0-9_]+)\}\}", repl, tpl)
 missing = re.findall(r"\{\{", css)
 assert not missing, missing

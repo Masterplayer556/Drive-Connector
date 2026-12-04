@@ -160,12 +160,11 @@ export function FilmReel(props: ShapeProps) {
   return (
     <svg viewBox="-10 -10 140 140" width={size} height={size}>
       <g className="reel">
-        <circle className="reel-flange" cx="60" cy="60" r="44" />
-        {Array.from({ length: 6 }, (_, i) => {
-          const [x, y] = at(36, (i / 6) * TAU);
-          return <circle key={i} className="reel-hole" cx={x} cy={y} r={5.5} />;
+        <circle className="reel-flange" cx="60" cy="60" r="44.5" />
+        {Array.from({ length: 10 }, (_, i) => {
+          const [x, y] = at(41, (i / 10) * TAU);
+          return <circle key={i} className="reel-hole" cx={x} cy={y} r={1.9} />;
         })}
-        <circle className="reel-flange" cx="60" cy="60" r="27" />
       </g>
       <RevealRing {...props} r={52} />
       {Array.from({ length: perfs }, (_, i) => {
@@ -240,8 +239,8 @@ export function MistRing(props: ShapeProps) {
         ))}
       </g>
       <g filter={`url(#${uid}-soft)`}>
-        <path className="mist-swirl" d={arcPath(60, 60, 38, 0, 2.4)} strokeWidth="5" />
-        <path className="mist-swirl b" d={arcPath(60, 60, 31, 2, 4.6)} strokeWidth="4" />
+        <path className="mist-swirl" d={arcPath(60, 60, 42.5, 0, 2.4)} strokeWidth="4" />
+        <path className="mist-swirl b" d={arcPath(60, 60, 39, 2, 4.6)} strokeWidth="3" />
       </g>
       <RevealRing {...props} r={52} />
     </svg>
@@ -261,7 +260,7 @@ export function ZenRing(props: ShapeProps) {
           <stop offset="1" stopColor="#4b4b46" />
         </radialGradient>
       </defs>
-      {[44, 38, 32].map((g, i) => (
+      {[45, 40.5].map((g, i) => (
         <circle key={g} className="zen-groove" cx="60" cy="60" r={g} style={{ transitionDelay: `${200 + i * 150}ms` }} />
       ))}
       <RevealRing {...props} r={52} />
@@ -438,7 +437,7 @@ export function CoffeeCup(props: ShapeProps) {
       <RevealRing {...props} r={52.5} />
       <circle className="cup-rim" cx="60" cy="60" r="46" />
       <circle cx="60" cy="60" r="41" fill={`url(#${uid}-coffee)`} />
-      <circle className="crema" cx="60" cy="60" r="30" />
+      <circle className="crema" cx="60" cy="60" r="37" />
     </svg>
   );
 }

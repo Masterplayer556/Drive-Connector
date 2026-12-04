@@ -215,58 +215,18 @@
     rgba(var(--surface-rgb), 0.78);
 }
 
-/* ---------- Gemeinsam: Serifen-Titel ---------- */
-:root[data-theme="kirschbluete"],
-:root[data-theme="sepia"],
-:root[data-theme="zen"],
-:root[data-theme="kerze"],
-:root[data-theme="espresso"] {
-  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+/* ---------- Gemeinsam: Schriften – jedes Design hat eine eigene (Systemschriften des iPhones, sonst Ersatzschrift) ---------- */
+[[DISPLAY]] {
+  font-family: var(--display, inherit);
+  font-weight: var(--display-weight, 700);
+  font-style: var(--display-style, normal);
+  letter-spacing: var(--display-spacing, -0.015em);
+  text-transform: var(--display-case, none);
 }
 
-:root[data-theme="kirschbluete"] .topbar-title h1,
-:root[data-theme="kirschbluete"] .auth-card h1,
-:root[data-theme="kirschbluete"] .splash h1,
-:root[data-theme="kirschbluete"] .hero-big,
-:root[data-theme="kirschbluete"] .area-card strong,
-:root[data-theme="kirschbluete"] .modal h3,
-:root[data-theme="kirschbluete"] .theme-meta strong,
-:root[data-theme="kirschbluete"] .design-tile-text strong,
-:root[data-theme="sepia"] .topbar-title h1,
-:root[data-theme="sepia"] .auth-card h1,
-:root[data-theme="sepia"] .splash h1,
-:root[data-theme="sepia"] .hero-big,
-:root[data-theme="sepia"] .area-card strong,
-:root[data-theme="sepia"] .modal h3,
-:root[data-theme="sepia"] .theme-meta strong,
-:root[data-theme="sepia"] .design-tile-text strong,
-:root[data-theme="zen"] .topbar-title h1,
-:root[data-theme="zen"] .auth-card h1,
-:root[data-theme="zen"] .splash h1,
-:root[data-theme="zen"] .hero-big,
-:root[data-theme="zen"] .area-card strong,
-:root[data-theme="zen"] .modal h3,
-:root[data-theme="zen"] .theme-meta strong,
-:root[data-theme="zen"] .design-tile-text strong,
-:root[data-theme="kerze"] .topbar-title h1,
-:root[data-theme="kerze"] .auth-card h1,
-:root[data-theme="kerze"] .splash h1,
-:root[data-theme="kerze"] .hero-big,
-:root[data-theme="kerze"] .area-card strong,
-:root[data-theme="kerze"] .modal h3,
-:root[data-theme="kerze"] .theme-meta strong,
-:root[data-theme="kerze"] .design-tile-text strong,
-:root[data-theme="espresso"] .topbar-title h1,
-:root[data-theme="espresso"] .auth-card h1,
-:root[data-theme="espresso"] .splash h1,
-:root[data-theme="espresso"] .hero-big,
-:root[data-theme="espresso"] .area-card strong,
-:root[data-theme="espresso"] .modal h3,
-:root[data-theme="espresso"] .theme-meta strong,
-:root[data-theme="espresso"] .design-tile-text strong {
-  font-family: var(--serif);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+[[LABEL]] {
+  font-family: var(--label, inherit);
+  letter-spacing: var(--label-spacing, 0.08em);
 }
 
 /* ---------- Gemeinsam: Merkzeichen vor Überschriften (Grösse und Abstand; das Motiv setzt jedes Design) ---------- */
@@ -524,15 +484,15 @@
 }
 
 /* =========================================================================
-   Origami: ein gefalteter Bogen als Grund, Papierkraniche ziehen vorbei, Papierberge unten.
+   Origami: ein gefalteter Bogen in Mintgrün als Grund, Papierkraniche ziehen vorbei, Papierberge unten.
    Karten mit Faltkante, Bereiche mit Eselsohr.
    ========================================================================= */
 :root[data-theme="origami"] {
   color-scheme: light;
-  --bg: #f5f2ed;
-  --bg-rgb: 245, 242, 237;
+  --bg: #dcede6;
+  --bg-rgb: 220, 237, 230;
   --surface-rgb: 255, 255, 255;
-  --scrim-rgb: 40, 36, 52;
+  --scrim-rgb: 20, 44, 36;
   --tint-rgb: 46, 42, 58;
   --shadow-rgb: 60, 55, 80;
   --shadow-k: 0.28;
@@ -573,7 +533,7 @@
 
 /* Ein quadratischer Bogen mit Faltlinien, von oben beleuchtet */
 :root[data-theme="origami"] .aurora {
-  background: {{ORI_SHEET}} center / 100% 100% no-repeat, #f3efe8;
+  background: {{ORI_SHEET}} center / 100% 100% no-repeat, #dcede6;
 }
 
 :root[data-theme="origami"] .aurora::before {
@@ -658,7 +618,7 @@
   border-radius: 0;
   background:
     linear-gradient(45deg, rgba(255, 255, 255, 0.55) 0 50%, rgba(255, 255, 255, 0) 50%),
-    linear-gradient(225deg, #f1ece4 0 50%, rgba(241, 236, 228, 0) 50%);
+    linear-gradient(225deg, #d8eae2 0 50%, rgba(216, 234, 226, 0) 50%);
   filter: drop-shadow(-2px 2px 2px rgba(40, 30, 60, 0.2));
   transform-origin: 100% 0;
   animation: dogEar 0.7s var(--spring) both;
@@ -683,13 +643,13 @@
 }
 
 /* =========================================================================
-   Kirschblüte: Frühlingshimmel in Blau, der unten ins Rosa übergeht. Ein blühender Zweig wiegt sich,
+   Kirschblüte: wie ein japanischer Holzschnitt – blassrosa Grund mit einer Sonnenscheibe, ein blühender Zweig wiegt sich,
    Blütenblätter treiben im Wind. Bereiche mit einer grossen, langsam drehenden Blüte.
    ========================================================================= */
 :root[data-theme="kirschbluete"] {
   color-scheme: light;
-  --bg: #d6e6f5;
-  --bg-rgb: 214, 230, 245;
+  --bg: #f9e8ee;
+  --bg-rgb: 249, 232, 238;
   --surface-rgb: 255, 250, 252;
   --scrim-rgb: 70, 20, 40;
   --tint-rgb: 92, 30, 58;
@@ -732,8 +692,9 @@
 
 :root[data-theme="kirschbluete"] .aurora {
   background:
-    radial-gradient(90% 50% at 12% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(180deg, #d4e5f5 0%, #e6eff8 30%, #faf1f5 62%, #fde7ee 100%);
+    radial-gradient(circle at 74% 15%, rgba(238, 140, 168, 0.26) 0 21vmin, rgba(238, 140, 168, 0) 21.4vmin),
+    radial-gradient(90% 60% at 12% 0%, rgba(255, 250, 251, 0.9), rgba(255, 250, 251, 0) 70%),
+    linear-gradient(180deg, #f9e8ee 0%, #fcf3f6 45%, #f6edf5 100%);
 }
 
 /* Blühender Zweig oben rechts, wiegt sich */
@@ -945,7 +906,7 @@
 :root[data-theme="sepia"] .aurora::after {
   inset: -260px;
   background: {{SEP_DUST}} 0 0 / 400px 600px repeat;
-  opacity: 0.5;
+  opacity: 0.38;
   mix-blend-mode: multiply;
   animation: filmJitter 3.2s steps(1) infinite;
 }
@@ -953,19 +914,19 @@
 @keyframes filmJitter {
   0% {
     transform: translate(0, 0);
-    opacity: 0.5;
+    opacity: 0.38;
   }
   25% {
     transform: translate(-60px, 140px);
-    opacity: 0.4;
+    opacity: 0.3;
   }
   50% {
     transform: translate(90px, -210px);
-    opacity: 0.55;
+    opacity: 0.42;
   }
   75% {
     transform: translate(-130px, 60px);
-    opacity: 0.45;
+    opacity: 0.34;
   }
 }
 
@@ -973,11 +934,11 @@
 :root[data-theme="sepia"] .aurora b {
   display: block;
   right: auto;
-  bottom: 14vh;
+  bottom: 12vh;
   width: calc(100% + 1440px);
-  height: 64px;
-  background: {{SEP_FILM}} 0 0 / 240px 64px repeat-x;
-  opacity: 0.85;
+  height: 50px;
+  background: {{SEP_FILM}} 0 0 / 187.5px 50px repeat-x;
+  opacity: 0.72;
   box-shadow: 0 6px 16px rgba(60, 40, 20, 0.25);
   rotate: -4deg;
   transform-origin: 0 50%;
@@ -986,7 +947,7 @@
 
 @keyframes filmRun {
   from {
-    transform: translateX(-1440px);
+    transform: translateX(-1125px);
   }
   to {
     transform: translateX(0);
@@ -995,7 +956,6 @@
 
 /* Doppelte Linie unter dem Seitentitel, wie eine Albumbeschriftung */
 :root[data-theme="sepia"] .topbar-title h1 {
-  font-style: italic;
   padding-bottom: 6px;
   background:
     linear-gradient(#6b4a30, #6b4a30) left calc(100% - 3px) / 64px 1px no-repeat,
@@ -1472,24 +1432,24 @@
 }
 
 /* =========================================================================
-   Zen: Steingarten. Gezogene Kreise um einen Stein oben rechts ausserhalb des Bildes, unten gerechte
+   Zen: Steingarten aus grauem Kies. Gezogene Kreise um einen Stein oben rechts ausserhalb des Bildes, unten gerechte
    Linien um zwei Steine mit Moos, der Schatten eines Bambus wiegt sich, ab und zu segelt ein Ahornblatt herab.
    ========================================================================= */
 :root[data-theme="zen"] {
   color-scheme: light;
-  --bg: #ece7dc;
-  --bg-rgb: 236, 231, 220;
-  --surface-rgb: 250, 248, 242;
-  --scrim-rgb: 40, 36, 30;
-  --tint-rgb: 63, 58, 51;
-  --shadow-rgb: 70, 60, 45;
+  --bg: #e8e8e3;
+  --bg-rgb: 232, 232, 227;
+  --surface-rgb: 250, 250, 247;
+  --scrim-rgb: 30, 32, 28;
+  --tint-rgb: 50, 52, 48;
+  --shadow-rgb: 60, 62, 56;
   --shadow-k: 0.3;
-  --text: #2b2722;
-  --muted: #625b50;
-  --faint: #8a8276;
+  --text: #24251f;
+  --muted: #5a5c54;
+  --faint: #83857c;
   --glow-rgb: 110, 127, 94;
   --accent-rgb: 84, 100, 70;
-  --accent2-rgb: 112, 102, 80;
+  --accent2-rgb: 92, 94, 88;
   --accent3-rgb: 96, 112, 82;
   --violet: #546446;
   --blue: #45637a;
@@ -1498,34 +1458,34 @@
   --green: #456f37;
   --red: #a0392e;
   --amber: #85590c;
-  --grad: linear-gradient(135deg, #546446 0%, #6e7f5e 100%);
-  --grad-text: linear-gradient(100deg, #2b2722 0%, #4f4a3c 100%);
-  --on-accent: #fbf9f2;
-  --tab-active: #2b2722;
-  --inset-bg: rgba(63, 58, 51, 0.05);
-  --glass-border: rgba(63, 58, 51, 0.1);
+  --grad: linear-gradient(135deg, #3c3d39 0%, #5a5c55 100%);
+  --grad-text: linear-gradient(100deg, #24251f 0%, #4a4c44 100%);
+  --on-accent: #f7f7f3;
+  --tab-active: #24251f;
+  --inset-bg: rgba(50, 52, 48, 0.05);
+  --glass-border: rgba(50, 52, 48, 0.1);
   --grain-opacity: 0;
   --seg-glow: none;
-  --radius: 14px;
-  --radius-sm: 10px;
+  --radius: 8px;
+  --radius-sm: 6px;
   --area-archiv: linear-gradient(165deg, #98a687 0%, #6c7d5c 50%, #4f5f42 100%);
-  --area-privat: linear-gradient(165deg, #b0a186 0%, #877760 50%, #665843 100%);
+  --area-privat: linear-gradient(165deg, #a3a39c 0%, #71716b 50%, #4c4c47 100%);
   --area-claude: linear-gradient(110deg, #6f4f30 0%, #9a7550 55%, #c4a580 100%);
-  --lg-fill: linear-gradient(180deg, #fbf9f3 0%, #f7f4ec 100%);
+  --lg-fill: {{ZEN_WASHI}} 0 0 / 240px 240px, linear-gradient(180deg, #fbfbf8 0%, #f5f5f0 100%);
   --lg-blur: none;
   --lg-shadow:
-    inset 0 0 0 1px rgba(63, 58, 51, 0.1),
-    0 6px 18px rgba(70, 60, 45, 0.08);
+    inset 0 0 0 1px rgba(50, 52, 48, 0.12),
+    0 4px 14px rgba(60, 62, 56, 0.07);
   --lg-rim: none;
 }
 
 /* Gezogene Kreise um einen Stein knapp rechts oberhalb des Bildes; nach aussen gehen sie in glatten Sand über */
 :root[data-theme="zen"] .aurora {
   background:
-    radial-gradient(circle at 104% 6%, #ece7dc 0 28px, rgba(236, 231, 220, 0) 28.5px),
-    radial-gradient(circle at 104% 6%, rgba(236, 231, 220, 0) 0 26vmax, #ece7dc 56vmax),
-    repeating-radial-gradient(circle at 104% 6%, #ece7dc 0 9px, #ddd5c5 10px 11px, #ece7dc 12px),
-    #ece7dc;
+    radial-gradient(circle at 104% 6%, #e8e8e3 0 28px, rgba(232, 232, 227, 0) 28.5px),
+    radial-gradient(circle at 104% 6%, rgba(232, 232, 227, 0) 0 26vmax, #e8e8e3 56vmax),
+    repeating-radial-gradient(circle at 104% 6%, #e8e8e3 0 9px, #d2d2ca 10px 11px, #e8e8e3 12px),
+    #e8e8e3;
 }
 
 /* Schatten eines Bambus oben links – wiegt sich im Wind */
@@ -1607,19 +1567,14 @@
   }
 }
 
-:root[data-theme="zen"] .topbar-title h1,
-:root[data-theme="zen"] .hero-big {
-  font-weight: 500;
-}
-
 /* Kleiner Stein vor jeder Überschrift */
 :root[data-theme="zen"] .section-title > span:first-child::before {
   width: 12px;
   height: 8px;
   vertical-align: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #a3a39c, #5a5a54);
-  box-shadow: 0 2px 2px rgba(70, 60, 45, 0.25);
+  background: radial-gradient(circle at 35% 30%, #a3a39c, #4c4c47);
+  box-shadow: 0 2px 2px rgba(40, 42, 38, 0.25);
 }
 
 /* Bereiche: gerechter Sand, oben rechts ein Stein mit Kreisen, die sich beim Öffnen ausbreiten */
@@ -1807,15 +1762,7 @@
   }
 }
 
-:root[data-theme="blaupause"] .topbar-title h1,
-:root[data-theme="blaupause"] .auth-card h1,
-:root[data-theme="blaupause"] .splash h1,
-:root[data-theme="blaupause"] .hero-big,
-:root[data-theme="blaupause"] .area-card strong,
-:root[data-theme="blaupause"] .modal h3,
-:root[data-theme="blaupause"] .donut-center strong,
-:root[data-theme="blaupause"] .theme-meta strong,
-:root[data-theme="blaupause"] .design-tile-text strong {
+:root[data-theme="blaupause"] .donut-center strong {
   font-family: var(--mono);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1982,15 +1929,7 @@
   }
 }
 
-:root[data-theme="kreide"] .topbar-title h1,
-:root[data-theme="kreide"] .auth-card h1,
-:root[data-theme="kreide"] .splash h1,
-:root[data-theme="kreide"] .hero-big,
-:root[data-theme="kreide"] .area-card strong,
-:root[data-theme="kreide"] .modal h3,
-:root[data-theme="kreide"] .donut-center strong,
-:root[data-theme="kreide"] .theme-meta strong,
-:root[data-theme="kreide"] .design-tile-text strong {
+:root[data-theme="kreide"] .donut-center strong {
   font-family: var(--chalk);
   font-weight: 700;
   letter-spacing: 0;
@@ -3016,6 +2955,622 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
     0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================================================
+   Eigene Bedienelemente pro Design: Schrift, Karten, Knöpfe, Tab-Leiste, Symbole.
+   Damit sieht jedes Design auch ohne Hintergrund unverwechselbar aus.
+   ========================================================================= */
+
+/* ---------- Aquarell: Handschrift, Karten mit leiser Lasur, Knöpfe wie ein Farbverlauf auf nassem Papier ---------- */
+:root[data-theme="aquarell"] {
+  --display: "Noteworthy", "Bradley Hand", "Marker Felt", ui-rounded, sans-serif;
+  --display-weight: 700;
+  --display-spacing: 0;
+}
+
+:root[data-theme="aquarell"] .glass::after {
+  display: block;
+  z-index: -1;
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgba(143, 187, 232, 0.22), rgba(143, 187, 232, 0) 70%),
+    radial-gradient(60% 55% at 100% 100%, rgba(239, 160, 192, 0.18), rgba(239, 160, 192, 0) 70%);
+  mix-blend-mode: multiply;
+  opacity: 1;
+}
+
+:root[data-theme="aquarell"] .card,
+:root[data-theme="aquarell"] .list {
+  border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px;
+}
+
+:root[data-theme="aquarell"] .tab-indicator {
+  border-radius: 44% 56% 48% 52% / 58% 46% 54% 42%;
+  background: radial-gradient(90% 120% at 30% 40%, rgba(91, 143, 214, 0.3), rgba(91, 143, 214, 0.12) 60%, rgba(226, 122, 163, 0.16));
+  box-shadow: inset 0 0 0 1px rgba(91, 143, 214, 0.25);
+}
+
+:root[data-theme="aquarell"] .btn.primary,
+:root[data-theme="aquarell"] .fab {
+  background: radial-gradient(130% 170% at 8% 0%, #6a9fe0 0%, #4c70c2 40%, #7458b4 70%, #ad4c7b 100%);
+}
+
+:root[data-theme="aquarell"] .chip.on,
+:root[data-theme="aquarell"] .stat-chip.on,
+:root[data-theme="aquarell"] .segmented .seg-thumb {
+  background: radial-gradient(130% 170% at 8% 0%, #6a9fe0, #4c70c2 55%, #7458b4);
+}
+
+/* ---------- Origami: Futura, eckige Formen, gefaltete Knöpfe mit umgeknickter Ecke ---------- */
+:root[data-theme="origami"] {
+  --display: "Futura", "Avenir Next", "Century Gothic", sans-serif;
+  --display-weight: 500;
+  --display-spacing: -0.01em;
+  --label: "Futura", "Avenir Next", sans-serif;
+  --label-spacing: 0.14em;
+}
+
+:root[data-theme="origami"] .tabbar {
+  border-radius: 10px;
+}
+
+:root[data-theme="origami"] .tab-indicator,
+:root[data-theme="origami"] .segmented,
+:root[data-theme="origami"] .segmented .seg-thumb,
+:root[data-theme="origami"] .input {
+  border-radius: 6px;
+}
+
+:root[data-theme="origami"] .icon-btn {
+  border-radius: 9px;
+}
+
+:root[data-theme="origami"] .chip,
+:root[data-theme="origami"] .crumb,
+:root[data-theme="origami"] .stat-chip {
+  border-radius: 5px;
+}
+
+:root[data-theme="origami"] .chip:not(.on),
+:root[data-theme="origami"] .crumb,
+:root[data-theme="origami"] .stat-chip {
+  -webkit-clip-path: inset(0 round 5px);
+  clip-path: inset(0 round 5px);
+}
+
+:root[data-theme="origami"] .btn,
+:root[data-theme="origami"] .fab {
+  border-radius: 7px;
+}
+
+:root[data-theme="origami"] .btn.primary,
+:root[data-theme="origami"] .fab {
+  background:
+    linear-gradient(225deg, #dcede6 0 11px, rgba(255, 255, 255, 0.65) 11px 13px, rgba(255, 255, 255, 0) 13px),
+    linear-gradient(45deg, #345f9c 0 50%, #4a78b0 50%);
+}
+
+/* ---------- Kirschblüte: Didot, weiche Formen, Glas mit rosa Hauch, eine Blüte im Speicher ---------- */
+:root[data-theme="kirschbluete"] {
+  --display: "Didot", "Bodoni 72", ui-serif, Georgia, serif;
+  --display-weight: 700;
+  --display-spacing: 0;
+  --radius: 26px;
+}
+
+:root[data-theme="kirschbluete"] .icon-btn {
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 3px rgba(242, 160, 185, 0.22);
+}
+
+:root[data-theme="kirschbluete"] .btn.primary,
+:root[data-theme="kirschbluete"] .fab {
+  background: linear-gradient(135deg, #d0477a 0%, #b03a78 50%, #7f45b0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 26px rgba(208, 71, 122, 0.35);
+}
+
+:root[data-theme="kirschbluete"] .tab-indicator {
+  background:
+    radial-gradient(120% 90% at 30% -10%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, rgba(242, 160, 185, 0.42), rgba(196, 160, 236, 0.3));
+}
+
+/* Eine blasse Blüte unten rechts in der Speicher-Karte (hinter dem Inhalt) */
+:root[data-theme="kirschbluete"] .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -26px;
+  bottom: -34px;
+  width: 128px;
+  height: 128px;
+  border-radius: 0;
+  background: {{SAK_FLOWER_SMALL}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.14;
+}
+
+/* ---------- Sepia: Baskerville kursiv, Beschriftungen in Schreibmaschine, Speicher als eingeklebtes Foto,
+   Tab-Leiste als Filmstreifen, Knopf wie ein altes Etikett ---------- */
+:root[data-theme="sepia"] {
+  --display: "Baskerville", "Iowan Old Style", ui-serif, Georgia, serif;
+  --display-weight: 600;
+  --display-style: italic;
+  --display-spacing: 0;
+  --label: "American Typewriter", "Courier New", ui-monospace, monospace;
+  --label-spacing: 0.04em;
+}
+
+:root[data-theme="sepia"] .pool-card {
+  box-shadow:
+    inset 0 0 0 6px rgba(251, 245, 233, 0.95),
+    inset 0 0 0 7px rgba(59, 42, 30, 0.12),
+    0 8px 20px rgba(90, 60, 30, 0.16);
+}
+
+:root[data-theme="sepia"] .pool-card::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+  background:
+    linear-gradient(135deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) left top / 22px 22px no-repeat,
+    linear-gradient(225deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) right top / 22px 22px no-repeat,
+    linear-gradient(45deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) left bottom / 22px 22px no-repeat,
+    linear-gradient(315deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) right bottom / 22px 22px no-repeat;
+}
+
+/* Tab-Leiste als Filmstreifen: dunkel, oben und unten Perforation */
+:root[data-theme="sepia"] .tabbar {
+  padding: 11px 6px;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, #efe3cc 0 7px, rgba(239, 227, 204, 0) 7px 15px) 5px 4px / 15px 4px repeat-x,
+    linear-gradient(90deg, #efe3cc 0 7px, rgba(239, 227, 204, 0) 7px 15px) 5px calc(100% - 4px) / 15px 4px repeat-x,
+    #2e2016;
+  box-shadow: 0 10px 26px rgba(60, 40, 20, 0.3);
+}
+
+:root[data-theme="sepia"] .tabbar.compact {
+  padding: 10px 4px;
+}
+
+:root[data-theme="sepia"] .tab-indicator {
+  top: 11px;
+  bottom: 11px;
+  border-radius: 6px;
+  background: rgba(255, 248, 236, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 236, 0.28);
+}
+
+:root[data-theme="sepia"] .tabbar.compact .tab-indicator {
+  top: 10px;
+  bottom: 10px;
+}
+
+:root[data-theme="sepia"] .tabbar .tab {
+  color: #cdb796;
+}
+
+:root[data-theme="sepia"] .tabbar .tab.active {
+  color: #fff8ec;
+}
+
+:root[data-theme="sepia"] .btn.primary,
+:root[data-theme="sepia"] .fab {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px #80542e,
+    inset 0 0 0 4px rgba(255, 248, 236, 0.55),
+    0 8px 20px rgba(90, 60, 30, 0.3);
+}
+
+:root[data-theme="sepia"] .chip:not(.on) {
+  border: 1px dashed rgba(59, 42, 30, 0.35);
+}
+
+:root[data-theme="sepia"] .icon-btn {
+  box-shadow:
+    inset 0 0 0 1px rgba(59, 42, 30, 0.2),
+    0 3px 8px rgba(90, 60, 30, 0.12);
+}
+
+/* ---------- Morgenrot: Avenir Next, Glas, das von unten warm angestrahlt wird, Knopf wie die aufgehende Sonne ---------- */
+:root[data-theme="morgenrot"] {
+  --display: "Avenir Next", "Avenir", "Segoe UI", sans-serif;
+  --display-weight: 700;
+  --display-spacing: -0.02em;
+  --lg-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(255, 228, 204, 0.62) 100%);
+}
+
+:root[data-theme="morgenrot"] .btn.primary,
+:root[data-theme="morgenrot"] .fab {
+  background: linear-gradient(120deg, #b8402a 0%, #cc5a2a 55%, #d0702a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.5),
+    0 10px 26px rgba(232, 120, 60, 0.38),
+    0 0 30px rgba(255, 190, 110, 0.35);
+}
+
+:root[data-theme="morgenrot"] .tab-indicator {
+  background:
+    radial-gradient(120% 90% at 50% 125%, rgba(255, 196, 120, 0.6), rgba(255, 196, 120, 0) 70%),
+    rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    0 4px 14px rgba(240, 138, 93, 0.22);
+}
+
+/* ---------- Nebel: Gill Sans mit weiter Laufweite, weiche Formen ohne Kanten, Knopf mit Nebelhof ---------- */
+:root[data-theme="nebel"] {
+  --display: "Gill Sans", "Gill Sans MT", "Avenir Next", sans-serif;
+  --display-weight: 400;
+  --display-spacing: 0.01em;
+  --label: "Gill Sans", "Gill Sans MT", sans-serif;
+  --label-spacing: 0.22em;
+  --radius: 26px;
+  --lg-rim: none;
+  --lg-blur: blur(30px) saturate(115%);
+}
+
+:root[data-theme="nebel"] .btn.primary,
+:root[data-theme="nebel"] .fab {
+  box-shadow:
+    0 10px 30px rgba(56, 74, 78, 0.25),
+    0 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+:root[data-theme="nebel"] .tab-indicator {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 18px rgba(56, 74, 78, 0.12);
+}
+
+/* ---------- Zen: Mincho, Washi-Papier mit Fasern, schmale Linien, Knopf wie ein dunkler Flussstein ---------- */
+:root[data-theme="zen"] {
+  --display: "Hiragino Mincho ProN", "Yu Mincho", ui-serif, serif;
+  --display-weight: 300;
+  --display-spacing: 0.02em;
+  --label-spacing: 0.24em;
+}
+
+:root[data-theme="zen"] .tabbar {
+  border-radius: 14px;
+}
+
+:root[data-theme="zen"] .tab-indicator {
+  border-radius: 9px;
+  background: rgba(50, 52, 48, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(50, 52, 48, 0.16);
+}
+
+:root[data-theme="zen"] .btn.primary,
+:root[data-theme="zen"] .fab {
+  background: radial-gradient(130% 120% at 30% 20%, #6c6c66 0%, #3f3f3b 60%, #2c2c29 100%);
+  color: #f7f7f3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 18px rgba(40, 40, 36, 0.3);
+}
+
+/* ---------- Blaupause: Mono überall, alles mit gestrichelter Hilfslinie, eckige Knöpfe ---------- */
+:root[data-theme="blaupause"] {
+  --display: var(--mono);
+  --display-weight: 600;
+  --display-spacing: -0.02em;
+  --label: var(--mono);
+  --label-spacing: 0.12em;
+}
+
+:root[data-theme="blaupause"] .glass,
+:root[data-theme="blaupause"] .folder,
+:root[data-theme="blaupause"] .icon-btn,
+:root[data-theme="blaupause"] .btn:not(.primary):not(.ghost):not(.danger-solid) {
+  outline: 1px dashed rgba(234, 242, 255, 0.32);
+  outline-offset: -5px;
+}
+
+:root[data-theme="blaupause"] .icon-btn,
+:root[data-theme="blaupause"] .btn,
+:root[data-theme="blaupause"] .fab,
+:root[data-theme="blaupause"] .input,
+:root[data-theme="blaupause"] .segmented,
+:root[data-theme="blaupause"] .segmented .seg-thumb {
+  border-radius: 6px;
+}
+
+:root[data-theme="blaupause"] .tabbar {
+  border-radius: 8px;
+}
+
+:root[data-theme="blaupause"] .tab-indicator {
+  border-radius: 4px;
+}
+
+:root[data-theme="blaupause"] .chip,
+:root[data-theme="blaupause"] .crumb,
+:root[data-theme="blaupause"] .stat-chip {
+  border-radius: 4px;
+}
+
+:root[data-theme="blaupause"] .chip:not(.on),
+:root[data-theme="blaupause"] .crumb,
+:root[data-theme="blaupause"] .stat-chip {
+  -webkit-clip-path: inset(0 round 4px);
+  clip-path: inset(0 round 4px);
+}
+
+:root[data-theme="blaupause"] .btn.primary,
+:root[data-theme="blaupause"] .fab {
+  background: #2a5c9c;
+  color: #eaf2ff;
+  outline: 1.5px dashed rgba(234, 242, 255, 0.75);
+  outline-offset: -5px;
+  box-shadow:
+    inset 0 0 0 1px rgba(234, 242, 255, 0.6),
+    0 8px 22px rgba(4, 14, 30, 0.4);
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="blaupause"] .tab span,
+:root[data-theme="blaupause"] .folder-meta {
+  font-family: var(--mono);
+}
+
+/* ---------- Kreidetafel: Kreideschrift, alles mit Kreide umrandet, Knopf als gelber Kreidekreis ---------- */
+:root[data-theme="kreide"] {
+  --display: var(--chalk);
+  --display-weight: 700;
+  --display-spacing: 0;
+  --label: var(--chalk);
+  --label-spacing: 0.04em;
+}
+
+:root[data-theme="kreide"] .card.glass,
+:root[data-theme="kreide"] .list.glass,
+:root[data-theme="kreide"] .switch-row.glass,
+:root[data-theme="kreide"] .folder {
+  background:
+    {{KR_OUT_FAINT}} center / 100% 100% no-repeat,
+    rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+:root[data-theme="kreide"] .icon-btn {
+  background:
+    {{KR_ROUND}} center / 100% 100% no-repeat,
+    rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+}
+
+:root[data-theme="kreide"] .btn.primary,
+:root[data-theme="kreide"] .fab {
+  background:
+    {{KR_PILL_Y}} center / 100% 100% no-repeat,
+    rgba(246, 215, 118, 0.1);
+  color: #f6d776;
+  box-shadow: none;
+  font-family: var(--chalk);
+  font-size: 1.05rem;
+}
+
+:root[data-theme="kreide"] .tabbar {
+  background:
+    {{KR_OUT_PILL}} center / 100% 100% no-repeat,
+    rgb(var(--surface-rgb));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="kreide"] .tab span {
+  font-family: var(--chalk);
+}
+
+:root[data-theme="kreide"] .section-title {
+  text-transform: none;
+  font-size: 0.95rem;
+}
+
+/* ---------- Kerze: Cochin kursiv, Karten mit warmem Licht von oben, goldene Knöpfe mit Schein ---------- */
+:root[data-theme="kerze"] {
+  --display: "Cochin", "Hoefler Text", ui-serif, Georgia, serif;
+  --display-weight: 400;
+  --display-style: italic;
+  --display-spacing: 0;
+}
+
+:root[data-theme="kerze"] .card.glass,
+:root[data-theme="kerze"] .list.glass {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 30px 40px -34px rgba(255, 200, 110, 0.3);
+}
+
+:root[data-theme="kerze"] .btn.primary,
+:root[data-theme="kerze"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 220, 0.6),
+    0 0 26px rgba(255, 190, 90, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="kerze"] .tab-indicator {
+  background: radial-gradient(120% 120% at 50% 110%, rgba(255, 200, 100, 0.45), rgba(255, 200, 100, 0.08) 70%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 226, 163, 0.5),
+    0 0 18px rgba(255, 190, 90, 0.35);
+}
+
+:root[data-theme="kerze"] .icon-btn {
+  box-shadow:
+    var(--lg-shadow),
+    0 0 14px rgba(255, 190, 90, 0.18);
+}
+
+/* ---------- Glut: schmale, fette Versalien, Karten aus Kohle mit glühender Unterkante ---------- */
+:root[data-theme="glut"] {
+  --display: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", sans-serif;
+  --display-weight: 800;
+  --display-case: uppercase;
+  --display-spacing: 0.01em;
+  --label: "Avenir Next Condensed", "Avenir Next", sans-serif;
+  --label-spacing: 0.12em;
+  --lg-fill: linear-gradient(165deg, rgba(42, 22, 18, 0.72) 0%, rgba(26, 12, 10, 0.66) 100%);
+  --lg-blur: blur(18px) saturate(140%);
+}
+
+:root[data-theme="glut"] .card.glass,
+:root[data-theme="glut"] .list.glass,
+:root[data-theme="glut"] .folder {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 -14px 22px -14px rgba(255, 70, 30, 0.45);
+}
+
+:root[data-theme="glut"] .btn.primary,
+:root[data-theme="glut"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.5),
+    0 0 26px rgba(255, 59, 48, 0.5),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="glut"] .tab-indicator {
+  background: linear-gradient(180deg, rgba(255, 90, 40, 0.12), rgba(255, 59, 48, 0.38));
+  box-shadow:
+    inset 0 -2px 0 rgba(255, 140, 80, 0.8),
+    0 0 16px rgba(255, 59, 48, 0.35);
+}
+
+/* ---------- Regen: Helvetica Neue leicht, Tropfen auf allem Glas ---------- */
+:root[data-theme="regen"] {
+  --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display-weight: 300;
+  --display-spacing: 0.005em;
+}
+
+:root[data-theme="regen"] .glass::after {
+  z-index: -1;
+  background: {{RG_DROPS_CARD}} 0 0 / 160px 140px repeat;
+  mix-blend-mode: normal;
+  opacity: 0.55;
+}
+
+:root[data-theme="regen"] .icon-btn::after {
+  display: none;
+}
+
+:root[data-theme="regen"] .btn.primary,
+:root[data-theme="regen"] .fab {
+  background: linear-gradient(160deg, #a6d0ff 0%, #6fb0ff 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 26px rgba(40, 90, 160, 0.45);
+}
+
+/* ---------- Espresso: Superclarendon wie auf einer Kaffeehaustafel, Symbolknöpfe als Tasse von oben ---------- */
+:root[data-theme="espresso"] {
+  --display: "Superclarendon", "Rockwell", "Clarendon", Georgia, serif;
+  --display-weight: 700;
+  --display-spacing: -0.01em;
+}
+
+:root[data-theme="espresso"] .icon-btn {
+  background: radial-gradient(circle, #4a2c1c 0 60%, #f3e6d0 62% 72%, #cbb393 74% 78%, rgba(0, 0, 0, 0) 80%);
+  color: #f6e8d6;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="espresso"] .icon-btn::before,
+:root[data-theme="espresso"] .icon-btn::after {
+  display: none;
+}
+
+:root[data-theme="espresso"] .btn.primary,
+:root[data-theme="espresso"] .fab {
+  background: linear-gradient(180deg, #ecd7b5 0%, #d6a66e 55%, #b98552 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.7),
+    inset 0 -2px 6px rgba(80, 40, 10, 0.25),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="espresso"] .tab-indicator {
+  background: linear-gradient(180deg, rgba(236, 215, 181, 0.35), rgba(214, 166, 110, 0.2));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 228, 0.45);
+}
+
+/* ---------- Kupfer: Copperplate, gebürstetes Metall, Nieten, Drehknöpfe, Knopf als Kupferplakette ---------- */
+:root[data-theme="kupfer"] {
+  --display: "Copperplate", "Copperplate Gothic Light", serif;
+  --display-weight: 700;
+  --display-spacing: 0.03em;
+  --label: "Copperplate", "Copperplate Gothic Light", serif;
+  --label-spacing: 0.1em;
+  --lg-fill:
+    repeating-linear-gradient(90deg, rgba(255, 240, 225, 0.035) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    linear-gradient(165deg, rgba(255, 240, 225, 0.12) 0%, rgba(255, 240, 225, 0.04) 50%, rgba(255, 240, 225, 0.07) 100%);
+}
+
+:root[data-theme="kupfer"] .pool-card::after {
+  mix-blend-mode: normal;
+  opacity: 1;
+  background:
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) left 10px top 10px / 9px 9px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) right 10px top 10px / 9px 9px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) left 10px bottom 10px / 9px 9px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) right 10px bottom 10px / 9px 9px no-repeat;
+}
+
+/* Symbolknöpfe als Drehknöpfe aus Kupfer */
+:root[data-theme="kupfer"] .icon-btn {
+  background: radial-gradient(circle at 35% 30%, #f6d8b8 0%, #d98a5f 35%, #8a4a26 75%, #5e2c14 100%);
+  color: #2a1408;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="kupfer"] .icon-btn::before,
+:root[data-theme="kupfer"] .icon-btn::after {
+  display: none;
+}
+
+/* Knopf als Kupferplakette mit zwei Nieten und eingeprägter Schrift */
+:root[data-theme="kupfer"] .btn.primary,
+:root[data-theme="kupfer"] .fab {
+  background:
+    radial-gradient(circle, #f6d8b8 0 0.8px, #8a4a26 2px, rgba(0, 0, 0, 0) 2.8px) left 10px center / 6px 6px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.8px, #8a4a26 2px, rgba(0, 0, 0, 0) 2.8px) right 10px center / 6px 6px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    linear-gradient(180deg, #f0b08a 0%, #d98a5f 45%, #a8592f 100%);
+  color: #2a1408;
+  text-shadow: 0 1px 0 rgba(255, 225, 200, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 215, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="kupfer"] .tabbar {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 0 0 1px rgba(224, 142, 94, 0.35);
+}
+
+:root[data-theme="kupfer"] .tab-indicator {
+  background: linear-gradient(180deg, rgba(240, 176, 138, 0.35), rgba(160, 83, 46, 0.3));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 210, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 /* =========================================================================
