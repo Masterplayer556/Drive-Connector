@@ -4,3 +4,4 @@ dist/
 *.local
 *.tsbuildinfo
 .take-my-usage/
+__pycache__/
