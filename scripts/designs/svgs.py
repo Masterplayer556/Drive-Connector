@@ -58,9 +58,9 @@ AQ_WASH = f"""<svg {NS} viewBox='0 0 160 160'><filter id='w' x='-20%' y='-20%' w
 
 # ---------------------------------------------------------------- Origami
 ORI_SHEET = f"""<svg {NS} viewBox='0 0 100 100' preserveAspectRatio='none'>
-<polygon points='0,0 100,0 50,50' fill='#f8f5f0'/><polygon points='100,0 100,100 50,50' fill='#efe9e1'/>
-<polygon points='0,100 100,100 50,50' fill='#f3eee7'/><polygon points='0,0 0,100 50,50' fill='#ebe4da'/>
-<path d='M0 0 L100 100 M100 0 L0 100 M50 0 V100 M0 50 H100' stroke='#2e2a3a' stroke-opacity='.06' stroke-width='1' vector-effect='non-scaling-stroke'/></svg>"""
+<polygon points='0,0 100,0 50,50' fill='#e6f3ee'/><polygon points='100,0 100,100 50,50' fill='#d3e7df'/>
+<polygon points='0,100 100,100 50,50' fill='#dcede6'/><polygon points='0,0 0,100 50,50' fill='#cfe3da'/>
+<path d='M0 0 L100 100 M100 0 L0 100 M50 0 V100 M0 50 H100' stroke='#1f4a3e' stroke-opacity='.07' stroke-width='1' vector-effect='non-scaling-stroke'/></svg>"""
 
 
 def crane(light, dark, back):
@@ -163,9 +163,9 @@ def sep_dust():
         for _ in range(26)
     )
     scratches = (
-        "<path d='M92 0 C 94 160, 90 300, 93 600' stroke-width='.7'/>"
-        "<path d='M281 60 C 279 200, 283 330, 280 520' stroke-width='.5'/>"
-        "<path d='M190 300 C 191 380, 189 460, 191 600' stroke-width='.4'/>"
+        "<path d='M92 70 C 93 110, 91 150, 92 196' stroke-width='.6'/>"
+        "<path d='M281 330 C 280 360, 282 392, 281 430' stroke-width='.45'/>"
+        "<path d='M196 500 C 197 520, 195 540, 196 566' stroke-width='.4'/>"
     )
     return f"<svg {NS} width='400' height='600'><g fill='#3b2a1e'>{specks}</g><g fill='none' stroke='#3b2a1e' stroke-opacity='.35'>{scratches}</g></svg>"
 
@@ -257,24 +257,24 @@ def zen_garden():
         for i, a in enumerate([k * .37 for k in range(34)])
     )
     return f"""<svg {NS} viewBox='0 0 400 260' preserveAspectRatio='xMidYMax slice'><defs>
-<pattern id='r' width='40' height='10' patternUnits='userSpaceOnUse'><rect width='40' height='10' fill='#ece7dc'/>
-<path d='M0 8 H40' stroke='#d8d0bf' stroke-width='1.4'/><path d='M0 9.3 H40' stroke='#fbf8f1' stroke-width='.7'/></pattern>
+<pattern id='r' width='40' height='10' patternUnits='userSpaceOnUse'><rect width='40' height='10' fill='#e8e8e3'/>
+<path d='M0 8 H40' stroke='#d2d2ca' stroke-width='1.4'/><path d='M0 9.3 H40' stroke='#f8f8f4' stroke-width='.7'/></pattern>
 <radialGradient id='s' cx='.38' cy='.3' r='.8'><stop offset='0' stop-color='#a3a39c'/><stop offset='.6' stop-color='#6c6c66'/><stop offset='1' stop-color='#4b4b46'/></radialGradient></defs>
 <rect width='400' height='260' fill='url(#r)'/>
-<circle cx='300' cy='150' r='84' fill='#ece7dc'/><circle cx='88' cy='196' r='60' fill='#ece7dc'/>
-<g fill='none' stroke='#d8d0bf' stroke-width='1.4'>{rings1}{rings2}</g>
-<g fill='none' stroke='#fbf8f1' stroke-width='.7' transform='translate(0 1.2)'>{rings1}{rings2}</g>
+<circle cx='300' cy='150' r='84' fill='#e8e8e3'/><circle cx='88' cy='196' r='60' fill='#e8e8e3'/>
+<g fill='none' stroke='#d2d2ca' stroke-width='1.4'>{rings1}{rings2}</g>
+<g fill='none' stroke='#f8f8f4' stroke-width='.7' transform='translate(0 1.2)'>{rings1}{rings2}</g>
 <g fill='#768a52' fill-opacity='.85'>{moss}</g>
-<ellipse cx='304' cy='160' rx='24' ry='8' fill='#4b4236' fill-opacity='.22'/><ellipse cx='300' cy='150' rx='21' ry='14' fill='url(#s)'/>
+<ellipse cx='304' cy='160' rx='24' ry='8' fill='#3c3e38' fill-opacity='.22'/><ellipse cx='300' cy='150' rx='21' ry='14' fill='url(#s)'/>
 <ellipse cx='292' cy='145' rx='7' ry='3.5' fill='#fff' fill-opacity='.25'/>
-<ellipse cx='92' cy='204' rx='17' ry='6' fill='#4b4236' fill-opacity='.22'/><ellipse cx='88' cy='196' rx='15' ry='10' fill='url(#s)'/>
+<ellipse cx='92' cy='204' rx='17' ry='6' fill='#3c3e38' fill-opacity='.22'/><ellipse cx='88' cy='196' rx='15' ry='10' fill='url(#s)'/>
 <ellipse cx='83' cy='192' rx='5' ry='2.5' fill='#fff' fill-opacity='.25'/></svg>"""
 
 
 ZEN_GARDEN = zen_garden()
 
 ZEN_BAMBOO = f"""<svg {NS} viewBox='0 0 300 300'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='3.2'/></filter>
-<g filter='url(#b)' fill='#3f3a33' fill-opacity='.13'><rect x='-10' y='-10' width='9' height='320' transform='rotate(-14)'/>
+<g filter='url(#b)' fill='#3f3a33' fill-opacity='.13'><rect x='-10' y='-10' width='9' height='252' rx='4.5' transform='rotate(-14)'/>
 <path d='M40 30 q 50 -6 90 14 q -50 4 -90 -14 Z'/><path d='M52 70 q 40 10 70 40 q -44 -12 -70 -40 Z'/><path d='M36 110 q 60 0 100 24 q -56 0 -100 -24 Z'/>
 <path d='M60 160 q 36 18 52 52 q -38 -22 -52 -52 Z'/><path d='M20 200 q 50 6 86 32 q -50 -8 -86 -32 Z'/></g></svg>"""
 
@@ -566,3 +566,25 @@ KU_PLATE = f"""<svg {NS} width='120' height='46'><defs><linearGradient id='p' x2
 <rect width='120' height='46' fill='url(#p)'/><path d='M0 1 H120' stroke='#e08e5e' stroke-opacity='.45'/><circle cx='30' cy='23' r='4.2' fill='url(#r)'/><circle cx='90' cy='23' r='4.2' fill='url(#r)'/></svg>"""
 KU_BOLT = f"""<svg {NS} viewBox='0 0 12 12'><defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6d8a0'/><stop offset='1' stop-color='#a8742e'/></linearGradient></defs>
 <polygon points='6,.5 10.8,3.25 10.8,8.75 6,11.5 1.2,8.75 1.2,3.25' fill='url(#b)'/><circle cx='6' cy='6' r='2' fill='#5a3d14' fill-opacity='.6'/></svg>"""
+
+
+# ---------------------------------------------------------------- Weitere Bedienelemente
+ZEN_WASHI = f"""<svg {NS} width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'>
+<feTurbulence type='fractalNoise' baseFrequency='.9 .05' numOctaves='3' seed='12' stitchTiles='stitch'/>
+<feColorMatrix values='0 0 0 0 .3 0 0 0 0 .31 0 0 0 0 .28 0 0 0 .09 0'/></filter><rect width='240' height='240' filter='url(#n)'/></svg>"""
+
+
+def kr_shape(shape, color, opacity):
+    return f"""<svg {NS} viewBox='0 0 200 130' preserveAspectRatio='none'><defs>{CHALK_FILTER}
+<filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='2' seed='7'/><feDisplacementMap in='SourceGraphic' scale='2.4'/></filter></defs>
+<g filter='url(#c)'>{shape.format(color=color, opacity=opacity)}</g></svg>"""
+
+
+KR_RECT = "<rect x='4' y='4' width='192' height='122' rx='14' fill='none' stroke='{color}' stroke-opacity='{opacity}' stroke-width='2' vector-effect='non-scaling-stroke' filter='url(#w)'/>"
+KR_PILLSHAPE = "<rect x='4' y='6' width='192' height='118' rx='59' fill='none' stroke='{color}' stroke-opacity='{opacity}' stroke-width='2.2' vector-effect='non-scaling-stroke' filter='url(#w)'/>"
+KR_OUT_FAINT = kr_shape(KR_RECT, "#f4f1e8", ".55")
+KR_PILL_Y = kr_shape(KR_PILLSHAPE, "#f6d776", ".95")
+KR_OUT_PILL = kr_shape(KR_PILLSHAPE, "#f4f1e8", ".5")
+KR_ROUND = f"""<svg {NS} viewBox='0 0 40 40'><defs>{CHALK_FILTER}
+<filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.08' numOctaves='2' seed='4'/><feDisplacementMap in='SourceGraphic' scale='1.6'/></filter></defs>
+<g filter='url(#c)'><circle cx='20' cy='20' r='17.5' fill='none' stroke='#f4f1e8' stroke-opacity='.6' stroke-width='1.8' filter='url(#w)'/></g></svg>"""

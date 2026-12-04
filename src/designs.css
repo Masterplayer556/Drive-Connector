@@ -215,15 +215,23 @@
     rgba(var(--surface-rgb), 0.78);
 }
 
-/* ---------- Gemeinsam: Serifen-Titel ---------- */
-:root[data-theme="kirschbluete"],
-:root[data-theme="sepia"],
-:root[data-theme="zen"],
-:root[data-theme="kerze"],
-:root[data-theme="espresso"] {
-  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-}
-
+/* ---------- Gemeinsam: Schriften – jedes Design hat eine eigene (Systemschriften des iPhones, sonst Ersatzschrift) ---------- */
+:root[data-theme="aquarell"] .topbar-title h1,
+:root[data-theme="aquarell"] .auth-card h1,
+:root[data-theme="aquarell"] .splash h1,
+:root[data-theme="aquarell"] .hero-big,
+:root[data-theme="aquarell"] .area-card strong,
+:root[data-theme="aquarell"] .modal h3,
+:root[data-theme="aquarell"] .theme-meta strong,
+:root[data-theme="aquarell"] .design-tile-text strong,
+:root[data-theme="origami"] .topbar-title h1,
+:root[data-theme="origami"] .auth-card h1,
+:root[data-theme="origami"] .splash h1,
+:root[data-theme="origami"] .hero-big,
+:root[data-theme="origami"] .area-card strong,
+:root[data-theme="origami"] .modal h3,
+:root[data-theme="origami"] .theme-meta strong,
+:root[data-theme="origami"] .design-tile-text strong,
 :root[data-theme="kirschbluete"] .topbar-title h1,
 :root[data-theme="kirschbluete"] .auth-card h1,
 :root[data-theme="kirschbluete"] .splash h1,
@@ -240,6 +248,22 @@
 :root[data-theme="sepia"] .modal h3,
 :root[data-theme="sepia"] .theme-meta strong,
 :root[data-theme="sepia"] .design-tile-text strong,
+:root[data-theme="morgenrot"] .topbar-title h1,
+:root[data-theme="morgenrot"] .auth-card h1,
+:root[data-theme="morgenrot"] .splash h1,
+:root[data-theme="morgenrot"] .hero-big,
+:root[data-theme="morgenrot"] .area-card strong,
+:root[data-theme="morgenrot"] .modal h3,
+:root[data-theme="morgenrot"] .theme-meta strong,
+:root[data-theme="morgenrot"] .design-tile-text strong,
+:root[data-theme="nebel"] .topbar-title h1,
+:root[data-theme="nebel"] .auth-card h1,
+:root[data-theme="nebel"] .splash h1,
+:root[data-theme="nebel"] .hero-big,
+:root[data-theme="nebel"] .area-card strong,
+:root[data-theme="nebel"] .modal h3,
+:root[data-theme="nebel"] .theme-meta strong,
+:root[data-theme="nebel"] .design-tile-text strong,
 :root[data-theme="zen"] .topbar-title h1,
 :root[data-theme="zen"] .auth-card h1,
 :root[data-theme="zen"] .splash h1,
@@ -248,6 +272,22 @@
 :root[data-theme="zen"] .modal h3,
 :root[data-theme="zen"] .theme-meta strong,
 :root[data-theme="zen"] .design-tile-text strong,
+:root[data-theme="blaupause"] .topbar-title h1,
+:root[data-theme="blaupause"] .auth-card h1,
+:root[data-theme="blaupause"] .splash h1,
+:root[data-theme="blaupause"] .hero-big,
+:root[data-theme="blaupause"] .area-card strong,
+:root[data-theme="blaupause"] .modal h3,
+:root[data-theme="blaupause"] .theme-meta strong,
+:root[data-theme="blaupause"] .design-tile-text strong,
+:root[data-theme="kreide"] .topbar-title h1,
+:root[data-theme="kreide"] .auth-card h1,
+:root[data-theme="kreide"] .splash h1,
+:root[data-theme="kreide"] .hero-big,
+:root[data-theme="kreide"] .area-card strong,
+:root[data-theme="kreide"] .modal h3,
+:root[data-theme="kreide"] .theme-meta strong,
+:root[data-theme="kreide"] .design-tile-text strong,
 :root[data-theme="kerze"] .topbar-title h1,
 :root[data-theme="kerze"] .auth-card h1,
 :root[data-theme="kerze"] .splash h1,
@@ -256,6 +296,22 @@
 :root[data-theme="kerze"] .modal h3,
 :root[data-theme="kerze"] .theme-meta strong,
 :root[data-theme="kerze"] .design-tile-text strong,
+:root[data-theme="glut"] .topbar-title h1,
+:root[data-theme="glut"] .auth-card h1,
+:root[data-theme="glut"] .splash h1,
+:root[data-theme="glut"] .hero-big,
+:root[data-theme="glut"] .area-card strong,
+:root[data-theme="glut"] .modal h3,
+:root[data-theme="glut"] .theme-meta strong,
+:root[data-theme="glut"] .design-tile-text strong,
+:root[data-theme="regen"] .topbar-title h1,
+:root[data-theme="regen"] .auth-card h1,
+:root[data-theme="regen"] .splash h1,
+:root[data-theme="regen"] .hero-big,
+:root[data-theme="regen"] .area-card strong,
+:root[data-theme="regen"] .modal h3,
+:root[data-theme="regen"] .theme-meta strong,
+:root[data-theme="regen"] .design-tile-text strong,
 :root[data-theme="espresso"] .topbar-title h1,
 :root[data-theme="espresso"] .auth-card h1,
 :root[data-theme="espresso"] .splash h1,
@@ -263,10 +319,52 @@
 :root[data-theme="espresso"] .area-card strong,
 :root[data-theme="espresso"] .modal h3,
 :root[data-theme="espresso"] .theme-meta strong,
-:root[data-theme="espresso"] .design-tile-text strong {
-  font-family: var(--serif);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+:root[data-theme="espresso"] .design-tile-text strong,
+:root[data-theme="kupfer"] .topbar-title h1,
+:root[data-theme="kupfer"] .auth-card h1,
+:root[data-theme="kupfer"] .splash h1,
+:root[data-theme="kupfer"] .hero-big,
+:root[data-theme="kupfer"] .area-card strong,
+:root[data-theme="kupfer"] .modal h3,
+:root[data-theme="kupfer"] .theme-meta strong,
+:root[data-theme="kupfer"] .design-tile-text strong {
+  font-family: var(--display, inherit);
+  font-weight: var(--display-weight, 700);
+  font-style: var(--display-style, normal);
+  letter-spacing: var(--display-spacing, -0.015em);
+  text-transform: var(--display-case, none);
+}
+
+:root[data-theme="aquarell"] .section-title,
+:root[data-theme="aquarell"] .topbar-title .eyebrow,
+:root[data-theme="origami"] .section-title,
+:root[data-theme="origami"] .topbar-title .eyebrow,
+:root[data-theme="kirschbluete"] .section-title,
+:root[data-theme="kirschbluete"] .topbar-title .eyebrow,
+:root[data-theme="sepia"] .section-title,
+:root[data-theme="sepia"] .topbar-title .eyebrow,
+:root[data-theme="morgenrot"] .section-title,
+:root[data-theme="morgenrot"] .topbar-title .eyebrow,
+:root[data-theme="nebel"] .section-title,
+:root[data-theme="nebel"] .topbar-title .eyebrow,
+:root[data-theme="zen"] .section-title,
+:root[data-theme="zen"] .topbar-title .eyebrow,
+:root[data-theme="blaupause"] .section-title,
+:root[data-theme="blaupause"] .topbar-title .eyebrow,
+:root[data-theme="kreide"] .section-title,
+:root[data-theme="kreide"] .topbar-title .eyebrow,
+:root[data-theme="kerze"] .section-title,
+:root[data-theme="kerze"] .topbar-title .eyebrow,
+:root[data-theme="glut"] .section-title,
+:root[data-theme="glut"] .topbar-title .eyebrow,
+:root[data-theme="regen"] .section-title,
+:root[data-theme="regen"] .topbar-title .eyebrow,
+:root[data-theme="espresso"] .section-title,
+:root[data-theme="espresso"] .topbar-title .eyebrow,
+:root[data-theme="kupfer"] .section-title,
+:root[data-theme="kupfer"] .topbar-title .eyebrow {
+  font-family: var(--label, inherit);
+  letter-spacing: var(--label-spacing, 0.08em);
 }
 
 /* ---------- Gemeinsam: Merkzeichen vor Überschriften (Grösse und Abstand; das Motiv setzt jedes Design) ---------- */
@@ -524,15 +622,15 @@
 }
 
 /* =========================================================================
-   Origami: ein gefalteter Bogen als Grund, Papierkraniche ziehen vorbei, Papierberge unten.
+   Origami: ein gefalteter Bogen in Mintgrün als Grund, Papierkraniche ziehen vorbei, Papierberge unten.
    Karten mit Faltkante, Bereiche mit Eselsohr.
    ========================================================================= */
 :root[data-theme="origami"] {
   color-scheme: light;
-  --bg: #f5f2ed;
-  --bg-rgb: 245, 242, 237;
+  --bg: #dcede6;
+  --bg-rgb: 220, 237, 230;
   --surface-rgb: 255, 255, 255;
-  --scrim-rgb: 40, 36, 52;
+  --scrim-rgb: 20, 44, 36;
   --tint-rgb: 46, 42, 58;
   --shadow-rgb: 60, 55, 80;
   --shadow-k: 0.28;
@@ -573,7 +671,7 @@
 
 /* Ein quadratischer Bogen mit Faltlinien, von oben beleuchtet */
 :root[data-theme="origami"] .aurora {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 100,0 50,50' fill='%23f8f5f0'/%3E%3Cpolygon points='100,0 100,100 50,50' fill='%23efe9e1'/%3E%3Cpolygon points='0,100 100,100 50,50' fill='%23f3eee7'/%3E%3Cpolygon points='0,0 0,100 50,50' fill='%23ebe4da'/%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100 M50 0 V100 M0 50 H100' stroke='%232e2a3a' stroke-opacity='.06' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #f3efe8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 100,0 50,50' fill='%23e6f3ee'/%3E%3Cpolygon points='100,0 100,100 50,50' fill='%23d3e7df'/%3E%3Cpolygon points='0,100 100,100 50,50' fill='%23dcede6'/%3E%3Cpolygon points='0,0 0,100 50,50' fill='%23cfe3da'/%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100 M50 0 V100 M0 50 H100' stroke='%231f4a3e' stroke-opacity='.07' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #dcede6;
 }
 
 :root[data-theme="origami"] .aurora::before {
@@ -658,7 +756,7 @@
   border-radius: 0;
   background:
     linear-gradient(45deg, rgba(255, 255, 255, 0.55) 0 50%, rgba(255, 255, 255, 0) 50%),
-    linear-gradient(225deg, #f1ece4 0 50%, rgba(241, 236, 228, 0) 50%);
+    linear-gradient(225deg, #d8eae2 0 50%, rgba(216, 234, 226, 0) 50%);
   filter: drop-shadow(-2px 2px 2px rgba(40, 30, 60, 0.2));
   transform-origin: 100% 0;
   animation: dogEar 0.7s var(--spring) both;
@@ -683,13 +781,13 @@
 }
 
 /* =========================================================================
-   Kirschblüte: Frühlingshimmel in Blau, der unten ins Rosa übergeht. Ein blühender Zweig wiegt sich,
+   Kirschblüte: wie ein japanischer Holzschnitt – blassrosa Grund mit einer Sonnenscheibe, ein blühender Zweig wiegt sich,
    Blütenblätter treiben im Wind. Bereiche mit einer grossen, langsam drehenden Blüte.
    ========================================================================= */
 :root[data-theme="kirschbluete"] {
   color-scheme: light;
-  --bg: #d6e6f5;
-  --bg-rgb: 214, 230, 245;
+  --bg: #f9e8ee;
+  --bg-rgb: 249, 232, 238;
   --surface-rgb: 255, 250, 252;
   --scrim-rgb: 70, 20, 40;
   --tint-rgb: 92, 30, 58;
@@ -732,8 +830,9 @@
 
 :root[data-theme="kirschbluete"] .aurora {
   background:
-    radial-gradient(90% 50% at 12% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(180deg, #d4e5f5 0%, #e6eff8 30%, #faf1f5 62%, #fde7ee 100%);
+    radial-gradient(circle at 74% 15%, rgba(238, 140, 168, 0.26) 0 21vmin, rgba(238, 140, 168, 0) 21.4vmin),
+    radial-gradient(90% 60% at 12% 0%, rgba(255, 250, 251, 0.9), rgba(255, 250, 251, 0) 70%),
+    linear-gradient(180deg, #f9e8ee 0%, #fcf3f6 45%, #f6edf5 100%);
 }
 
 /* Blühender Zweig oben rechts, wiegt sich */
@@ -944,8 +1043,8 @@
 /* Staub und Kratzer – springen ab und zu, wie bei einem alten Projektor */
 :root[data-theme="sepia"] .aurora::after {
   inset: -260px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Cg fill='%233b2a1e'%3E%3Ccircle cx='235' cy='577' r='1.4' fill-opacity='0.5'/%3E%3Ccircle cx='235' cy='524' r='1.4' fill-opacity='0.3'/%3E%3Ccircle cx='266' cy='491' r='1.2' fill-opacity='0.5'/%3E%3Ccircle cx='52' cy='461' r='0.8' fill-opacity='0.3'/%3E%3Ccircle cx='359' cy='46' r='1.2' fill-opacity='0.4'/%3E%3Ccircle cx='235' cy='165' r='1.2' fill-opacity='0.5'/%3E%3Ccircle cx='36' cy='64' r='0.5' fill-opacity='0.6'/%3E%3Ccircle cx='311' cy='34' r='1.4' fill-opacity='0.4'/%3E%3Ccircle cx='306' cy='204' r='1.1' fill-opacity='0.5'/%3E%3Ccircle cx='259' cy='8' r='1.2' fill-opacity='0.4'/%3E%3Ccircle cx='146' cy='420' r='1.6' fill-opacity='0.6'/%3E%3Ccircle cx='46' cy='264' r='0.8' fill-opacity='0.3'/%3E%3Ccircle cx='151' cy='34' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='209' cy='114' r='1.4' fill-opacity='0.4'/%3E%3Ccircle cx='12' cy='4' r='0.7' fill-opacity='0.6'/%3E%3Ccircle cx='30' cy='485' r='0.9' fill-opacity='0.5'/%3E%3Ccircle cx='218' cy='78' r='1.1' fill-opacity='0.3'/%3E%3Ccircle cx='349' cy='280' r='0.9' fill-opacity='0.4'/%3E%3Ccircle cx='11' cy='423' r='1.3' fill-opacity='0.3'/%3E%3Ccircle cx='130' cy='107' r='0.5' fill-opacity='0.4'/%3E%3Ccircle cx='253' cy='185' r='1.3' fill-opacity='0.3'/%3E%3Ccircle cx='264' cy='199' r='1.6' fill-opacity='0.5'/%3E%3Ccircle cx='218' cy='396' r='0.6' fill-opacity='0.4'/%3E%3Ccircle cx='112' cy='4' r='0.8' fill-opacity='0.6'/%3E%3Ccircle cx='307' cy='315' r='1.6' fill-opacity='0.3'/%3E%3Ccircle cx='99' cy='407' r='1.6' fill-opacity='0.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%233b2a1e' stroke-opacity='.35'%3E%3Cpath d='M92 0 C 94 160, 90 300, 93 600' stroke-width='.7'/%3E%3Cpath d='M281 60 C 279 200, 283 330, 280 520' stroke-width='.5'/%3E%3Cpath d='M190 300 C 191 380, 189 460, 191 600' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 400px 600px repeat;
-  opacity: 0.5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Cg fill='%233b2a1e'%3E%3Ccircle cx='235' cy='577' r='1.4' fill-opacity='0.5'/%3E%3Ccircle cx='235' cy='524' r='1.4' fill-opacity='0.3'/%3E%3Ccircle cx='266' cy='491' r='1.2' fill-opacity='0.5'/%3E%3Ccircle cx='52' cy='461' r='0.8' fill-opacity='0.3'/%3E%3Ccircle cx='359' cy='46' r='1.2' fill-opacity='0.4'/%3E%3Ccircle cx='235' cy='165' r='1.2' fill-opacity='0.5'/%3E%3Ccircle cx='36' cy='64' r='0.5' fill-opacity='0.6'/%3E%3Ccircle cx='311' cy='34' r='1.4' fill-opacity='0.4'/%3E%3Ccircle cx='306' cy='204' r='1.1' fill-opacity='0.5'/%3E%3Ccircle cx='259' cy='8' r='1.2' fill-opacity='0.4'/%3E%3Ccircle cx='146' cy='420' r='1.6' fill-opacity='0.6'/%3E%3Ccircle cx='46' cy='264' r='0.8' fill-opacity='0.3'/%3E%3Ccircle cx='151' cy='34' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='209' cy='114' r='1.4' fill-opacity='0.4'/%3E%3Ccircle cx='12' cy='4' r='0.7' fill-opacity='0.6'/%3E%3Ccircle cx='30' cy='485' r='0.9' fill-opacity='0.5'/%3E%3Ccircle cx='218' cy='78' r='1.1' fill-opacity='0.3'/%3E%3Ccircle cx='349' cy='280' r='0.9' fill-opacity='0.4'/%3E%3Ccircle cx='11' cy='423' r='1.3' fill-opacity='0.3'/%3E%3Ccircle cx='130' cy='107' r='0.5' fill-opacity='0.4'/%3E%3Ccircle cx='253' cy='185' r='1.3' fill-opacity='0.3'/%3E%3Ccircle cx='264' cy='199' r='1.6' fill-opacity='0.5'/%3E%3Ccircle cx='218' cy='396' r='0.6' fill-opacity='0.4'/%3E%3Ccircle cx='112' cy='4' r='0.8' fill-opacity='0.6'/%3E%3Ccircle cx='307' cy='315' r='1.6' fill-opacity='0.3'/%3E%3Ccircle cx='99' cy='407' r='1.6' fill-opacity='0.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%233b2a1e' stroke-opacity='.35'%3E%3Cpath d='M92 70 C 93 110, 91 150, 92 196' stroke-width='.6'/%3E%3Cpath d='M281 330 C 280 360, 282 392, 281 430' stroke-width='.45'/%3E%3Cpath d='M196 500 C 197 520, 195 540, 196 566' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 400px 600px repeat;
+  opacity: 0.38;
   mix-blend-mode: multiply;
   animation: filmJitter 3.2s steps(1) infinite;
 }
@@ -953,19 +1052,19 @@
 @keyframes filmJitter {
   0% {
     transform: translate(0, 0);
-    opacity: 0.5;
+    opacity: 0.38;
   }
   25% {
     transform: translate(-60px, 140px);
-    opacity: 0.4;
+    opacity: 0.3;
   }
   50% {
     transform: translate(90px, -210px);
-    opacity: 0.55;
+    opacity: 0.42;
   }
   75% {
     transform: translate(-130px, 60px);
-    opacity: 0.45;
+    opacity: 0.34;
   }
 }
 
@@ -973,11 +1072,11 @@
 :root[data-theme="sepia"] .aurora b {
   display: block;
   right: auto;
-  bottom: 14vh;
+  bottom: 12vh;
   width: calc(100% + 1440px);
-  height: 64px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d9c29a'/%3E%3Cstop offset='1' stop-color='%23a5805a'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cdb48c'/%3E%3Cstop offset='1' stop-color='%238f6a46'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='64' fill='%232e2016'/%3E%3Cg fill='%23efe3cc' fill-opacity='.9'%3E%3Crect x='4' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='4' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='24' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='24' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='44' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='44' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='64' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='64' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='84' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='84' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='104' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='104' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='124' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='124' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='144' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='144' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='164' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='164' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='184' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='184' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='204' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='204' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='224' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='224' y='54' width='9' height='6' rx='1.5'/%3E%3C/g%3E%3Crect x='8' y='15' width='104' height='34' rx='2' fill='url(%23a)'/%3E%3Cpath d='M8 40 Q 40 28 70 38 T 112 34 V 49 H 8 Z' fill='%236b4a2e' fill-opacity='.55'/%3E%3Ccircle cx='92' cy='24' r='5' fill='%23f6e7c8' fill-opacity='.7'/%3E%3Crect x='128' y='15' width='104' height='34' rx='2' fill='url(%23b)'/%3E%3Cpath d='M150 49 V 30 L 160 22 L 170 30 V 49 Z M184 49 V 34 h 22 V 49 Z' fill='%235a3d26' fill-opacity='.55'/%3E%3C/svg%3E") 0 0 / 240px 64px repeat-x;
-  opacity: 0.85;
+  height: 50px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d9c29a'/%3E%3Cstop offset='1' stop-color='%23a5805a'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cdb48c'/%3E%3Cstop offset='1' stop-color='%238f6a46'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='64' fill='%232e2016'/%3E%3Cg fill='%23efe3cc' fill-opacity='.9'%3E%3Crect x='4' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='4' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='24' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='24' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='44' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='44' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='64' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='64' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='84' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='84' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='104' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='104' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='124' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='124' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='144' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='144' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='164' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='164' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='184' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='184' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='204' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='204' y='54' width='9' height='6' rx='1.5'/%3E%3Crect x='224' y='4' width='9' height='6' rx='1.5'/%3E%3Crect x='224' y='54' width='9' height='6' rx='1.5'/%3E%3C/g%3E%3Crect x='8' y='15' width='104' height='34' rx='2' fill='url(%23a)'/%3E%3Cpath d='M8 40 Q 40 28 70 38 T 112 34 V 49 H 8 Z' fill='%236b4a2e' fill-opacity='.55'/%3E%3Ccircle cx='92' cy='24' r='5' fill='%23f6e7c8' fill-opacity='.7'/%3E%3Crect x='128' y='15' width='104' height='34' rx='2' fill='url(%23b)'/%3E%3Cpath d='M150 49 V 30 L 160 22 L 170 30 V 49 Z M184 49 V 34 h 22 V 49 Z' fill='%235a3d26' fill-opacity='.55'/%3E%3C/svg%3E") 0 0 / 187.5px 50px repeat-x;
+  opacity: 0.72;
   box-shadow: 0 6px 16px rgba(60, 40, 20, 0.25);
   rotate: -4deg;
   transform-origin: 0 50%;
@@ -986,7 +1085,7 @@
 
 @keyframes filmRun {
   from {
-    transform: translateX(-1440px);
+    transform: translateX(-1125px);
   }
   to {
     transform: translateX(0);
@@ -995,7 +1094,6 @@
 
 /* Doppelte Linie unter dem Seitentitel, wie eine Albumbeschriftung */
 :root[data-theme="sepia"] .topbar-title h1 {
-  font-style: italic;
   padding-bottom: 6px;
   background:
     linear-gradient(#6b4a30, #6b4a30) left calc(100% - 3px) / 64px 1px no-repeat,
@@ -1472,24 +1570,24 @@
 }
 
 /* =========================================================================
-   Zen: Steingarten. Gezogene Kreise um einen Stein oben rechts ausserhalb des Bildes, unten gerechte
+   Zen: Steingarten aus grauem Kies. Gezogene Kreise um einen Stein oben rechts ausserhalb des Bildes, unten gerechte
    Linien um zwei Steine mit Moos, der Schatten eines Bambus wiegt sich, ab und zu segelt ein Ahornblatt herab.
    ========================================================================= */
 :root[data-theme="zen"] {
   color-scheme: light;
-  --bg: #ece7dc;
-  --bg-rgb: 236, 231, 220;
-  --surface-rgb: 250, 248, 242;
-  --scrim-rgb: 40, 36, 30;
-  --tint-rgb: 63, 58, 51;
-  --shadow-rgb: 70, 60, 45;
+  --bg: #e8e8e3;
+  --bg-rgb: 232, 232, 227;
+  --surface-rgb: 250, 250, 247;
+  --scrim-rgb: 30, 32, 28;
+  --tint-rgb: 50, 52, 48;
+  --shadow-rgb: 60, 62, 56;
   --shadow-k: 0.3;
-  --text: #2b2722;
-  --muted: #625b50;
-  --faint: #8a8276;
+  --text: #24251f;
+  --muted: #5a5c54;
+  --faint: #83857c;
   --glow-rgb: 110, 127, 94;
   --accent-rgb: 84, 100, 70;
-  --accent2-rgb: 112, 102, 80;
+  --accent2-rgb: 92, 94, 88;
   --accent3-rgb: 96, 112, 82;
   --violet: #546446;
   --blue: #45637a;
@@ -1498,34 +1596,34 @@
   --green: #456f37;
   --red: #a0392e;
   --amber: #85590c;
-  --grad: linear-gradient(135deg, #546446 0%, #6e7f5e 100%);
-  --grad-text: linear-gradient(100deg, #2b2722 0%, #4f4a3c 100%);
-  --on-accent: #fbf9f2;
-  --tab-active: #2b2722;
-  --inset-bg: rgba(63, 58, 51, 0.05);
-  --glass-border: rgba(63, 58, 51, 0.1);
+  --grad: linear-gradient(135deg, #3c3d39 0%, #5a5c55 100%);
+  --grad-text: linear-gradient(100deg, #24251f 0%, #4a4c44 100%);
+  --on-accent: #f7f7f3;
+  --tab-active: #24251f;
+  --inset-bg: rgba(50, 52, 48, 0.05);
+  --glass-border: rgba(50, 52, 48, 0.1);
   --grain-opacity: 0;
   --seg-glow: none;
-  --radius: 14px;
-  --radius-sm: 10px;
+  --radius: 8px;
+  --radius-sm: 6px;
   --area-archiv: linear-gradient(165deg, #98a687 0%, #6c7d5c 50%, #4f5f42 100%);
-  --area-privat: linear-gradient(165deg, #b0a186 0%, #877760 50%, #665843 100%);
+  --area-privat: linear-gradient(165deg, #a3a39c 0%, #71716b 50%, #4c4c47 100%);
   --area-claude: linear-gradient(110deg, #6f4f30 0%, #9a7550 55%, #c4a580 100%);
-  --lg-fill: linear-gradient(180deg, #fbf9f3 0%, #f7f4ec 100%);
+  --lg-fill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .05' numOctaves='3' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .31 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 240px 240px, linear-gradient(180deg, #fbfbf8 0%, #f5f5f0 100%);
   --lg-blur: none;
   --lg-shadow:
-    inset 0 0 0 1px rgba(63, 58, 51, 0.1),
-    0 6px 18px rgba(70, 60, 45, 0.08);
+    inset 0 0 0 1px rgba(50, 52, 48, 0.12),
+    0 4px 14px rgba(60, 62, 56, 0.07);
   --lg-rim: none;
 }
 
 /* Gezogene Kreise um einen Stein knapp rechts oberhalb des Bildes; nach aussen gehen sie in glatten Sand über */
 :root[data-theme="zen"] .aurora {
   background:
-    radial-gradient(circle at 104% 6%, #ece7dc 0 28px, rgba(236, 231, 220, 0) 28.5px),
-    radial-gradient(circle at 104% 6%, rgba(236, 231, 220, 0) 0 26vmax, #ece7dc 56vmax),
-    repeating-radial-gradient(circle at 104% 6%, #ece7dc 0 9px, #ddd5c5 10px 11px, #ece7dc 12px),
-    #ece7dc;
+    radial-gradient(circle at 104% 6%, #e8e8e3 0 28px, rgba(232, 232, 227, 0) 28.5px),
+    radial-gradient(circle at 104% 6%, rgba(232, 232, 227, 0) 0 26vmax, #e8e8e3 56vmax),
+    repeating-radial-gradient(circle at 104% 6%, #e8e8e3 0 9px, #d2d2ca 10px 11px, #e8e8e3 12px),
+    #e8e8e3;
 }
 
 /* Schatten eines Bambus oben links – wiegt sich im Wind */
@@ -1535,7 +1633,7 @@
   top: -30px;
   width: min(80vw, 360px);
   height: min(80vw, 360px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.2'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%233f3a33' fill-opacity='.13'%3E%3Crect x='-10' y='-10' width='9' height='320' transform='rotate(-14)'/%3E%3Cpath d='M40 30 q 50 -6 90 14 q -50 4 -90 -14 Z'/%3E%3Cpath d='M52 70 q 40 10 70 40 q -44 -12 -70 -40 Z'/%3E%3Cpath d='M36 110 q 60 0 100 24 q -56 0 -100 -24 Z'/%3E%3Cpath d='M60 160 q 36 18 52 52 q -38 -22 -52 -52 Z'/%3E%3Cpath d='M20 200 q 50 6 86 32 q -50 -8 -86 -32 Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.2'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%233f3a33' fill-opacity='.13'%3E%3Crect x='-10' y='-10' width='9' height='252' rx='4.5' transform='rotate(-14)'/%3E%3Cpath d='M40 30 q 50 -6 90 14 q -50 4 -90 -14 Z'/%3E%3Cpath d='M52 70 q 40 10 70 40 q -44 -12 -70 -40 Z'/%3E%3Cpath d='M36 110 q 60 0 100 24 q -56 0 -100 -24 Z'/%3E%3Cpath d='M60 160 q 36 18 52 52 q -38 -22 -52 -52 Z'/%3E%3Cpath d='M20 200 q 50 6 86 32 q -50 -8 -86 -32 Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
   -webkit-mask: none;
   mask: none;
   mix-blend-mode: multiply;
@@ -1558,7 +1656,7 @@
 :root[data-theme="zen"] .aurora b {
   display: block;
   height: 40%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3Cpattern id='r' width='40' height='10' patternUnits='userSpaceOnUse'%3E%3Crect width='40' height='10' fill='%23ece7dc'/%3E%3Cpath d='M0 8 H40' stroke='%23d8d0bf' stroke-width='1.4'/%3E%3Cpath d='M0 9.3 H40' stroke='%23fbf8f1' stroke-width='.7'/%3E%3C/pattern%3E%3CradialGradient id='s' cx='.38' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23a3a39c'/%3E%3Cstop offset='.6' stop-color='%236c6c66'/%3E%3Cstop offset='1' stop-color='%234b4b46'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='260' fill='url(%23r)'/%3E%3Ccircle cx='300' cy='150' r='84' fill='%23ece7dc'/%3E%3Ccircle cx='88' cy='196' r='60' fill='%23ece7dc'/%3E%3Cg fill='none' stroke='%23d8d0bf' stroke-width='1.4'%3E%3Ccircle cx='300' cy='150' r='28'/%3E%3Ccircle cx='300' cy='150' r='37'/%3E%3Ccircle cx='300' cy='150' r='46'/%3E%3Ccircle cx='300' cy='150' r='55'/%3E%3Ccircle cx='300' cy='150' r='64'/%3E%3Ccircle cx='300' cy='150' r='73'/%3E%3Ccircle cx='88' cy='196' r='22'/%3E%3Ccircle cx='88' cy='196' r='30'/%3E%3Ccircle cx='88' cy='196' r='38'/%3E%3Ccircle cx='88' cy='196' r='46'/%3E%3Ccircle cx='88' cy='196' r='54'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fbf8f1' stroke-width='.7' transform='translate(0 1.2)'%3E%3Ccircle cx='300' cy='150' r='28'/%3E%3Ccircle cx='300' cy='150' r='37'/%3E%3Ccircle cx='300' cy='150' r='46'/%3E%3Ccircle cx='300' cy='150' r='55'/%3E%3Ccircle cx='300' cy='150' r='64'/%3E%3Ccircle cx='300' cy='150' r='73'/%3E%3Ccircle cx='88' cy='196' r='22'/%3E%3Ccircle cx='88' cy='196' r='30'/%3E%3Ccircle cx='88' cy='196' r='38'/%3E%3Ccircle cx='88' cy='196' r='46'/%3E%3Ccircle cx='88' cy='196' r='54'/%3E%3C/g%3E%3Cg fill='%23768a52' fill-opacity='.85'%3E%3Ccircle cx='96.3' cy='214' r='2'/%3E%3Ccircle cx='77.9' cy='218.6' r='1.9'/%3E%3Ccircle cx='88.8' cy='221.5' r='2.7'/%3E%3Ccircle cx='69.7' cy='224.2' r='3'/%3E%3Ccircle cx='62' cy='222.6' r='2.1'/%3E%3Ccircle cx='51.5' cy='220.5' r='1.9'/%3E%3Ccircle cx='38.8' cy='228' r='2.4'/%3E%3Ccircle cx='39.8' cy='219.2' r='2.6'/%3E%3Ccircle cx='38.9' cy='216.2' r='2.4'/%3E%3Ccircle cx='33.4' cy='212.6' r='2.4'/%3E%3Ccircle cx='34.8' cy='206.6' r='2'/%3E%3Ccircle cx='43.9' cy='200.5' r='1.7'/%3E%3Ccircle cx='52.6' cy='206.8' r='3.3'/%3E%3Ccircle cx='62.2' cy='196.6' r='2.2'/%3E%3Ccircle cx='68.4' cy='198.8' r='2.5'/%3E%3Ccircle cx='89.1' cy='204.4' r='1.8'/%3E%3Ccircle cx='83.1' cy='210.4' r='2.8'/%3E%3Ccircle cx='88.5' cy='214.1' r='3.2'/%3E%3Ccircle cx='78.9' cy='219' r='1.8'/%3E%3Ccircle cx='83.7' cy='218.6' r='3.3'/%3E%3Ccircle cx='76.5' cy='225.1' r='3.3'/%3E%3Ccircle cx='61.7' cy='226.1' r='2.9'/%3E%3Ccircle cx='49' cy='219.3' r='2.2'/%3E%3Ccircle cx='36.7' cy='219.1' r='2.9'/%3E%3Ccircle cx='31.7' cy='220.5' r='2.7'/%3E%3Ccircle cx='35.3' cy='216.1' r='1.7'/%3E%3Ccircle cx='26.7' cy='211.6' r='2.5'/%3E%3Ccircle cx='33.3' cy='208.9' r='2.5'/%3E%3Ccircle cx='48.9' cy='202.7' r='1.5'/%3E%3Ccircle cx='52.3' cy='201' r='1.6'/%3E%3Ccircle cx='63' cy='206' r='2.6'/%3E%3Ccircle cx='67.4' cy='204.1' r='2.5'/%3E%3Ccircle cx='73.4' cy='207.2' r='2.5'/%3E%3Ccircle cx='87.8' cy='209.3' r='2.1'/%3E%3C/g%3E%3Cellipse cx='304' cy='160' rx='24' ry='8' fill='%234b4236' fill-opacity='.22'/%3E%3Cellipse cx='300' cy='150' rx='21' ry='14' fill='url(%23s)'/%3E%3Cellipse cx='292' cy='145' rx='7' ry='3.5' fill='%23fff' fill-opacity='.25'/%3E%3Cellipse cx='92' cy='204' rx='17' ry='6' fill='%234b4236' fill-opacity='.22'/%3E%3Cellipse cx='88' cy='196' rx='15' ry='10' fill='url(%23s)'/%3E%3Cellipse cx='83' cy='192' rx='5' ry='2.5' fill='%23fff' fill-opacity='.25'/%3E%3C/svg%3E") center bottom / cover no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3Cpattern id='r' width='40' height='10' patternUnits='userSpaceOnUse'%3E%3Crect width='40' height='10' fill='%23e8e8e3'/%3E%3Cpath d='M0 8 H40' stroke='%23d2d2ca' stroke-width='1.4'/%3E%3Cpath d='M0 9.3 H40' stroke='%23f8f8f4' stroke-width='.7'/%3E%3C/pattern%3E%3CradialGradient id='s' cx='.38' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23a3a39c'/%3E%3Cstop offset='.6' stop-color='%236c6c66'/%3E%3Cstop offset='1' stop-color='%234b4b46'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='260' fill='url(%23r)'/%3E%3Ccircle cx='300' cy='150' r='84' fill='%23e8e8e3'/%3E%3Ccircle cx='88' cy='196' r='60' fill='%23e8e8e3'/%3E%3Cg fill='none' stroke='%23d2d2ca' stroke-width='1.4'%3E%3Ccircle cx='300' cy='150' r='28'/%3E%3Ccircle cx='300' cy='150' r='37'/%3E%3Ccircle cx='300' cy='150' r='46'/%3E%3Ccircle cx='300' cy='150' r='55'/%3E%3Ccircle cx='300' cy='150' r='64'/%3E%3Ccircle cx='300' cy='150' r='73'/%3E%3Ccircle cx='88' cy='196' r='22'/%3E%3Ccircle cx='88' cy='196' r='30'/%3E%3Ccircle cx='88' cy='196' r='38'/%3E%3Ccircle cx='88' cy='196' r='46'/%3E%3Ccircle cx='88' cy='196' r='54'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f8f8f4' stroke-width='.7' transform='translate(0 1.2)'%3E%3Ccircle cx='300' cy='150' r='28'/%3E%3Ccircle cx='300' cy='150' r='37'/%3E%3Ccircle cx='300' cy='150' r='46'/%3E%3Ccircle cx='300' cy='150' r='55'/%3E%3Ccircle cx='300' cy='150' r='64'/%3E%3Ccircle cx='300' cy='150' r='73'/%3E%3Ccircle cx='88' cy='196' r='22'/%3E%3Ccircle cx='88' cy='196' r='30'/%3E%3Ccircle cx='88' cy='196' r='38'/%3E%3Ccircle cx='88' cy='196' r='46'/%3E%3Ccircle cx='88' cy='196' r='54'/%3E%3C/g%3E%3Cg fill='%23768a52' fill-opacity='.85'%3E%3Ccircle cx='96.3' cy='214' r='2'/%3E%3Ccircle cx='77.9' cy='218.6' r='1.9'/%3E%3Ccircle cx='88.8' cy='221.5' r='2.7'/%3E%3Ccircle cx='69.7' cy='224.2' r='3'/%3E%3Ccircle cx='62' cy='222.6' r='2.1'/%3E%3Ccircle cx='51.5' cy='220.5' r='1.9'/%3E%3Ccircle cx='38.8' cy='228' r='2.4'/%3E%3Ccircle cx='39.8' cy='219.2' r='2.6'/%3E%3Ccircle cx='38.9' cy='216.2' r='2.4'/%3E%3Ccircle cx='33.4' cy='212.6' r='2.4'/%3E%3Ccircle cx='34.8' cy='206.6' r='2'/%3E%3Ccircle cx='43.9' cy='200.5' r='1.7'/%3E%3Ccircle cx='52.6' cy='206.8' r='3.3'/%3E%3Ccircle cx='62.2' cy='196.6' r='2.2'/%3E%3Ccircle cx='68.4' cy='198.8' r='2.5'/%3E%3Ccircle cx='89.1' cy='204.4' r='1.8'/%3E%3Ccircle cx='83.1' cy='210.4' r='2.8'/%3E%3Ccircle cx='88.5' cy='214.1' r='3.2'/%3E%3Ccircle cx='78.9' cy='219' r='1.8'/%3E%3Ccircle cx='83.7' cy='218.6' r='3.3'/%3E%3Ccircle cx='76.5' cy='225.1' r='3.3'/%3E%3Ccircle cx='61.7' cy='226.1' r='2.9'/%3E%3Ccircle cx='49' cy='219.3' r='2.2'/%3E%3Ccircle cx='36.7' cy='219.1' r='2.9'/%3E%3Ccircle cx='31.7' cy='220.5' r='2.7'/%3E%3Ccircle cx='35.3' cy='216.1' r='1.7'/%3E%3Ccircle cx='26.7' cy='211.6' r='2.5'/%3E%3Ccircle cx='33.3' cy='208.9' r='2.5'/%3E%3Ccircle cx='48.9' cy='202.7' r='1.5'/%3E%3Ccircle cx='52.3' cy='201' r='1.6'/%3E%3Ccircle cx='63' cy='206' r='2.6'/%3E%3Ccircle cx='67.4' cy='204.1' r='2.5'/%3E%3Ccircle cx='73.4' cy='207.2' r='2.5'/%3E%3Ccircle cx='87.8' cy='209.3' r='2.1'/%3E%3C/g%3E%3Cellipse cx='304' cy='160' rx='24' ry='8' fill='%233c3e38' fill-opacity='.22'/%3E%3Cellipse cx='300' cy='150' rx='21' ry='14' fill='url(%23s)'/%3E%3Cellipse cx='292' cy='145' rx='7' ry='3.5' fill='%23fff' fill-opacity='.25'/%3E%3Cellipse cx='92' cy='204' rx='17' ry='6' fill='%233c3e38' fill-opacity='.22'/%3E%3Cellipse cx='88' cy='196' rx='15' ry='10' fill='url(%23s)'/%3E%3Cellipse cx='83' cy='192' rx='5' ry='2.5' fill='%23fff' fill-opacity='.25'/%3E%3C/svg%3E") center bottom / cover no-repeat;
   -webkit-mask: linear-gradient(180deg, transparent 0, #000 26%);
   mask: linear-gradient(180deg, transparent 0, #000 26%);
 }
@@ -1607,19 +1705,14 @@
   }
 }
 
-:root[data-theme="zen"] .topbar-title h1,
-:root[data-theme="zen"] .hero-big {
-  font-weight: 500;
-}
-
 /* Kleiner Stein vor jeder Überschrift */
 :root[data-theme="zen"] .section-title > span:first-child::before {
   width: 12px;
   height: 8px;
   vertical-align: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #a3a39c, #5a5a54);
-  box-shadow: 0 2px 2px rgba(70, 60, 45, 0.25);
+  background: radial-gradient(circle at 35% 30%, #a3a39c, #4c4c47);
+  box-shadow: 0 2px 2px rgba(40, 42, 38, 0.25);
 }
 
 /* Bereiche: gerechter Sand, oben rechts ein Stein mit Kreisen, die sich beim Öffnen ausbreiten */
@@ -1807,15 +1900,7 @@
   }
 }
 
-:root[data-theme="blaupause"] .topbar-title h1,
-:root[data-theme="blaupause"] .auth-card h1,
-:root[data-theme="blaupause"] .splash h1,
-:root[data-theme="blaupause"] .hero-big,
-:root[data-theme="blaupause"] .area-card strong,
-:root[data-theme="blaupause"] .modal h3,
-:root[data-theme="blaupause"] .donut-center strong,
-:root[data-theme="blaupause"] .theme-meta strong,
-:root[data-theme="blaupause"] .design-tile-text strong {
+:root[data-theme="blaupause"] .donut-center strong {
   font-family: var(--mono);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1982,15 +2067,7 @@
   }
 }
 
-:root[data-theme="kreide"] .topbar-title h1,
-:root[data-theme="kreide"] .auth-card h1,
-:root[data-theme="kreide"] .splash h1,
-:root[data-theme="kreide"] .hero-big,
-:root[data-theme="kreide"] .area-card strong,
-:root[data-theme="kreide"] .modal h3,
-:root[data-theme="kreide"] .donut-center strong,
-:root[data-theme="kreide"] .theme-meta strong,
-:root[data-theme="kreide"] .design-tile-text strong {
+:root[data-theme="kreide"] .donut-center strong {
   font-family: var(--chalk);
   font-weight: 700;
   letter-spacing: 0;
@@ -3016,6 +3093,622 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
     0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================================================
+   Eigene Bedienelemente pro Design: Schrift, Karten, Knöpfe, Tab-Leiste, Symbole.
+   Damit sieht jedes Design auch ohne Hintergrund unverwechselbar aus.
+   ========================================================================= */
+
+/* ---------- Aquarell: Handschrift, Karten mit leiser Lasur, Knöpfe wie ein Farbverlauf auf nassem Papier ---------- */
+:root[data-theme="aquarell"] {
+  --display: "Noteworthy", "Bradley Hand", "Marker Felt", ui-rounded, sans-serif;
+  --display-weight: 700;
+  --display-spacing: 0;
+}
+
+:root[data-theme="aquarell"] .glass::after {
+  display: block;
+  z-index: -1;
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgba(143, 187, 232, 0.22), rgba(143, 187, 232, 0) 70%),
+    radial-gradient(60% 55% at 100% 100%, rgba(239, 160, 192, 0.18), rgba(239, 160, 192, 0) 70%);
+  mix-blend-mode: multiply;
+  opacity: 1;
+}
+
+:root[data-theme="aquarell"] .card,
+:root[data-theme="aquarell"] .list {
+  border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px;
+}
+
+:root[data-theme="aquarell"] .tab-indicator {
+  border-radius: 44% 56% 48% 52% / 58% 46% 54% 42%;
+  background: radial-gradient(90% 120% at 30% 40%, rgba(91, 143, 214, 0.3), rgba(91, 143, 214, 0.12) 60%, rgba(226, 122, 163, 0.16));
+  box-shadow: inset 0 0 0 1px rgba(91, 143, 214, 0.25);
+}
+
+:root[data-theme="aquarell"] .btn.primary,
+:root[data-theme="aquarell"] .fab {
+  background: radial-gradient(130% 170% at 8% 0%, #6a9fe0 0%, #4c70c2 40%, #7458b4 70%, #ad4c7b 100%);
+}
+
+:root[data-theme="aquarell"] .chip.on,
+:root[data-theme="aquarell"] .stat-chip.on,
+:root[data-theme="aquarell"] .segmented .seg-thumb {
+  background: radial-gradient(130% 170% at 8% 0%, #6a9fe0, #4c70c2 55%, #7458b4);
+}
+
+/* ---------- Origami: Futura, eckige Formen, gefaltete Knöpfe mit umgeknickter Ecke ---------- */
+:root[data-theme="origami"] {
+  --display: "Futura", "Avenir Next", "Century Gothic", sans-serif;
+  --display-weight: 500;
+  --display-spacing: -0.01em;
+  --label: "Futura", "Avenir Next", sans-serif;
+  --label-spacing: 0.14em;
+}
+
+:root[data-theme="origami"] .tabbar {
+  border-radius: 10px;
+}
+
+:root[data-theme="origami"] .tab-indicator,
+:root[data-theme="origami"] .segmented,
+:root[data-theme="origami"] .segmented .seg-thumb,
+:root[data-theme="origami"] .input {
+  border-radius: 6px;
+}
+
+:root[data-theme="origami"] .icon-btn {
+  border-radius: 9px;
+}
+
+:root[data-theme="origami"] .chip,
+:root[data-theme="origami"] .crumb,
+:root[data-theme="origami"] .stat-chip {
+  border-radius: 5px;
+}
+
+:root[data-theme="origami"] .chip:not(.on),
+:root[data-theme="origami"] .crumb,
+:root[data-theme="origami"] .stat-chip {
+  -webkit-clip-path: inset(0 round 5px);
+  clip-path: inset(0 round 5px);
+}
+
+:root[data-theme="origami"] .btn,
+:root[data-theme="origami"] .fab {
+  border-radius: 7px;
+}
+
+:root[data-theme="origami"] .btn.primary,
+:root[data-theme="origami"] .fab {
+  background:
+    linear-gradient(225deg, #dcede6 0 11px, rgba(255, 255, 255, 0.65) 11px 13px, rgba(255, 255, 255, 0) 13px),
+    linear-gradient(45deg, #345f9c 0 50%, #4a78b0 50%);
+}
+
+/* ---------- Kirschblüte: Didot, weiche Formen, Glas mit rosa Hauch, eine Blüte im Speicher ---------- */
+:root[data-theme="kirschbluete"] {
+  --display: "Didot", "Bodoni 72", ui-serif, Georgia, serif;
+  --display-weight: 700;
+  --display-spacing: 0;
+  --radius: 26px;
+}
+
+:root[data-theme="kirschbluete"] .icon-btn {
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 3px rgba(242, 160, 185, 0.22);
+}
+
+:root[data-theme="kirschbluete"] .btn.primary,
+:root[data-theme="kirschbluete"] .fab {
+  background: linear-gradient(135deg, #d0477a 0%, #b03a78 50%, #7f45b0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 26px rgba(208, 71, 122, 0.35);
+}
+
+:root[data-theme="kirschbluete"] .tab-indicator {
+  background:
+    radial-gradient(120% 90% at 30% -10%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, rgba(242, 160, 185, 0.42), rgba(196, 160, 236, 0.3));
+}
+
+/* Eine blasse Blüte unten rechts in der Speicher-Karte (hinter dem Inhalt) */
+:root[data-theme="kirschbluete"] .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -26px;
+  bottom: -34px;
+  width: 128px;
+  height: 128px;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-17 -17 34 34'%3E%3Cdefs%3E%3Cpath id='p' d='M0 0 C -6 -5 -6.5 -12 -2.4 -15 L 0 -13 L 2.4 -15 C 6.5 -12 6 -5 0 0 Z'/%3E%3Cg id='f'%3E%3Cg fill='%23f4a7bf' stroke='%23e07a9c' stroke-width='.6'%3E%3Cuse href='%23p' transform='rotate(0)'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='3' fill='%23c2385f'/%3E%3Cg fill='%23c2385f'%3E%3Ccircle cx='0' cy='-4.6' r='.9'/%3E%3Ccircle cx='3.3' cy='-3.3' r='.9'/%3E%3Ccircle cx='4.6' cy='-0' r='.9'/%3E%3Ccircle cx='3.3' cy='3.3' r='.9'/%3E%3Ccircle cx='0' cy='4.6' r='.9'/%3E%3Ccircle cx='-3.3' cy='3.3' r='.9'/%3E%3Ccircle cx='-4.6' cy='0' r='.9'/%3E%3Ccircle cx='-3.3' cy='-3.3' r='.9'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f'/%3E%3C/svg%3E") center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.14;
+}
+
+/* ---------- Sepia: Baskerville kursiv, Beschriftungen in Schreibmaschine, Speicher als eingeklebtes Foto,
+   Tab-Leiste als Filmstreifen, Knopf wie ein altes Etikett ---------- */
+:root[data-theme="sepia"] {
+  --display: "Baskerville", "Iowan Old Style", ui-serif, Georgia, serif;
+  --display-weight: 600;
+  --display-style: italic;
+  --display-spacing: 0;
+  --label: "American Typewriter", "Courier New", ui-monospace, monospace;
+  --label-spacing: 0.04em;
+}
+
+:root[data-theme="sepia"] .pool-card {
+  box-shadow:
+    inset 0 0 0 6px rgba(251, 245, 233, 0.95),
+    inset 0 0 0 7px rgba(59, 42, 30, 0.12),
+    0 8px 20px rgba(90, 60, 30, 0.16);
+}
+
+:root[data-theme="sepia"] .pool-card::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+  background:
+    linear-gradient(135deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) left top / 22px 22px no-repeat,
+    linear-gradient(225deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) right top / 22px 22px no-repeat,
+    linear-gradient(45deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) left bottom / 22px 22px no-repeat,
+    linear-gradient(315deg, rgba(59, 42, 30, 0.85) 11px, rgba(59, 42, 30, 0) 11px) right bottom / 22px 22px no-repeat;
+}
+
+/* Tab-Leiste als Filmstreifen: dunkel, oben und unten Perforation */
+:root[data-theme="sepia"] .tabbar {
+  padding: 11px 6px;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, #efe3cc 0 7px, rgba(239, 227, 204, 0) 7px 15px) 5px 4px / 15px 4px repeat-x,
+    linear-gradient(90deg, #efe3cc 0 7px, rgba(239, 227, 204, 0) 7px 15px) 5px calc(100% - 4px) / 15px 4px repeat-x,
+    #2e2016;
+  box-shadow: 0 10px 26px rgba(60, 40, 20, 0.3);
+}
+
+:root[data-theme="sepia"] .tabbar.compact {
+  padding: 10px 4px;
+}
+
+:root[data-theme="sepia"] .tab-indicator {
+  top: 11px;
+  bottom: 11px;
+  border-radius: 6px;
+  background: rgba(255, 248, 236, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 236, 0.28);
+}
+
+:root[data-theme="sepia"] .tabbar.compact .tab-indicator {
+  top: 10px;
+  bottom: 10px;
+}
+
+:root[data-theme="sepia"] .tabbar .tab {
+  color: #cdb796;
+}
+
+:root[data-theme="sepia"] .tabbar .tab.active {
+  color: #fff8ec;
+}
+
+:root[data-theme="sepia"] .btn.primary,
+:root[data-theme="sepia"] .fab {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px #80542e,
+    inset 0 0 0 4px rgba(255, 248, 236, 0.55),
+    0 8px 20px rgba(90, 60, 30, 0.3);
+}
+
+:root[data-theme="sepia"] .chip:not(.on) {
+  border: 1px dashed rgba(59, 42, 30, 0.35);
+}
+
+:root[data-theme="sepia"] .icon-btn {
+  box-shadow:
+    inset 0 0 0 1px rgba(59, 42, 30, 0.2),
+    0 3px 8px rgba(90, 60, 30, 0.12);
+}
+
+/* ---------- Morgenrot: Avenir Next, Glas, das von unten warm angestrahlt wird, Knopf wie die aufgehende Sonne ---------- */
+:root[data-theme="morgenrot"] {
+  --display: "Avenir Next", "Avenir", "Segoe UI", sans-serif;
+  --display-weight: 700;
+  --display-spacing: -0.02em;
+  --lg-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(255, 228, 204, 0.62) 100%);
+}
+
+:root[data-theme="morgenrot"] .btn.primary,
+:root[data-theme="morgenrot"] .fab {
+  background: linear-gradient(120deg, #b8402a 0%, #cc5a2a 55%, #d0702a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.5),
+    0 10px 26px rgba(232, 120, 60, 0.38),
+    0 0 30px rgba(255, 190, 110, 0.35);
+}
+
+:root[data-theme="morgenrot"] .tab-indicator {
+  background:
+    radial-gradient(120% 90% at 50% 125%, rgba(255, 196, 120, 0.6), rgba(255, 196, 120, 0) 70%),
+    rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px #fff,
+    0 4px 14px rgba(240, 138, 93, 0.22);
+}
+
+/* ---------- Nebel: Gill Sans mit weiter Laufweite, weiche Formen ohne Kanten, Knopf mit Nebelhof ---------- */
+:root[data-theme="nebel"] {
+  --display: "Gill Sans", "Gill Sans MT", "Avenir Next", sans-serif;
+  --display-weight: 400;
+  --display-spacing: 0.01em;
+  --label: "Gill Sans", "Gill Sans MT", sans-serif;
+  --label-spacing: 0.22em;
+  --radius: 26px;
+  --lg-rim: none;
+  --lg-blur: blur(30px) saturate(115%);
+}
+
+:root[data-theme="nebel"] .btn.primary,
+:root[data-theme="nebel"] .fab {
+  box-shadow:
+    0 10px 30px rgba(56, 74, 78, 0.25),
+    0 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+:root[data-theme="nebel"] .tab-indicator {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 18px rgba(56, 74, 78, 0.12);
+}
+
+/* ---------- Zen: Mincho, Washi-Papier mit Fasern, schmale Linien, Knopf wie ein dunkler Flussstein ---------- */
+:root[data-theme="zen"] {
+  --display: "Hiragino Mincho ProN", "Yu Mincho", ui-serif, serif;
+  --display-weight: 300;
+  --display-spacing: 0.02em;
+  --label-spacing: 0.24em;
+}
+
+:root[data-theme="zen"] .tabbar {
+  border-radius: 14px;
+}
+
+:root[data-theme="zen"] .tab-indicator {
+  border-radius: 9px;
+  background: rgba(50, 52, 48, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(50, 52, 48, 0.16);
+}
+
+:root[data-theme="zen"] .btn.primary,
+:root[data-theme="zen"] .fab {
+  background: radial-gradient(130% 120% at 30% 20%, #6c6c66 0%, #3f3f3b 60%, #2c2c29 100%);
+  color: #f7f7f3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 18px rgba(40, 40, 36, 0.3);
+}
+
+/* ---------- Blaupause: Mono überall, alles mit gestrichelter Hilfslinie, eckige Knöpfe ---------- */
+:root[data-theme="blaupause"] {
+  --display: var(--mono);
+  --display-weight: 600;
+  --display-spacing: -0.02em;
+  --label: var(--mono);
+  --label-spacing: 0.12em;
+}
+
+:root[data-theme="blaupause"] .glass,
+:root[data-theme="blaupause"] .folder,
+:root[data-theme="blaupause"] .icon-btn,
+:root[data-theme="blaupause"] .btn:not(.primary):not(.ghost):not(.danger-solid) {
+  outline: 1px dashed rgba(234, 242, 255, 0.32);
+  outline-offset: -5px;
+}
+
+:root[data-theme="blaupause"] .icon-btn,
+:root[data-theme="blaupause"] .btn,
+:root[data-theme="blaupause"] .fab,
+:root[data-theme="blaupause"] .input,
+:root[data-theme="blaupause"] .segmented,
+:root[data-theme="blaupause"] .segmented .seg-thumb {
+  border-radius: 6px;
+}
+
+:root[data-theme="blaupause"] .tabbar {
+  border-radius: 8px;
+}
+
+:root[data-theme="blaupause"] .tab-indicator {
+  border-radius: 4px;
+}
+
+:root[data-theme="blaupause"] .chip,
+:root[data-theme="blaupause"] .crumb,
+:root[data-theme="blaupause"] .stat-chip {
+  border-radius: 4px;
+}
+
+:root[data-theme="blaupause"] .chip:not(.on),
+:root[data-theme="blaupause"] .crumb,
+:root[data-theme="blaupause"] .stat-chip {
+  -webkit-clip-path: inset(0 round 4px);
+  clip-path: inset(0 round 4px);
+}
+
+:root[data-theme="blaupause"] .btn.primary,
+:root[data-theme="blaupause"] .fab {
+  background: #2a5c9c;
+  color: #eaf2ff;
+  outline: 1.5px dashed rgba(234, 242, 255, 0.75);
+  outline-offset: -5px;
+  box-shadow:
+    inset 0 0 0 1px rgba(234, 242, 255, 0.6),
+    0 8px 22px rgba(4, 14, 30, 0.4);
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="blaupause"] .tab span,
+:root[data-theme="blaupause"] .folder-meta {
+  font-family: var(--mono);
+}
+
+/* ---------- Kreidetafel: Kreideschrift, alles mit Kreide umrandet, Knopf als gelber Kreidekreis ---------- */
+:root[data-theme="kreide"] {
+  --display: var(--chalk);
+  --display-weight: 700;
+  --display-spacing: 0;
+  --label: var(--chalk);
+  --label-spacing: 0.04em;
+}
+
+:root[data-theme="kreide"] .card.glass,
+:root[data-theme="kreide"] .list.glass,
+:root[data-theme="kreide"] .switch-row.glass,
+:root[data-theme="kreide"] .folder {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 130' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='3' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.7' result='h'/%3E%3CfeComposite in='SourceGraphic' in2='h' operator='in'/%3E%3C/filter%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.4'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)'%3E%3Crect x='4' y='4' width='192' height='122' rx='14' fill='none' stroke='%23f4f1e8' stroke-opacity='.55' stroke-width='2' vector-effect='non-scaling-stroke' filter='url(%23w)'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+:root[data-theme="kreide"] .icon-btn {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='3' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.7' result='h'/%3E%3CfeComposite in='SourceGraphic' in2='h' operator='in'/%3E%3C/filter%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.08' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.6'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='none' stroke='%23f4f1e8' stroke-opacity='.6' stroke-width='1.8' filter='url(%23w)'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+}
+
+:root[data-theme="kreide"] .btn.primary,
+:root[data-theme="kreide"] .fab {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 130' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='3' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.7' result='h'/%3E%3CfeComposite in='SourceGraphic' in2='h' operator='in'/%3E%3C/filter%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.4'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)'%3E%3Crect x='4' y='6' width='192' height='118' rx='59' fill='none' stroke='%23f6d776' stroke-opacity='.95' stroke-width='2.2' vector-effect='non-scaling-stroke' filter='url(%23w)'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    rgba(246, 215, 118, 0.1);
+  color: #f6d776;
+  box-shadow: none;
+  font-family: var(--chalk);
+  font-size: 1.05rem;
+}
+
+:root[data-theme="kreide"] .tabbar {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 130' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='3' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.7' result='h'/%3E%3CfeComposite in='SourceGraphic' in2='h' operator='in'/%3E%3C/filter%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.4'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)'%3E%3Crect x='4' y='6' width='192' height='118' rx='59' fill='none' stroke='%23f4f1e8' stroke-opacity='.5' stroke-width='2.2' vector-effect='non-scaling-stroke' filter='url(%23w)'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    rgb(var(--surface-rgb));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="kreide"] .tab span {
+  font-family: var(--chalk);
+}
+
+:root[data-theme="kreide"] .section-title {
+  text-transform: none;
+  font-size: 0.95rem;
+}
+
+/* ---------- Kerze: Cochin kursiv, Karten mit warmem Licht von oben, goldene Knöpfe mit Schein ---------- */
+:root[data-theme="kerze"] {
+  --display: "Cochin", "Hoefler Text", ui-serif, Georgia, serif;
+  --display-weight: 400;
+  --display-style: italic;
+  --display-spacing: 0;
+}
+
+:root[data-theme="kerze"] .card.glass,
+:root[data-theme="kerze"] .list.glass {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 30px 40px -34px rgba(255, 200, 110, 0.3);
+}
+
+:root[data-theme="kerze"] .btn.primary,
+:root[data-theme="kerze"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 220, 0.6),
+    0 0 26px rgba(255, 190, 90, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="kerze"] .tab-indicator {
+  background: radial-gradient(120% 120% at 50% 110%, rgba(255, 200, 100, 0.45), rgba(255, 200, 100, 0.08) 70%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 226, 163, 0.5),
+    0 0 18px rgba(255, 190, 90, 0.35);
+}
+
+:root[data-theme="kerze"] .icon-btn {
+  box-shadow:
+    var(--lg-shadow),
+    0 0 14px rgba(255, 190, 90, 0.18);
+}
+
+/* ---------- Glut: schmale, fette Versalien, Karten aus Kohle mit glühender Unterkante ---------- */
+:root[data-theme="glut"] {
+  --display: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", sans-serif;
+  --display-weight: 800;
+  --display-case: uppercase;
+  --display-spacing: 0.01em;
+  --label: "Avenir Next Condensed", "Avenir Next", sans-serif;
+  --label-spacing: 0.12em;
+  --lg-fill: linear-gradient(165deg, rgba(42, 22, 18, 0.72) 0%, rgba(26, 12, 10, 0.66) 100%);
+  --lg-blur: blur(18px) saturate(140%);
+}
+
+:root[data-theme="glut"] .card.glass,
+:root[data-theme="glut"] .list.glass,
+:root[data-theme="glut"] .folder {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 -14px 22px -14px rgba(255, 70, 30, 0.45);
+}
+
+:root[data-theme="glut"] .btn.primary,
+:root[data-theme="glut"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.5),
+    0 0 26px rgba(255, 59, 48, 0.5),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="glut"] .tab-indicator {
+  background: linear-gradient(180deg, rgba(255, 90, 40, 0.12), rgba(255, 59, 48, 0.38));
+  box-shadow:
+    inset 0 -2px 0 rgba(255, 140, 80, 0.8),
+    0 0 16px rgba(255, 59, 48, 0.35);
+}
+
+/* ---------- Regen: Helvetica Neue leicht, Tropfen auf allem Glas ---------- */
+:root[data-theme="regen"] {
+  --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display-weight: 300;
+  --display-spacing: 0.005em;
+}
+
+:root[data-theme="regen"] .glass::after {
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='140'%3E%3Cdefs%3E%3CradialGradient id='d' cx='.38' cy='.32' r='.7'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='.08'/%3E%3Cstop offset='.78' stop-color='%23071222' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23cfe3ff' stop-opacity='.45'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='75.9' cy='92' r='2.8' fill='url(%23d)'/%3E%3Ccircle cx='22.8' cy='1.5' r='2.1' fill='url(%23d)'/%3E%3Ccircle cx='43.8' cy='113.4' r='2.9' fill='url(%23d)'/%3E%3Ccircle cx='96.2' cy='78.1' r='2.8' fill='url(%23d)'/%3E%3Ccircle cx='23.2' cy='61.6' r='1.6' fill='url(%23d)'/%3E%3Ccircle cx='145' cy='8.2' r='3.2' fill='url(%23d)'/%3E%3Ccircle cx='11.9' cy='96.2' r='2' fill='url(%23d)'/%3E%3Ccircle cx='64.7' cy='117.9' r='1.2' fill='url(%23d)'/%3E%3Ccircle cx='9.7' cy='128.1' r='2.4' fill='url(%23d)'/%3E%3Ccircle cx='14.6' cy='138.2' r='3.5' fill='url(%23d)'/%3E%3Ccircle cx='18' cy='59.2' r='1.5' fill='url(%23d)'/%3E%3Ccircle cx='50' cy='87' r='1.6' fill='url(%23d)'/%3E%3Ccircle cx='111.5' cy='7.2' r='1.6' fill='url(%23d)'/%3E%3Ccircle cx='130.5' cy='56.1' r='2.2' fill='url(%23d)'/%3E%3C/svg%3E") 0 0 / 160px 140px repeat;
+  mix-blend-mode: normal;
+  opacity: 0.55;
+}
+
+:root[data-theme="regen"] .icon-btn::after {
+  display: none;
+}
+
+:root[data-theme="regen"] .btn.primary,
+:root[data-theme="regen"] .fab {
+  background: linear-gradient(160deg, #a6d0ff 0%, #6fb0ff 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 26px rgba(40, 90, 160, 0.45);
+}
+
+/* ---------- Espresso: Superclarendon wie auf einer Kaffeehaustafel, Symbolknöpfe als Tasse von oben ---------- */
+:root[data-theme="espresso"] {
+  --display: "Superclarendon", "Rockwell", "Clarendon", Georgia, serif;
+  --display-weight: 700;
+  --display-spacing: -0.01em;
+}
+
+:root[data-theme="espresso"] .icon-btn {
+  background: radial-gradient(circle, #4a2c1c 0 60%, #f3e6d0 62% 72%, #cbb393 74% 78%, rgba(0, 0, 0, 0) 80%);
+  color: #f6e8d6;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="espresso"] .icon-btn::before,
+:root[data-theme="espresso"] .icon-btn::after {
+  display: none;
+}
+
+:root[data-theme="espresso"] .btn.primary,
+:root[data-theme="espresso"] .fab {
+  background: linear-gradient(180deg, #ecd7b5 0%, #d6a66e 55%, #b98552 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.7),
+    inset 0 -2px 6px rgba(80, 40, 10, 0.25),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="espresso"] .tab-indicator {
+  background: linear-gradient(180deg, rgba(236, 215, 181, 0.35), rgba(214, 166, 110, 0.2));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 228, 0.45);
+}
+
+/* ---------- Kupfer: Copperplate, gebürstetes Metall, Nieten, Drehknöpfe, Knopf als Kupferplakette ---------- */
+:root[data-theme="kupfer"] {
+  --display: "Copperplate", "Copperplate Gothic Light", serif;
+  --display-weight: 700;
+  --display-spacing: 0.03em;
+  --label: "Copperplate", "Copperplate Gothic Light", serif;
+  --label-spacing: 0.1em;
+  --lg-fill:
+    repeating-linear-gradient(90deg, rgba(255, 240, 225, 0.035) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    linear-gradient(165deg, rgba(255, 240, 225, 0.12) 0%, rgba(255, 240, 225, 0.04) 50%, rgba(255, 240, 225, 0.07) 100%);
+}
+
+:root[data-theme="kupfer"] .pool-card::after {
+  mix-blend-mode: normal;
+  opacity: 1;
+  background:
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) left 10px top 10px / 9px 9px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) right 10px top 10px / 9px 9px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) left 10px bottom 10px / 9px 9px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.9px, #b8703a 2px, #5e2c14 3.2px, rgba(0, 0, 0, 0) 3.8px) right 10px bottom 10px / 9px 9px no-repeat;
+}
+
+/* Symbolknöpfe als Drehknöpfe aus Kupfer */
+:root[data-theme="kupfer"] .icon-btn {
+  background: radial-gradient(circle at 35% 30%, #f6d8b8 0%, #d98a5f 35%, #8a4a26 75%, #5e2c14 100%);
+  color: #2a1408;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="kupfer"] .icon-btn::before,
+:root[data-theme="kupfer"] .icon-btn::after {
+  display: none;
+}
+
+/* Knopf als Kupferplakette mit zwei Nieten und eingeprägter Schrift */
+:root[data-theme="kupfer"] .btn.primary,
+:root[data-theme="kupfer"] .fab {
+  background:
+    radial-gradient(circle, #f6d8b8 0 0.8px, #8a4a26 2px, rgba(0, 0, 0, 0) 2.8px) left 10px center / 6px 6px no-repeat,
+    radial-gradient(circle, #f6d8b8 0 0.8px, #8a4a26 2px, rgba(0, 0, 0, 0) 2.8px) right 10px center / 6px 6px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    linear-gradient(180deg, #f0b08a 0%, #d98a5f 45%, #a8592f 100%);
+  color: #2a1408;
+  text-shadow: 0 1px 0 rgba(255, 225, 200, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 215, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="kupfer"] .tabbar {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 0 0 1px rgba(224, 142, 94, 0.35);
+}
+
+:root[data-theme="kupfer"] .tab-indicator {
+  background: linear-gradient(180deg, rgba(240, 176, 138, 0.35), rgba(160, 83, 46, 0.3));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 210, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 /* =========================================================================
