@@ -6601,8 +6601,8 @@ p {
   box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.16);
 }
 
-/* ---------- Dunkle Designs: Titel leuchtet leicht (Aurora regelt das selbst) ---------- */
-:root:not([data-theme="aurora"]):not([data-theme="polar"]):not([data-theme="duene"]):not([data-theme="neon"]) .topbar-title h1 .grad-text {
+/* ---------- Dunkle Designs: Titel leuchtet leicht (Aurora regelt das selbst; helle Designs, Kreide und Bauplan leuchten nicht) ---------- */
+:root:not([data-theme="aurora"]):not([data-theme="polar"]):not([data-theme="duene"]):not([data-theme="neon"]):not([data-theme="aquarell"]):not([data-theme="origami"]):not([data-theme="kirschbluete"]):not([data-theme="sepia"]):not([data-theme="morgenrot"]):not([data-theme="nebel"]):not([data-theme="zen"]):not([data-theme="blaupause"]):not([data-theme="kreide"]) .topbar-title h1 .grad-text {
   filter: drop-shadow(0 0 16px rgba(var(--glow-rgb), 0.35));
 }
 

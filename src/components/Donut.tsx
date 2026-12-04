@@ -37,7 +37,7 @@ const TOP = -Math.PI / 2;
  * Speicher-Diagramm: ein Teil pro Konto. Jedes Design hat seine eigene Form –
  * Aurora Ring mit Nordlicht und Strahlenkranz, Sunset Sonne am Horizont, Polar Kompass auf Eis, Neon Arcade-Anzeige,
  * Düne Medaillon mit Dünen, Tinte Pinselkreis mit Stempel, Botanik Blüte, Terminal Zeichen-Ring,
- * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn.
+ * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Alle weiteren Designs: schlichter Ring.
  * Antippen spielt die Animation nochmal ab; `replay` (z. B. beim Hinwischen) ebenso.
  */
 export default function Donut({
@@ -84,7 +84,7 @@ function Stage({ theme, segments, total, size }: { theme: ThemeId; segments: Seg
   const pct = total > 0 ? (used / total) * 100 : 0;
   const animatedPct = useCountUp(pct);
   const shape: Shape = { ranges: toRanges(segments, total), usedFrac: total > 0 ? Math.min(1, used / total) : 0, shown, uid, size };
-  const Shape = SHAPES[theme] ?? AuroraRing;
+  const Shape = SHAPES[theme] ?? PlainRing;
 
   return (
     <span className={`donut-stage ${shown ? "shown" : ""}`}>
@@ -102,43 +102,50 @@ function Stage({ theme, segments, total, size }: { theme: ThemeId; segments: Seg
 const delay = (from: number, total = 1.1) => ({ transitionDelay: `${Math.round(from * total * 1000)}ms` });
 
 /* ---------- Aurora: Ring, ein Bogen füllt von 0° bis zum Verbrauch, dahinter wandert Nordlicht, aussen ein Strahlenkranz ---------- */
-function AuroraRing({ ranges, usedFrac, shown, size, uid }: Shape) {
+function AuroraRing(shape: Shape) {
+  return (
+    <>
+      <span className="donut-shimmer" aria-hidden="true" />
+      <span className="donut-rays" aria-hidden="true" />
+      <PlainRing {...shape} />
+    </>
+  );
+}
+
+/* ---------- Schlichter Ring (Designs ohne eigene Form): ein Bogen füllt von 0° bis zum Verbrauch ---------- */
+function PlainRing({ ranges, usedFrac, shown, size, uid }: Shape) {
   const r = 52;
   const c = TAU * r;
   const gap = ranges.length > 1 ? 3 : 0;
   // Die Maske beginnt etwas vor 0°, damit das runde Ende des ersten Teils nicht abgeschnitten wird
   const lead = 8;
   return (
-    <>
-      <span className="donut-shimmer" aria-hidden="true" />
-      <span className="donut-rays" aria-hidden="true" />
-      <svg viewBox="-10 -10 140 140" width={size} height={size}>
-        <defs>
-          <mask id={`${uid}-m`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200">
-            <circle
-              className="donut-reveal"
-              cx="60"
-              cy="60"
-              r={r}
-              strokeDasharray={`${shown ? usedFrac * c + 2 * lead : 0} ${c + 2 * lead}`}
-              strokeDashoffset={lead}
-              transform="rotate(-90 60 60)"
-            />
-          </mask>
-        </defs>
-        <circle className="donut-track" cx="60" cy="60" r={r} />
-        <g mask={`url(#${uid}-m)`}>
-          {ranges.map((s, i) => (
-            <path
-              key={i}
-              className="donut-seg"
-              d={arcPath(60, 60, r, TOP + s.from * TAU, TOP + s.from * TAU + Math.max(0.001, (s.to - s.from) * TAU - gap / r))}
-              stroke={s.color}
-            />
-          ))}
-        </g>
-      </svg>
-    </>
+    <svg viewBox="-10 -10 140 140" width={size} height={size}>
+      <defs>
+        <mask id={`${uid}-m`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200">
+          <circle
+            className="donut-reveal"
+            cx="60"
+            cy="60"
+            r={r}
+            strokeDasharray={`${shown ? usedFrac * c + 2 * lead : 0} ${c + 2 * lead}`}
+            strokeDashoffset={lead}
+            transform="rotate(-90 60 60)"
+          />
+        </mask>
+      </defs>
+      <circle className="donut-track" cx="60" cy="60" r={r} />
+      <g mask={`url(#${uid}-m)`}>
+        {ranges.map((s, i) => (
+          <path
+            key={i}
+            className="donut-seg"
+            d={arcPath(60, 60, r, TOP + s.from * TAU, TOP + s.from * TAU + Math.max(0.001, (s.to - s.from) * TAU - gap / r))}
+            stroke={s.color}
+          />
+        ))}
+      </g>
+    </svg>
   );
 }
 

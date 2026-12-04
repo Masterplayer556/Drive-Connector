@@ -7,6 +7,7 @@ import { reloadOnce } from "./lib/reload";
 import { initScrollLock } from "./lib/scrollLock";
 import { initTheme } from "./lib/theme";
 import "./styles.css";
+import "./designs.css";
 
 initTheme();
 initScrollLock();
