@@ -5,6 +5,22 @@ import { haptic } from "../lib/haptic";
 import type { ThemeId } from "../lib/theme";
 import { useCountUp } from "../lib/useCountUp";
 import { useThemeId } from "../lib/useTheme";
+import {
+  AquarellRing,
+  BlueprintRing,
+  CandleFuse,
+  ChalkRing,
+  CoalRing,
+  CoffeeCup,
+  FilmReel,
+  Manometer,
+  MistRing,
+  OrigamiRing,
+  RippleRing,
+  SakuraRing,
+  Sunburst,
+  ZenRing,
+} from "./DesignDonuts";
 
 /** Farbe der Prozentzahl: ab 80 % gelb, ab 90 % rot, ab 95 % dunkelrot – und bei genau 69 % golden. */
 export function levelClass(pct: number, shown = pct): string | undefined {
@@ -37,7 +53,7 @@ const TOP = -Math.PI / 2;
  * Speicher-Diagramm: ein Teil pro Konto. Jedes Design hat seine eigene Form –
  * Aurora Ring mit Nordlicht und Strahlenkranz, Sunset Sonne am Horizont, Polar Kompass auf Eis, Neon Arcade-Anzeige,
  * Düne Medaillon mit Dünen, Tinte Pinselkreis mit Stempel, Botanik Blüte, Terminal Zeichen-Ring,
- * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Alle weiteren Designs: schlichter Ring.
+ * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Die weiteren Designs (Aquarell … Kupfer) in DesignDonuts.tsx.
  * Antippen spielt die Animation nochmal ab; `replay` (z. B. beim Hinwischen) ebenso.
  */
 export default function Donut({
@@ -578,4 +594,18 @@ const SHAPES: Partial<Record<ThemeId, (s: Shape) => React.JSX.Element>> = {
   terminal: GlyphRing,
   tiefsee: Aquarium,
   kosmos: Orbit,
+  aquarell: AquarellRing,
+  origami: OrigamiRing,
+  kirschbluete: SakuraRing,
+  sepia: FilmReel,
+  morgenrot: Sunburst,
+  nebel: MistRing,
+  zen: ZenRing,
+  blaupause: BlueprintRing,
+  kreide: ChalkRing,
+  kerze: CandleFuse,
+  glut: CoalRing,
+  regen: RippleRing,
+  espresso: CoffeeCup,
+  kupfer: Manometer,
 };
