@@ -228,10 +228,10 @@ def shared_art(text, tid):
 
 
 # ---------------------------------------------------------------- Live-Wetter (gemeinsam)
-# Designs mit Landschaft reagieren auf data-weather an <html> (src/lib/weather.ts): Wolken, Regen, Schnee, Nebel, Blitze.
+# Herbst und Glühwürmchen reagieren auf data-weather an <html> (src/lib/weather.ts): Wolken, Regen, Schnee, Nebel, Blitze.
 # Ebenen in <span class="wx"> (sechs <s>): 1 Grauschleier, 2 Wolken, 3/4 Niederschlag nah/fern, 5 Nebel oder Schneedecke, 6 Blitz.
 # Steht vor den Designs, damit jedes Design einzelne Ebenen danach umbauen kann.
-WEATHER = ["herbst", "gluehwurm", "lavendel", "zitrone", "tropen", "pool"]
+WEATHER = ["herbst", "gluehwurm"]
 W_LIGHT = [i for i in WEATHER if i in LIGHT]
 W_DARK = [i for i in WEATHER if i in DARK]
 
