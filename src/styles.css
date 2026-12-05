@@ -687,14 +687,30 @@ p {
 }
 
 /* ---------- Login ---------- */
+/* Feste Ebene wie Sperrbildschirm und Startbild: Die Seite selbst hat dann keine Höhe mehr, iOS kann sie
+   beim Tippen nicht hochschieben und nach dem Zuklappen der Tastatur nicht verschoben stehen lassen
+   (das liess unten einen Streifen frei). Passt die Karte nicht auf den Bildschirm, scrollt die Ebene. */
 .auth {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: var(--full-h, 100vh);
   z-index: 1;
-  min-height: 100dvh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 18px;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(24px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+}
+
+/* Mittig, aber oben nicht abgeschnitten, wenn die Karte höher ist als der Bildschirm */
+.auth > * {
+  margin: auto;
+  flex-shrink: 0;
 }
 
 .auth-card {
@@ -8134,19 +8150,4 @@ html[data-overlay="viewer"] body {
 html[data-overlay="sheet"],
 html[data-overlay="sheet"] body {
   background: rgb(var(--surface-rgb));
-}
-
-/* Anmelde-Seiten genau so hoch wie der Hintergrund (sonst kann unten ein Streifen frei bleiben) */
-.auth {
-  min-height: var(--full-h);
-}
-
-/* Design-Wahl: Jahreszeit festhalten (5 Teile → kleinere Schrift) */
-.season-pin .segmented button {
-  font-size: 0.78rem;
-  padding-inline: 2px;
-}
-
-.season-pin .muted {
-  margin-top: 8px;
 }
