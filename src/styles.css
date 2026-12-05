@@ -194,6 +194,11 @@ p {
   mix-blend-mode: overlay;
 }
 
+/* Live-Wetter und Extras (Wolken, Regen, Schnee, Nebel, Blitz, Sternschnuppe) – nur Designs, die es nutzen, zeigen die Ebene */
+.wx {
+  display: none;
+}
+
 @keyframes drift1 {
   to {
     transform: translate(18vmax, 12vmax) scale(1.15);

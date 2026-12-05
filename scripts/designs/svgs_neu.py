@@ -628,66 +628,8 @@ KS_MARK = f"<svg {NS} viewBox='0 0 14 12'><path d='M1 10 L 4 4 L 7 8 L 10 2 L 13
 
 
 # ====================================================================== Pool (Konzept nach dem App-Symbol)
-def pool_rings():
-    """Der Pool von schräg oben: leuchtendes Wasser, Wellenringe, goldener Innenring (wie im App-Symbol)."""
-    return (
-        f"<svg {NS} viewBox='0 0 1000 400' preserveAspectRatio='xMidYMid meet'><defs>"
-        "<radialGradient id='p' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#4dffd2' stop-opacity='.5'/><stop offset='.55' stop-color='#1fd6a8' stop-opacity='.2'/><stop offset='1' stop-color='#1fd6a8' stop-opacity='0'/></radialGradient>"
-        "<linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#d8fff1' stop-opacity='.2'/><stop offset='.55' stop-color='#d8fff1' stop-opacity='.65'/><stop offset='1' stop-color='#fff'/></linearGradient>"
-        "<linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#e0901c'/><stop offset='.5' stop-color='#ffc840'/><stop offset='1' stop-color='#fff0b0'/></linearGradient>"
-        "<radialGradient id='s' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6cf' stop-opacity='.95'/><stop offset='.5' stop-color='#ffd36b' stop-opacity='.4'/><stop offset='1' stop-color='#ffd36b' stop-opacity='0'/></radialGradient>"
-        "<filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='14'/></filter></defs>"
-        "<ellipse cx='500' cy='200' rx='500' ry='190' fill='url(#p)'/>"
-        "<ellipse cx='500' cy='200' rx='450' ry='158' fill='none' stroke='url(#r)' stroke-width='6' opacity='.35'/>"
-        "<ellipse cx='500' cy='200' rx='340' ry='118' fill='none' stroke='url(#r)' stroke-width='12' opacity='.55'/>"
-        "<ellipse cx='500' cy='200' rx='236' ry='80' fill='none' stroke='url(#r)' stroke-width='16' opacity='.85'/>"
-        "<ellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='#ffc840' stroke-width='34' opacity='.5' filter='url(#b)'/>"
-        "<ellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='url(#g)' stroke-width='22'/>"
-        "<ellipse cx='500' cy='200' rx='96' ry='26' fill='url(#s)'/></svg>"
-    )
-
-
-POOL_RINGS = pool_rings()
-
-POOL_DROP = (
-    f"<svg {NS} viewBox='370 140 290 460'><defs>"
-    "<linearGradient id='d' x1='.3' y1='0' x2='.6' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='.5' stop-color='#fff5e0'/><stop offset='1' stop-color='#f1d29a'/></linearGradient>"
-    "<radialGradient id='c' cx='.56' cy='.8' r='.32'><stop offset='0' stop-color='#fffbe6' stop-opacity='.95'/><stop offset='1' stop-color='#fffbe6' stop-opacity='0'/></radialGradient>"
-    "<linearGradient id='e' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff3d6'/><stop offset='1' stop-color='#d9a24a'/></linearGradient></defs>"
-    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(#d)'/>"
-    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(#c)'/>"
-    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='none' stroke='url(#e)' stroke-width='6'/>"
-    "<path d='M446 436C446 392 468 348 490 314' fill='none' stroke='#fff' stroke-width='20' stroke-linecap='round'/>"
-    "<circle cx='586' cy='500' r='11' fill='#fff' opacity='.85'/></svg>"
-)
-
-
-def pool_caustics():
-    """Lichtnetz auf dem Wasser (Kachel)."""
-    r = rnd(71)
-    d = ""
-    for _ in range(14):
-        x, y = r.uniform(0, 300), r.uniform(0, 300)
-        d += f"M{x:.0f} {y:.0f}q{r.uniform(10, 30):.0f} {r.uniform(-14, 14):.0f} {r.uniform(30, 60):.0f} {r.uniform(-6, 6):.0f}"
-    return f"<svg {NS} width='300' height='300'><path d='{d}' fill='none' stroke='#bffff0' stroke-width='2.4' stroke-linecap='round' opacity='.5'/></svg>"
-
-
-POOL_CAUSTIC = pool_caustics()
-
-
-def pool_motes():
-    r = rnd(73)
-    dots = "".join(f"<circle cx='{r.uniform(0, 300):.0f}' cy='{r.uniform(0, 300):.0f}' r='{r.uniform(1, 2.6):.1f}' fill='{r.choice(['#bffff0', '#ffe9a8'])}' opacity='{r.uniform(.35, .85):.2f}'/>" for _ in range(18))
-    return f"<svg {NS} width='300' height='300'>{dots}</svg>"
-
-
-POOL_MOTES = pool_motes()
 POOL_MARK = (f"<svg {NS} viewBox='0 0 24 32'><path d='M12 2C12 2 3 14 3 21a9 9 0 0 0 18 0C21 14 12 2 12 2Z' fill='#ffc840'/>"
              "<path d='M8 21c0-3 1.4-6 3-8' fill='none' stroke='#fff6cf' stroke-width='1.8' stroke-linecap='round'/></svg>")
-POOL_CARD = (f"<svg {NS} viewBox='0 0 120 90' fill='none' stroke='#ffffff'>"
-             "<ellipse cx='60' cy='70' rx='56' ry='16' stroke-width='2.4' opacity='.45'/><ellipse cx='60' cy='70' rx='36' ry='10' stroke-width='3' opacity='.75'/>"
-             "<ellipse cx='60' cy='70' rx='17' ry='5' stroke-width='3.4'/>"
-             "<path d='M60 6C60 6 46 26 46 37a14 14 0 0 0 28 0C74 26 60 6 60 6Z' fill='#ffffff' stroke='none' opacity='.9'/></svg>")
 
 
 # ====================================================================== Mehr Details (Runde 3)
@@ -1302,17 +1244,406 @@ def ks_enso():
 KS_ENSO = ks_enso()
 
 
-# ---------------------------------------------------------------- Pool: Lichtstrahlen, Spritzer, feines Lichtnetz
-POOL_RAYS = (f"<svg {NS} viewBox='0 0 400 800' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='.6' y2='1'>"
-             "<stop offset='0' stop-color='#d8fff1' stop-opacity='.5'/><stop offset='.75' stop-color='#d8fff1' stop-opacity='0'/></linearGradient>"
-             "<filter id='b'><feGaussianBlur stdDeviation='8'/></filter></defs><g fill='url(#g)' filter='url(#b)'>"
-             + "".join(f"<path d='M{x} -20 L {x + 30} -20 L {x + 200 + w} 820 L {x + 200} 820 Z'/>" for x, w in ((-60, 60), (40, 30), (120, 80), (230, 40)))
-             + "</g></svg>")
-POOL_SPLASH = (f"<svg {NS} viewBox='-60 -40 120 50'><g fill='#e8fff7'>"
-               + "".join(f"<path transform='translate({x} {y}) rotate({a})' d='M0 -4 C 2 -1, 2 2, 0 3 C -2 2, -2 -1, 0 -4 Z'/>" for x, y, a in ((-40, 0, -50), (-26, -18, -30), (-10, -30, -10), (8, -32, 12), (24, -20, 30), (40, -4, 52), (-50, 8, -70), (50, 6, 70)))
-               + "</g><g fill='#ffc840'><circle cx='-16' cy='-14' r='2'/><circle cx='18' cy='-12' r='1.8'/></g></svg>")
-POOL_CAUSTIC_FAINT = POOL_CAUSTIC.replace("opacity='.5'", "opacity='.09'")
-POOL_CAUSTIC_WHITE = POOL_CAUSTIC.replace("#bffff0", "#ffffff").replace("opacity='.5'", "opacity='.9'")
-POOL_CARD_GOLD = (f"<svg {NS} viewBox='0 0 140 100' fill='none' stroke='#ffc840'>"
-                  "<ellipse cx='84' cy='70' rx='56' ry='18' stroke-width='2' opacity='.5'/><ellipse cx='84' cy='70' rx='38' ry='12' stroke-width='2.6' opacity='.75'/>"
-                  "<ellipse cx='84' cy='70' rx='20' ry='6' stroke-width='4'/><path d='M84 14C84 14 74 28 74 36a10 10 0 0 0 20 0C94 28 84 14 84 14Z' fill='#ffc840' stroke='none' opacity='.85'/></svg>")
+# ====================================================================== Runde 4: Pool realistisch, Live-Wetter
+# ---------------------------------------------------------------- Pool: Fliesenboden, Lichtnetz, echter Tropfen
+import base64  # noqa: E402
+import pathlib  # noqa: E402
+
+# Lichtnetz, physikalisch berechnet (scripts/designs/caustic.py) – als PNG, weil es als Vektor viel zu gross würde
+POOL_CAUSTIC_PNG = "data:image/png;base64," + base64.b64encode(pathlib.Path(__file__).with_name("pool_caustic.png").read_bytes()).decode()
+
+
+def pool_floor(detail=True):
+    """Fliesenboden von schräg oben in echter Perspektive: Fugen laufen zum Fluchtpunkt über dem Bild,
+    zwei dunkle Bahnlinien, einzelne hellere und dunklere Fliesen. Unten verankert (xMidYMax slice)."""
+    w, h, cx = 600, 1000, 300
+    y0, a, k, s = 1040, 22, 0.0196, 56  # Bildhöhe der Tiefe v: y = y0 − a·v/(1+k·v); Fliesenbreite vorne s
+
+    def y(v):
+        return y0 - a * v / (1 + k * v)
+
+    def x(u, v):
+        return cx + u * s / (1 + k * v)
+
+    def quad(u, v, du=1, dv=1):
+        return (f"M{f(x(u, v))} {f(y(v))}L{f(x(u + du, v))} {f(y(v))}L{f(x(u + du, v + dv))} {f(y(v + dv))}"
+                f"L{f(x(u, v + dv))} {f(y(v + dv))}Z")
+
+    r = rnd(401)
+    out = ["<defs><linearGradient id='f' x2='0' y2='1'><stop offset='0' stop-color='#0f8a72'/><stop offset='.5' stop-color='#1fae8e'/>"
+           "<stop offset='1' stop-color='#3ccaa6'/></linearGradient></defs>",
+           f"<rect width='{w}' height='{h}' fill='url(#f)'/>"]
+    light, dark = [], []
+    for v in range(0, 60 if detail else 0):
+        for u in range(-9, 10):
+            q = r.random()
+            if q < .1:
+                light.append(quad(u, v))
+            elif q < .2:
+                dark.append(quad(u, v))
+    if detail:
+        out.append(f"<path d='{tight(''.join(light))}' fill='#7ff0cf' fill-opacity='.16'/>")
+        out.append(f"<path d='{tight(''.join(dark))}' fill='#03483c' fill-opacity='.12'/>")
+    # Bahnlinien aus dunklen Fliesen
+    out.append(f"<path d='{tight(quad(-3, 0, 1, 400) + quad(5, 0, 1, 400))}' fill='#075e4e' fill-opacity='.72'/>")
+    # Fugen in Tiefenrichtung: schmale Keile, vorne breiter
+    vm = 400
+    d = ""
+    for u in range(-40, 41, 1 if detail else 2):
+        w0, w1 = 1.9, 1.9 / (1 + k * vm)
+        d += (f"M{f(x(u, 0) - w0 / 2)} {f(y(0))}L{f(x(u, vm) - w1 / 2)} {f(y(vm))}L{f(x(u, vm) + w1 / 2)} {f(y(vm))}"
+              f"L{f(x(u, 0) + w0 / 2)} {f(y(0))}Z")
+    out.append(f"<path d='{tight(d)}' fill='#0a5f50' fill-opacity='.55'/>")
+    # Querfugen: werden nach hinten dichter und dünner
+    rows = ""
+    v = 0
+    while True:
+        gap = a / (1 + k * v) ** 2
+        if gap < 2.4:
+            break
+        hh = max(.45, 1.15 / (1 + k * v) ** 2)
+        rows += f"M0 {f(y(v) - hh / 2)}h{w}v{f(hh)}h-{w}Z"
+        v += 1 if detail else 2
+    out.append(f"<path d='{tight(rows)}' fill='#0a5f50' fill-opacity='.5'/>")
+    return f"<svg {NS} viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMax slice'>{''.join(out)}</svg>"
+
+
+POOL_FLOOR = pool_floor()
+POOL_FLOOR_MINI = pool_floor(detail=False)  # für die kleine Vorschau in der Design-Wahl
+
+DROP_D = "M50 6C50 6 10 64 10 100a40 40 0 0 0 80 0C90 64 50 6 50 6Z"
+
+
+def drop_body(p="d", glow=True):
+    """Ein klarer Wassertropfen im warmen Licht: oben spiegelt sich das dunkle Becken (verkehrt herum, wie durch eine Linse),
+    unten bündelt sich das Licht golden, dunkle Ränder geben Volumen, harte Glanzlichter. Rahmen 0 0 100 150."""
+    defs = (f"<linearGradient id='{p}b' x1='.35' y1='0' x2='.6' y2='1'><stop offset='0' stop-color='#e8fff7' stop-opacity='.75'/>"
+            f"<stop offset='.3' stop-color='#3fb898' stop-opacity='.55'/><stop offset='.55' stop-color='#0c6555' stop-opacity='.7'/>"
+            f"<stop offset='.8' stop-color='#d8b36a' stop-opacity='.85'/><stop offset='1' stop-color='#fff3cf'/></linearGradient>"
+            f"<radialGradient id='{p}e' cx='.47' cy='.64' r='.6'><stop offset='.55' stop-color='#03302b' stop-opacity='0'/>"
+            f"<stop offset='1' stop-color='#03302b' stop-opacity='.65'/></radialGradient>"
+            f"<radialGradient id='{p}c' cx='.56' cy='.83' r='.3'><stop offset='0' stop-color='#fffbea'/>"
+            f"<stop offset='.5' stop-color='#ffd36b' stop-opacity='.55'/><stop offset='1' stop-color='#ffd36b' stop-opacity='0'/></radialGradient>"
+            f"<clipPath id='{p}k'><path d='{DROP_D}'/></clipPath>"
+            f"<filter id='{p}g' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='7'/></filter>"
+            f"<filter id='{p}s' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='2.2'/></filter>")
+    glow_el = f"<path d='{DROP_D}' fill='#ffe7a8' opacity='.42' filter='url(#{p}g)'/>" if glow else ""
+    body = (f"<path d='{DROP_D}' fill='url(#{p}b)'/>"
+            f"<g clip-path='url(#{p}k)'><rect x='0' y='0' width='100' height='150' fill='url(#{p}e)'/>"
+            f"<rect x='0' y='0' width='100' height='150' fill='url(#{p}c)'/>"
+            # verkehrtes Spiegelbild des hellen Himmels unten, darüber der Horizont als feine Kante
+            f"<path d='M14 104C30 112 70 112 86 104' fill='none' stroke='#eafff8' stroke-opacity='.45' stroke-width='1.6'/>"
+            f"<ellipse cx='36' cy='86' rx='9' ry='26' fill='#fff' opacity='.55' transform='rotate(18 36 86)' filter='url(#{p}s)'/></g>"
+            f"<path d='{DROP_D}' fill='none' stroke='#c9fff0' stroke-opacity='.55' stroke-width='1.4'/>"
+            "<path d='M24 98C24 80 33 62 43 47' fill='none' stroke='#fff' stroke-width='5' stroke-linecap='round'/>"
+            "<path d='M84 108C82 122 72 134 58 138' fill='none' stroke='#fff' stroke-opacity='.5' stroke-width='1.6' stroke-linecap='round'/>"
+            "<circle cx='70' cy='117' r='3.4' fill='#fff' opacity='.9'/>")
+    return defs, glow_el + body
+
+
+def pool_drop():
+    defs, body = drop_body("d")
+    return f"<svg {NS} viewBox='-14 -8 128 172'><defs>{defs}</defs>{body}</svg>"
+
+
+POOL_DROP_REAL = pool_drop()
+
+
+def pool_drop_refl():
+    """Spiegelbild des Tropfens auf dem Wasser: gestaucht, gedämpft, an der Spitze nach unten."""
+    defs, body = drop_body("r", glow=False)
+    return f"<svg {NS} viewBox='-14 -8 128 172'><defs>{defs}</defs><g transform='matrix(1 0 0 -1 0 150)' opacity='.85'>{body}</g></svg>"
+
+
+POOL_DROP_REFL = pool_drop_refl()
+
+
+def pool_crown():
+    """Spritzkrone kurz nach dem Aufprall: hauchdünne, durchscheinende Wasserwand mit hellen Kanten,
+    an der Krone feine Finger, die in Tröpfchen enden, dazu Spritzer und ein warmer Lichtblitz am Grund."""
+    cxp, top, base = 80, 36, 80
+    rt, rty, rb, rby = 40, 10, 28, 7.5
+    r = rnd(412)
+    defs = ("<defs><linearGradient id='w' x2='0' y2='1'><stop offset='0' stop-color='#f2fffb' stop-opacity='.55'/>"
+            "<stop offset='.55' stop-color='#9fe8d4' stop-opacity='.16'/><stop offset='1' stop-color='#7fdcc2' stop-opacity='0'/></linearGradient>"
+            "<radialGradient id='f' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6cf' stop-opacity='.9'/>"
+            "<stop offset='.45' stop-color='#ffd36b' stop-opacity='.35'/><stop offset='1' stop-color='#ffd36b' stop-opacity='0'/></radialGradient>"
+            "<radialGradient id='d' cx='.4' cy='.35' r='.7'><stop offset='0' stop-color='#fff'/><stop offset='.6' stop-color='#d8fff2' stop-opacity='.85'/>"
+            "<stop offset='1' stop-color='#4fbf9f' stop-opacity='.6'/></radialGradient></defs>")
+    out = [defs, f"<ellipse cx='{cxp}' cy='{base}' rx='44' ry='11' fill='url(#f)'/>"]
+    lw = f"M{cxp - rb} {base}C{cxp - rb - 3} 66 {cxp - rt + 1} 50 {cxp - rt} {top}"
+    rw = f"C{cxp + rt - 1} 50 {cxp + rb + 3} 66 {cxp + rb} {base}"
+    # Rückwand (Innenseite) und Vorderwand – beide fast durchsichtig, unten im Wasser verlaufend
+    out.append(f"<path d='{lw}A{rt} {rty} 0 0 1 {cxp + rt} {top}{rw}A{rb} {rby} 0 0 1 {cxp - rb} {base}Z' fill='url(#w)' opacity='.7'/>")
+    out.append(f"<path d='{lw}A{rt} {rty} 0 0 0 {cxp + rt} {top}{rw}A{rb} {rby} 0 0 1 {cxp - rb} {base}Z' fill='url(#w)'/>")
+    # helle Kanten: Kronenrand vorne kräftig, hinten fein, dazu die Umrisse der Wand
+    out.append(f"<g fill='none' stroke='#fff' stroke-linecap='round'>"
+               f"<path d='M{cxp - rt} {top}A{rt} {rty} 0 0 0 {cxp + rt} {top}' stroke-width='1.4' stroke-opacity='.85'/>"
+               f"<path d='M{cxp - rt} {top}A{rt} {rty} 0 0 1 {cxp + rt} {top}' stroke-width='.8' stroke-opacity='.4'/>"
+               f"<path d='M{cxp - rt} {top}C{cxp - rt + 1} 50 {cxp - rb - 3} 66 {cxp - rb} {base - 6}' stroke-width='.9' stroke-opacity='.5'/>"
+               f"<path d='M{cxp + rt} {top}C{cxp + rt - 1} 50 {cxp + rb + 3} 66 {cxp + rb} {base - 6}' stroke-width='.9' stroke-opacity='.35'/></g>")
+    # Finger am Rand, leicht nach aussen geneigt, mit Tröpfchen an der Spitze
+    fingers_b, fingers_f, beads_b, beads_f = "", "", "", ""
+    for i in range(16):
+        t = 2 * math.pi * i / 16 + r.uniform(-.14, .14)
+        px, py = cxp + rt * math.cos(t), top + rty * math.sin(t)
+        front = math.sin(t) > 0
+        hgt = r.uniform(6, 15) * (1 if front else .75)
+        lean = math.cos(t) * r.uniform(2, 5)
+        tx, ty = px + lean, py - hgt
+        wdt = r.uniform(1.1, 1.8)
+        fg = f"M{f(px - wdt)} {f(py)}Q{f(px + lean * .3)} {f(py - hgt * .5)} {f(tx)} {f(ty)}Q{f(px + lean * .3 + .6)} {f(py - hgt * .5)} {f(px + wdt)} {f(py)}Z"
+        rad = r.uniform(1.1, 2.1) * (1 if front else .8)
+        bead = f"<circle cx='{f(tx + lean * .15)}' cy='{f(ty - rad - r.uniform(.5, 3.5))}' r='{f(rad)}'/>"
+        if front:
+            fingers_f += fg
+            beads_f += bead
+        else:
+            fingers_b += fg
+            beads_b += bead
+    out.insert(3, f"<path d='{tight(fingers_b)}' fill='#e6fff7' fill-opacity='.45'/><g fill='url(#d)' opacity='.6'>{beads_b}</g>")
+    out.append(f"<path d='{tight(fingers_f)}' fill='#effffa' fill-opacity='.7'/><g fill='url(#d)'>{beads_f}</g>")
+    # Spritzer fliegen davon
+    spray = ""
+    for _ in range(14):
+        ang = r.uniform(-math.pi * .95, -math.pi * .05)
+        dist = r.uniform(46, 72)
+        spray += f"<circle cx='{f(cxp + math.cos(ang) * dist)}' cy='{f(top + 4 + math.sin(ang) * dist * .45)}' r='{f(r.uniform(.6, 1.5))}'/>"
+    out.append(f"<g fill='#f2fffb' fill-opacity='.8'>{spray}</g>"
+               f"<circle cx='{cxp - 22}' cy='16' r='1.2' fill='#ffd36b'/><circle cx='{cxp + 26}' cy='13' r='1' fill='#ffd36b'/>")
+    return f"<svg {NS} viewBox='0 0 160 90'>{''.join(out)}</svg>"
+
+
+POOL_CROWN = pool_crown()
+
+# Rückstoss-Tröpfchen: steigt nach dem Aufprall aus der Mitte hoch und fällt zurück
+POOL_BEAD = (f"<svg {NS} viewBox='0 0 20 30'><defs><radialGradient id='b' cx='.45' cy='.6' r='.6'><stop offset='0' stop-color='#fff8dc'/>"
+             "<stop offset='.55' stop-color='#9fe6d0' stop-opacity='.75'/><stop offset='1' stop-color='#1f8f78' stop-opacity='.7'/></radialGradient></defs>"
+             "<path d='M10 2C10 2 3.5 12 3.5 18a6.5 6.5 0 0 0 13 0C16.5 12 10 2 10 2Z' fill='url(#b)'/>"
+             "<path d='M6.6 17c0-2.6 1.2-5 2.4-6.6' fill='none' stroke='#fff' stroke-width='1.3' stroke-linecap='round'/><circle cx='13' cy='20.5' r='.9' fill='#fff'/></svg>")
+
+
+def pool_ripple(rings=(97, 84, 72, 61, 51), gold=True):
+    """Wellenpaket in Perspektive: jede Welle als helle Kämme (hinten heller – dort spiegelt der Himmel) mit dunklem Tal davor."""
+    defs = ("<defs><linearGradient id='c' gradientUnits='userSpaceOnUse' x1='0' y1='-38' x2='0' y2='38'>"
+            "<stop offset='0' stop-color='#fff'/><stop offset='.5' stop-color='#e6fff7' stop-opacity='.7'/><stop offset='1' stop-color='#bff5e4' stop-opacity='.35'/></linearGradient>"
+            "<linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='-38' x2='0' y2='38'>"
+            "<stop offset='0' stop-color='#fff6d6'/><stop offset='.6' stop-color='#ffd36b' stop-opacity='.8'/><stop offset='1' stop-color='#ffc840' stop-opacity='.5'/></linearGradient></defs>")
+    out = [defs]
+    for i, rr in enumerate(rings):
+        k = 1 - i * .16
+        op = max(.25, 1 - i * .2)
+        ry = rr * .36
+        out.append(f"<ellipse rx='{f(rr - 2.6)}' ry='{f(ry - 1)}' fill='none' stroke='#012a23' stroke-opacity='{f(.3 * op)}' stroke-width='{f(2.6 * k)}'/>")
+        col = "url(#g)" if gold and i == 1 else "url(#c)"
+        out.append(f"<ellipse rx='{f(rr)}' ry='{f(ry)}' fill='none' stroke='{col}' stroke-opacity='{op:.2f}' stroke-width='{f(2 * k)}'/>")
+    return f"<svg {NS} viewBox='-100 -38 200 76'>{''.join(out)}</svg>"
+
+
+POOL_RIPPLE = pool_ripple()
+POOL_RIPPLE_SMALL = pool_ripple((96, 78, 62), gold=False)
+
+
+def pool_glint():
+    """Glitzern der Sonne auf dem Wasser – jedes Fünkchen blinkt für sich (SMIL in der Grafik)."""
+    r = rnd(421)
+    out = ["<defs><radialGradient id='h' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff2cc' stop-opacity='.45'/>"
+           "<stop offset='1' stop-color='#fff2cc' stop-opacity='0'/></radialGradient></defs><ellipse cx='120' cy='50' rx='118' ry='44' fill='url(#h)'/>"]
+    for _ in range(34):
+        while True:
+            x, y = r.gauss(120, 46), r.uniform(6, 94)
+            if ((x - 120) / 116) ** 2 + ((y - 50) / 44) ** 2 < 1:
+                break
+        sc = .5 + y / 100  # weiter vorne (unten) grösser
+        dur = r.uniform(.9, 2.6)
+        out.append(f"<ellipse cx='{f(x)}' cy='{f(y)}' rx='{f(r.uniform(1.4, 4.6) * sc)}' ry='{f(r.uniform(.45, 1) * sc)}' fill='#fffbe8' opacity='0'>"
+                   f"<animate attributeName='opacity' values='0;1;0' dur='{dur:.2f}s' begin='{r.uniform(0, dur):.2f}s' repeatCount='indefinite'/></ellipse>")
+    return f"<svg {NS} viewBox='0 0 240 100'>{''.join(out)}</svg>"
+
+
+POOL_GLINT = pool_glint()
+
+
+def pool_surface():
+    """Feine Wellen auf der Oberfläche (Kachel): helle Kämme, dunkle Täler, flach gedrückt wie aus der Schräge gesehen."""
+    r = rnd(431)
+    hi, lo = "", ""
+    for _ in range(26):
+        x, y = r.uniform(0, 240), r.uniform(4, 92)
+        ln = r.uniform(18, 46)
+        seg = f"M{f(x)} {f(y)}c{f(ln * .25)} {f(-r.uniform(1, 2.4))} {f(ln * .55)} {f(r.uniform(-1, 1))} {f(ln)} {f(r.uniform(-.6, .6))}"
+        if r.random() < .55:
+            hi += seg
+        else:
+            lo += seg
+    return (f"<svg {NS} width='240' height='96'><path d='{tight(hi)}' fill='none' stroke='#eafff8' stroke-opacity='.13' stroke-width='1.6' stroke-linecap='round'/>"
+            f"<path d='{tight(lo)}' fill='none' stroke='#01261f' stroke-opacity='.12' stroke-width='1.8' stroke-linecap='round'/></svg>")
+
+
+POOL_SURFACE = pool_surface()
+
+
+def pool_card(gold=False):
+    """Karten-Motiv: kleiner echter Tropfen über Wellenringen in Perspektive."""
+    defs, body = drop_body("c", glow=False)
+    ring = "#ffc840" if gold else "#ffffff"
+    rings = "".join(f"<ellipse cx='60' cy='76' rx='{rx}' ry='{f(rx * .32)}' fill='none' stroke='{ring}' stroke-opacity='{op}' stroke-width='{sw}'/>"
+                    for rx, op, sw in ((54, .35, 1.6), (38, .6, 2), (22, .9, 2.4)))
+    return (f"<svg {NS} viewBox='0 0 120 90'><defs>{defs}</defs>{rings}"
+            f"<g transform='translate(45 2) scale(.3)'>{body}</g></svg>")
+
+
+POOL_CARD_REAL = pool_card()
+POOL_CARD_REAL_GOLD = pool_card(True)
+
+
+# ---------------------------------------------------------------- Live-Wetter: Regen, Schnee, Wolken, Nebel, Schneedecke, Regenringe
+def wx_rain(color, seed, n=34, size=240, lmin=14, lmax=34, wmin=.9, wmax=1.4, omin=.35, omax=.75):
+    """Regen-Kachel: senkrechte Striche, der Kopf unten am hellsten, nach oben ausgeblendet (die Ebene wird schräg gedreht)."""
+    r = rnd(seed)
+    defs = (f"<defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='{color}' stop-opacity='0'/>"
+            f"<stop offset='1' stop-color='{color}'/></linearGradient></defs>")
+    out = ""
+    for _ in range(n):
+        ln = r.uniform(lmin, lmax)
+        wd = r.uniform(wmin, wmax)
+        out += (f"<rect x='{f(r.uniform(0, size - 2))}' y='{f(r.uniform(0, size - ln))}' width='{f(wd)}' height='{f(ln)}' rx='{f(wd / 2)}' "
+                f"fill='url(#g)' opacity='{r.uniform(omin, omax):.2f}'/>")
+    return f"<svg {NS} width='{size}' height='{size}'>{defs}{out}</svg>"
+
+
+WX_RAIN_LIGHT = wx_rain("#46566f", 501)
+WX_RAIN_LIGHT_FAR = wx_rain("#5f6f88", 503, n=46, size=180, lmin=8, lmax=18, wmin=.7, wmax=1, omin=.22, omax=.45)
+WX_RAIN_DARK = wx_rain("#cfe0f7", 505, omin=.28, omax=.6)
+WX_RAIN_DARK_FAR = wx_rain("#a9bfdf", 507, n=46, size=180, lmin=8, lmax=18, wmin=.7, wmax=1, omin=.18, omax=.38)
+
+
+def wx_snow(edge, seed, size=260, n=40, rmin=1.4, rmax=3.6):
+    """Schnee-Kachel: weiche Flocken, am Rand leicht abgesetzt (damit sie auch auf hellem Grund sichtbar sind)."""
+    r = rnd(seed)
+    defs = (f"<defs><radialGradient id='s'><stop offset='0' stop-color='#fff'/><stop offset='.6' stop-color='#fff' stop-opacity='.95'/>"
+            f"<stop offset='1' stop-color='{edge}' stop-opacity='.5'/></radialGradient></defs>")
+    out = "".join(f"<circle cx='{f(r.uniform(4, size - 4))}' cy='{f(r.uniform(4, size - 4))}' r='{f(r.uniform(rmin, rmax))}' opacity='{r.uniform(.6, 1):.2f}'/>"
+                  for _ in range(n))
+    return f"<svg {NS} width='{size}' height='{size}'>{defs}<g fill='url(#s)'>{out}</g></svg>"
+
+
+WX_SNOW_LIGHT = wx_snow("#5d6b86", 511)
+WX_SNOW_LIGHT_FAR = wx_snow("#5d6b86", 513, size=180, n=50, rmin=.8, rmax=1.8)
+WX_SNOW_DARK = wx_snow("#d6e2f7", 515)
+WX_SNOW_DARK_FAR = wx_snow("#d6e2f7", 517, size=180, n=50, rmin=.8, rmax=1.8)
+
+
+def wx_clouds(shade, light, rim, seed, spots, band=None, op=".95"):
+    """Wolkenband, nahtlos kachelbar nach rechts (keine Wolke über dem Rand). band: durchgehende Decke dahinter."""
+    parts = "".join(cumulus(x, y, w, seed + i, shade, light, rim) for i, (x, y, w) in enumerate(spots))
+    deck = ""
+    if band:
+        deck = (f"<defs><linearGradient id='d' x2='0' y2='1'><stop offset='0' stop-color='{band}'/><stop offset='.55' stop-color='{band}' stop-opacity='.7'/>"
+                f"<stop offset='1' stop-color='{band}' stop-opacity='0'/></linearGradient></defs><rect width='600' height='120' fill='url(#d)'/>")
+    return f"<svg {NS} viewBox='0 0 600 170' preserveAspectRatio='none'>{deck}<g opacity='{op}'>{parts}</g></svg>"
+
+
+def wx_deck(band, shade, light, seed, n=18, rim=None, blur=7, w=600, h=170, few=False):
+    """Weiche Wolkendecke aus verwischten Schwaden (unten Schatten, oben Licht, nachts ein Mondsaum) – kachelbar nach rechts."""
+    r = rnd(seed)
+    defs = (f"<defs><filter id='b' x='-20%' y='-40%' width='140%' height='180%'><feGaussianBlur stdDeviation='{blur}'/></filter>"
+            f"<linearGradient id='d' x2='0' y2='1'><stop offset='0' stop-color='{band}'/><stop offset='.5' stop-color='{band}' stop-opacity='.75'/>"
+            f"<stop offset='1' stop-color='{band}' stop-opacity='0'/></linearGradient></defs>")
+    puffs = ""
+    for _ in range(n):
+        rx = r.uniform(34, 62) if few else r.uniform(44, 92)
+        cx = r.uniform(rx + 3 * blur, w - rx - 3 * blur)
+        cy = r.uniform(60, 104) if few else r.uniform(34, 112)
+        ry = rx * r.uniform(.32, .46)
+        puffs += f"<ellipse cx='{f(cx)}' cy='{f(cy + ry * .35)}' rx='{f(rx)}' ry='{f(ry)}' fill='{shade}'/>"
+        puffs += f"<ellipse cx='{f(cx - rx * .12)}' cy='{f(cy - ry * .2)}' rx='{f(rx * .78)}' ry='{f(ry * .72)}' fill='{light}' fill-opacity='.85'/>"
+        if rim:
+            puffs += f"<ellipse cx='{f(cx - rx * .2)}' cy='{f(cy - ry * .55)}' rx='{f(rx * .5)}' ry='{f(ry * .3)}' fill='{rim}' fill-opacity='.55'/>"
+    deck = "" if few else f"<rect width='{w}' height='120' fill='url(#d)'/>"
+    return f"<svg {NS} viewBox='0 0 {w} {h}'>{defs}{deck}<g filter='url(#b)'>{puffs}</g></svg>"
+
+
+_FEW = ((110, 92, 150), (330, 62, 104), (492, 104, 128))
+WX_CLOUDS = wx_clouds("#c9d2df", "#ffffff", "#fffdf7", 521, _FEW)
+WX_CLOUDS_SOFT = wx_deck("#ffffff", "#dff5ee", "#ffffff", 525, n=5, few=True, blur=9)  # Wolken, wie sie sich im Pool spiegeln
+WX_CLOUDS_GREY = wx_deck("#9aa2b0", "#848c9b", "#c3c9d2", 531)
+WX_CLOUDS_NIGHT = wx_deck("#1a2438", "#1b2640", "#2f3e5e", 541, n=6, rim="#7184ab", few=True, blur=4)
+WX_CLOUDS_NIGHT_DENSE = wx_deck("#182236", "#141d30", "#27344f", 551, rim="#3e4f73", blur=10)
+
+
+def wx_fog(col, seed):
+    """Nebelbank: grosse weiche Schwaden über einem durchgehenden Dunst (kachelbar nach rechts)."""
+    r = rnd(seed)
+    defs = (f"<defs><radialGradient id='f'><stop offset='0' stop-color='{col}' stop-opacity='.85'/><stop offset='1' stop-color='{col}' stop-opacity='0'/></radialGradient>"
+            f"<linearGradient id='h' x2='0' y2='1'><stop offset='0' stop-color='{col}' stop-opacity='0'/><stop offset='.5' stop-color='{col}' stop-opacity='.45'/>"
+            f"<stop offset='1' stop-color='{col}' stop-opacity='.2'/></linearGradient></defs>")
+    blobs = ""
+    for i in range(7):
+        rx = r.uniform(70, 120)
+        cx = r.uniform(rx, 600 - rx)
+        blobs += f"<ellipse cx='{f(cx)}' cy='{f(r.uniform(70, 140))}' rx='{f(rx)}' ry='{f(r.uniform(28, 48))}' fill='url(#f)'/>"
+    return f"<svg {NS} viewBox='0 0 600 200'>{defs}<rect y='40' width='600' height='160' fill='url(#h)'/>{blobs}</svg>"
+
+
+WX_FOG_LIGHT = wx_fog("#ffffff", 561)
+WX_FOG_DARK = wx_fog("#9fb2d4", 563)
+
+
+def wx_snowbank(top, low, line):
+    """Schneedecke am Boden: weiche Wellen, oben eine bläuliche Schattenkante, einzelne Glitzer."""
+    r = rnd(571)
+    sparkle = "".join(f"<circle cx='{f(r.uniform(5, 595))}' cy='{f(r.uniform(40, 76))}' r='{f(r.uniform(.6, 1.3))}'/>" for _ in range(26))
+    return (f"<svg {NS} viewBox='0 0 600 80' preserveAspectRatio='none'><defs><linearGradient id='s' x2='0' y2='1'>"
+            f"<stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{low}'/></linearGradient></defs>"
+            "<path d='M0 34C50 20 110 30 170 26S290 14 350 26S470 36 530 22S590 26 600 28V80H0Z' fill='url(#s)'/>"
+            f"<path d='M0 34C50 20 110 30 170 26S290 14 350 26S470 36 530 22S590 26 600 28' fill='none' stroke='{line}' stroke-width='2' stroke-opacity='.6'/>"
+            f"<g fill='#fff'>{sparkle}</g></svg>")
+
+
+WX_SNOWBANK = wx_snowbank("#ffffff", "#e3eaf4", "#b9c8de")
+WX_SNOWBANK_NIGHT = wx_snowbank("#c9d6ee", "#8495b9", "#e6eeff")
+
+
+def wx_rings(col, seed, w=240, h=100, n=11, dur=1.3):
+    """Regentropfen auf Wasser: Ringe gehen an zufälligen Stellen auf und verlaufen (SMIL in der Grafik)."""
+    r = rnd(seed)
+    out = ""
+    for _ in range(n):
+        x, y = r.uniform(14, w - 14), r.uniform(6, h - 6)
+        b = r.uniform(0, dur)
+        d = f"{dur:.2f}s"
+        for k, (rx, delay) in enumerate(((12, 0), (6.5, .16))):
+            bb = f"{b + delay:.2f}s"
+            out += (f"<ellipse cx='{f(x)}' cy='{f(y)}' rx='0' ry='0' fill='none' stroke='{col}' stroke-width='{'.9' if k == 0 else '.7'}'>"
+                    f"<animate attributeName='rx' values='0;{rx}' dur='{d}' begin='{bb}' repeatCount='indefinite'/>"
+                    f"<animate attributeName='ry' values='0;{f(rx * .36)}' dur='{d}' begin='{bb}' repeatCount='indefinite'/>"
+                    f"<animate attributeName='stroke-opacity' values='1;0' dur='{d}' begin='{bb}' repeatCount='indefinite'/></ellipse>")
+    return f"<svg {NS} viewBox='0 0 {w} {h}'>{out}</svg>"
+
+
+WX_RINGS_POOL = wx_rings("#e6fff7", 581)
+WX_RINGS_NIGHT = wx_rings("#c4d6f2", 583, n=9)
+
+
+def wx_beads(seed=591, w=220, h=220, n=16, dur=5.0):
+    """Regen von oben auf den Tisch: Wassertropfen landen (kurz ein Spritzring), bleiben als glänzende Perle liegen und trocknen."""
+    r = rnd(seed)
+    defs = ("<defs><radialGradient id='p' cx='.38' cy='.34' r='.7'><stop offset='0' stop-color='#fff'/><stop offset='.35' stop-color='#fff' stop-opacity='.35'/>"
+            "<stop offset='.8' stop-color='#9fb4c8' stop-opacity='.25'/><stop offset='1' stop-color='#5d7186' stop-opacity='.55'/></radialGradient></defs>")
+    out = ""
+    for _ in range(n):
+        x, y = r.uniform(10, w - 10), r.uniform(10, h - 10)
+        rad = r.uniform(2.4, 5)
+        b = f"{r.uniform(0, dur):.2f}s"
+        d = f"{dur:.1f}s"
+        out += (f"<g opacity='0'><animate attributeName='opacity' values='0;1;1;0' keyTimes='0;.04;.7;1' dur='{d}' begin='{b}' repeatCount='indefinite'/>"
+                f"<ellipse cx='{f(x)}' cy='{f(y)}' rx='{f(rad)}' ry='{f(rad * .9)}' fill='url(#p)'/>"
+                f"<ellipse cx='{f(x + rad * .25)}' cy='{f(y + rad * .55)}' rx='{f(rad * .7)}' ry='{f(rad * .3)}' fill='#5d7186' fill-opacity='.18'/></g>"
+                f"<circle cx='{f(x)}' cy='{f(y)}' r='0' fill='none' stroke='#fff' stroke-width='.8'>"
+                f"<animate attributeName='r' values='0;{f(rad * 2.6)}' keyTimes='0;1' dur='.35s' begin='{b}' repeatCount='1' fill='freeze'/>"
+                f"<animate attributeName='stroke-opacity' values='.9;0' dur='.35s' begin='{b}' fill='freeze'/></circle>")
+    return f"<svg {NS} viewBox='0 0 {w} {h}'>{defs}{out}</svg>"
+
+
+WX_BEADS = wx_beads()

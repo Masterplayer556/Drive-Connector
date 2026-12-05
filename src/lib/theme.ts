@@ -714,9 +714,9 @@ function dailyCheck(animate: boolean) {
 
 /** Beim Start aufrufen: Design setzen und auf Hell/Dunkel-Wechsel des iPhones reagieren. */
 export function initTheme() {
-  // Reste der früheren Jahreszeiten-Designs (Jahreszeit festhalten, Live-Wetter) aufräumen
+  // Rest der früheren Jahreszeiten-Designs (Jahreszeit festhalten) aufräumen
   try {
-    for (const k of ["drivepool.season", "drivepool.weather", "drivepool.weather.data"]) localStorage.removeItem(k);
+    localStorage.removeItem("drivepool.season");
   } catch {
     /* ignorieren */
   }
