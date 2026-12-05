@@ -498,22 +498,25 @@ export function ShardRing({ ranges, usedFrac, shown, size, uid }: ShapeProps) {
         <circle className="ks-lip" cx="60" cy="60" r="57" />
         <circle className="ks-lip in" cx="60" cy="60" r="42" />
       </g>
-      <path
-        className="ks-seam-glow"
-        d={seams}
-        stroke={`url(#${uid}-gold)`}
-        filter={`url(#${uid}-glow)`}
-      />
-      <path
-        className="ks-seam"
-        d={seams}
-        stroke={`url(#${uid}-gold)`}
-        strokeDasharray={`${shown ? 40 : 0} 40`}
-      />
-      <g fill={`url(#${uid}-gold)`} className="ks-chips">
-        {KS_CHIPS.map(({ p: [x, y], r }, i) => (
-          <circle key={i} cx={x} cy={y} r={r} />
-        ))}
+      {/* Nähte, Glanz und Splitter bleiben im Ring (sonst ragen Enden und Schein über den Rand) */}
+      <g clipPath={`url(#${uid}-ring)`}>
+        <path
+          className="ks-seam-glow"
+          d={seams}
+          stroke={`url(#${uid}-gold)`}
+          filter={`url(#${uid}-glow)`}
+        />
+        <path
+          className="ks-seam"
+          d={seams}
+          stroke={`url(#${uid}-gold)`}
+          strokeDasharray={`${shown ? 40 : 0} 40`}
+        />
+        <g fill={`url(#${uid}-gold)`} className="ks-chips">
+          {KS_CHIPS.map(({ p: [x, y], r }, i) => (
+            <circle key={i} cx={x} cy={y} r={r} />
+          ))}
+        </g>
       </g>
     </svg>
   );
