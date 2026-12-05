@@ -5,14 +5,12 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { answerVideoTokenRequests } from "./lib/google";
 import { reloadOnce } from "./lib/reload";
 import { initScrollLock } from "./lib/scrollLock";
-import { initSeason } from "./lib/season";
 import { initTheme } from "./lib/theme";
 import "./styles.css";
 import "./designs.css";
 import "./designs-neu.css";
 
 initTheme();
-initSeason();
 initScrollLock();
 answerVideoTokenRequests();
 

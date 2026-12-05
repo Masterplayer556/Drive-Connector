@@ -583,7 +583,14 @@ const KEY = "drivepool.theme";
 const DEFAULT: ThemePrefs = { theme: "aurora", auto: false, light: "polar", dark: "aurora", daily: false, day: "" };
 const known = (id: unknown): id is ThemeId => THEMES.some((t) => t.id === id);
 /** Frühere Designs: „Riso“ wurde durch „Düne“ ersetzt, „Tinte“ durch Kintsugi – gespeicherte Einstellungen wandern mit. */
-const renamed = (id: unknown): unknown => (id === "riso" ? "duene" : id === "tinte" ? "kintsugi" : id);
+/** Umbenannte oder ersetzte Designs → Nachfolger */
+const RENAMED: Record<string, string> = {
+  riso: "duene",
+  tinte: "kintsugi",
+  jahreszeit: "herbst",
+  jahreszeiten: "herbst",
+};
+const renamed = (id: unknown): unknown => (typeof id === "string" && RENAMED[id]) || id;
 
 export function readPrefs(): ThemePrefs {
   try {
@@ -707,6 +714,12 @@ function dailyCheck(animate: boolean) {
 
 /** Beim Start aufrufen: Design setzen und auf Hell/Dunkel-Wechsel des iPhones reagieren. */
 export function initTheme() {
+  // Reste der früheren Jahreszeiten-Designs (Jahreszeit festhalten, Live-Wetter) aufräumen
+  try {
+    for (const k of ["drivepool.season", "drivepool.weather", "drivepool.weather.data"]) localStorage.removeItem(k);
+  } catch {
+    /* ignorieren */
+  }
   applyTheme(readPrefs());
   dailyCheck(false);
   applyFolderBlend(readFolderBlend());

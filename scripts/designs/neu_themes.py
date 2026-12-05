@@ -48,21 +48,19 @@ $R .aurora {
     linear-gradient(180deg, #e3d9f4 0%, #f1ebf9 38%, #f7efe6 55%, #efe9f5 100%);
 }
 
-/* Sonne im Dunst – atmet langsam */
+/* Wolken ziehen langsam über den Himmel, ein paar Schwalben gleiten mit (Band ist nahtlos, zwei Breiten lang) */
 $R .aurora::before {
-  right: -20vw;
-  top: -14vh;
-  width: 72vw;
-  height: 72vw;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 238, 208, 0.9), rgba(255, 238, 208, 0));
-  animation: lavSun 14s ease-in-out infinite alternate;
+  left: 0;
+  top: 2vh;
+  width: 200vw;
+  height: 21vh;
+  background: {{LAV_CLOUDS}} 0 0 / 100vw 100% repeat-x;
+  animation: lavClouds 160s linear infinite;
 }
 
-@keyframes lavSun {
+@keyframes lavClouds {
   to {
-    transform: scale(1.1);
-    opacity: 0.75;
+    transform: translateX(-100vw);
   }
 }
 
@@ -284,6 +282,31 @@ $R .tab-indicator {
   background: rgba(150, 119, 214, 0.16);
   box-shadow: inset 0 0 0 1px rgba(118, 85, 179, 0.28);
 }
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -6px;
+  bottom: -14px;
+  width: 112px;
+  height: 140px;
+  border-radius: 0;
+  background: {{LAV_CARD}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.3;
+}
+
+/* Bereichskarten: feines Muster aus Lavendelzweigen */
+$R .area-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: {{LAV_TOILE}} 0 0 / 90px 90px;
+  opacity: 0.14;
+  pointer-events: none;
+}
 """,
     preview=dict(
         bg="radial-gradient(60% 34% at 84% 4%,rgba(255,244,222,.95),rgba(255,244,222,0) 70%),linear-gradient(180deg,#e3d9f4,#f1ebf9 38%,#f7efe6 55%,#efe9f5)",
@@ -342,10 +365,27 @@ $R .aurora::after {
 /* Blattschatten des Zitronenbaums wandern langsam über das Tuch */
 $R .aurora b {
   display: block;
-  inset: -5vh -6vw;
+  inset: 0;
   height: auto;
+}
+
+$R .aurora b::before {
+  content: "";
+  position: absolute;
+  inset: -5vh -6vw;
   background: {{CIT_DAPPLE}} center / cover no-repeat;
   animation: citDapple 18s ease-in-out infinite alternate;
+}
+
+/* Ein Glas Limonade steht auf dem Tuch: Eis, Minze, Zitronenscheibe, Strohhalm, beschlagen */
+$R .aurora b::after {
+  content: "";
+  position: absolute;
+  right: 3vw;
+  top: 58vh;
+  width: 96px;
+  height: 148px;
+  background: {{CIT_LEMONADE}} center / contain no-repeat;
 }
 
 @keyframes citDapple {
@@ -375,7 +415,9 @@ $R .aurora i:nth-child(2) {
   width: 150px;
   height: 122px;
   border-radius: 0;
-  background: {{CIT_BRANCH}} center / contain no-repeat;
+  background:
+    {{LADYBUG}} 67% 19% / 13px 13px no-repeat,
+    {{CIT_BRANCH}} center / contain no-repeat;
   transform-origin: 30% 30%;
   animation: citBob 8s ease-in-out -3s infinite alternate;
 }
@@ -449,6 +491,31 @@ $R .fab {
 $R .tab-indicator {
   background: rgba(255, 214, 51, 0.38);
   box-shadow: inset 0 0 0 1px rgba(224, 168, 0, 0.4);
+}
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -14px;
+  bottom: -18px;
+  width: 128px;
+  height: 110px;
+  border-radius: 0;
+  background: {{CIT_CARD}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.32;
+}
+
+/* Bereichskarten: Saftbläschen als feines Muster */
+$R .area-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: {{CIT_PULP}} 0 0 / 70px 70px;
+  opacity: 0.18;
+  pointer-events: none;
 }
 """,
     preview=dict(
@@ -555,6 +622,37 @@ $R .aurora i:nth-child(2) {
   opacity: 0.85;
 }
 
+/* Art-déco-Strahlenkranz oben hinter dem Titel */
+$R .aurora i:nth-child(3) {
+  display: block;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: min(56vw, 280px);
+  background: {{MAR_SUNBURST}} center top / auto 100% no-repeat;
+}
+
+/* Goldstaub im Stein funkelt leise */
+$R .aurora i:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  background: {{MAR_GLITTER}} 0 0 / 240px 240px;
+  animation: marSparkle 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes marSparkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 $R .section-title > span:first-child::before {
   width: 9px;
   height: 9px;
@@ -628,6 +726,20 @@ $R .area-card {
 $R .area-card.claude {
   color: #3a2018;
 }
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: 0px;
+  bottom: 0px;
+  width: 104px;
+  height: 104px;
+  border-radius: 0;
+  background: {{MAR_CARD}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.55;
+}
 """,
     preview=dict(
         bg="linear-gradient(125deg,transparent 30%,rgba(255,255,255,.5) 45%,transparent 60%),#f9f7f2",
@@ -648,6 +760,7 @@ theme(
 /* Warmes Licht auf einer Bananenblatt-Tapete (Ton in Ton) */
 $R .aurora {
   background:
+    {{TRO_TOUCAN}} left -10px top 40vh / 150px auto no-repeat,
     radial-gradient(60% 40% at 70% 30%, rgba(255, 232, 218, 0.92), rgba(255, 232, 218, 0) 70%),
     {{TRO_PRINT}} 0 0 / 240px 240px,
     linear-gradient(165deg, #fdf1ec 0%, #fbe5dd 50%, #f7d9d0 100%);
@@ -779,6 +892,34 @@ $R .aurora i:nth-child(3) {
   animation: troBob 6s ease-in-out -1s infinite alternate;
 }
 
+/* Ein Kolibri steht vor der Paradiesvogelblume in der Luft */
+$R .aurora i:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  left: -60px;
+  top: -4px;
+  width: 56px;
+  height: 40px;
+  background: {{TRO_HUMMINGBIRD}} center / contain no-repeat;
+  animation: troHover 2.4s ease-in-out infinite;
+}
+
+@keyframes troHover {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-4px, -5px);
+  }
+  50% {
+    transform: translate(2px, -1px);
+  }
+  75% {
+    transform: translate(-1px, 3px);
+  }
+}
+
 $R .section-title > span:first-child::before {
   width: 13px;
   height: 13px;
@@ -815,6 +956,31 @@ $R .tab-indicator {
   background: rgba(31, 107, 70, 0.1);
   box-shadow: inset 0 0 0 1px rgba(31, 107, 70, 0.25);
 }
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -26px;
+  bottom: -30px;
+  width: 136px;
+  height: 136px;
+  border-radius: 0;
+  background: {{TRO_MONSTERA}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.16;
+}
+
+/* Bereichskarten: Bananenblatt-Muster */
+$R .area-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: {{TRO_PRINT_WHITE}} 0 0 / 120px 120px;
+  opacity: 0.16;
+  pointer-events: none;
+}
 """,
     preview=dict(
         bg="radial-gradient(60% 40% at 70% 30%,rgba(255,232,218,.9),rgba(255,232,218,0) 70%),linear-gradient(165deg,#fdf1ec,#fbe5dd 50%,#f7d9d0)",
@@ -822,6 +988,288 @@ $R .tab-indicator {
         title="linear-gradient(100deg,#164f35,#2a7d52)", card="linear-gradient(168deg,rgba(255,255,255,.84),rgba(255,255,255,.64))", cardShadow="inset 0 1px 0 #fff, 0 4px 12px rgba(120,60,60,.14)",
         track="rgba(40,70,50,.1)", line="rgba(40,70,50,.2)", areas=["linear-gradient(160deg,#3f9a6e,#2f7d5b 50%,#1d5a40)", "linear-gradient(160deg,#f68aa6,#f06d8e 50%,#d9466f)"],
         areaShadow="0 4px 10px rgba(120,60,60,.2)", radius=12),
+)
+
+theme(
+    id="herbst", pair="gluehwurm", name="Herbst", desc="Laubwald im Oktoberlicht, Eichhörnchen und Igel", light=True, color="#f8ead4",
+    font=dict(display='"Charter", "Georgia", serif', weight=700, spacing="-0.01em", label='"Charter", "Georgia", serif', label_spacing="0.14em"),
+    pal=dict(bg="#f8ead4", surface="255, 250, 241", scrim="45, 25, 10", tint="80, 45, 20", shadow="120, 70, 30", text="#3a2010", muted="#6e4a30", faint="#9a7a60",
+             accent="#c4531f", accent2="#8a1f3a", accent3="#ca8a04", grad="linear-gradient(135deg, #e07a2a 0%, #b8401a 100%)", gradtext="linear-gradient(100deg, #5a2410 0%, #c4531f 100%)",
+             archiv="linear-gradient(160deg, #e8783a 0%, #c2410c 50%, #8a2c0a 100%)", privat="linear-gradient(160deg, #c4405e 0%, #9f1239 50%, #6b0f2a 100%)",
+             claude="linear-gradient(110deg, #8a5a00 0%, #ca8a04 55%, #ecc458 100%)", radius="16px", **glass_light("80, 45, 20", 0.86, 0.68, "#fff", "120, 70, 30")),
+    css="""
+/* Warmes Oktoberlicht: Sonne oben rechts im Dunst */
+$R .aurora {
+  background:
+    {{AUT_RAYS}} right top / 100% 78% no-repeat,
+    radial-gradient(62% 36% at 88% 0%, rgba(255, 214, 140, 0.9), rgba(255, 214, 140, 0) 70%),
+    linear-gradient(180deg, #f3d6aa 0%, #f9ead2 38%, #f6e2c4 62%, #eecb9c 100%);
+}
+
+/* Ast mit Ahorn- und Eichenlaub und zwei Eicheln oben links – wiegt sich */
+$R .aurora::before {
+  left: -8vw;
+  top: -2vh;
+  width: min(80vw, 370px);
+  height: min(48.6vw, 225px);
+  background: {{AUT_BRANCH}} center / contain no-repeat;
+  transform-origin: 0 0;
+  animation: autSway 8s ease-in-out infinite alternate;
+}
+
+@keyframes autSway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+/* Wildgänse ziehen in V-Formation nach Süden über den Himmel */
+$R .aurora::after {
+  left: 0;
+  top: 22vh;
+  width: 64px;
+  height: 64px;
+  background: {{AUT_GEESE}} center / contain no-repeat;
+  animation: autGeese 46s linear infinite;
+}
+
+@keyframes autGeese {
+  from {
+    transform: translate(110vw, 4vh) scaleX(-1);
+  }
+  to {
+    transform: translate(-30vw, -6vh) scaleX(-1);
+  }
+}
+
+/* Herbstwald: Hügel im Dunst, bunte Kronen, Birken, Waldweg, Laub, Fliegenpilze und ein Igel */
+$R .aurora b {
+  display: block;
+  height: 40%;
+  background: {{AUT_WOODS}} center bottom / auto 100% no-repeat;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 22%);
+  mask: linear-gradient(180deg, transparent 0, #000 22%);
+}
+
+/* Nebel zieht langsam zwischen den Bäumen durch */
+$R .aurora b::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 40%;
+  width: 200vw;
+  height: 20%;
+  background: {{AUT_FOG}} 0 0 / 100vw 100% repeat-x;
+  animation: autFog 80s linear infinite;
+}
+
+@keyframes autFog {
+  to {
+    transform: translateX(-100vw);
+  }
+}
+
+/* Eichhörnchen knabbert auf dem Baumstumpf an einer Eichel */
+$R .aurora b::after {
+  content: "";
+  position: absolute;
+  right: 3vw;
+  bottom: 12vh;
+  width: 74px;
+  height: 80px;
+  background: {{AUT_SQUIRREL}} center / contain no-repeat;
+  transform-origin: 45% 100%;
+  animation: autNibble 5s ease-in-out infinite;
+}
+
+@keyframes autNibble {
+  0%,
+  76%,
+  100% {
+    transform: none;
+  }
+  80%,
+  88% {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+  84%,
+  92% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+/* Blätter fallen und trudeln – je drei pro Ebene, verschiedene Arten */
+$R .aurora i {
+  display: block;
+  top: -60px;
+  width: 30px;
+  height: 30px;
+  background: {{AUT_MAPLE}} center / contain no-repeat;
+  animation: autFall 19s linear infinite;
+}
+
+$R .aurora i::before,
+$R .aurora i::after {
+  content: "";
+  position: absolute;
+  left: 34vw;
+  top: -24vh;
+  width: 22px;
+  height: 34px;
+  background: {{AUT_OAK}} center / contain no-repeat;
+  animation: autTwirl 3.4s ease-in-out infinite alternate;
+}
+
+$R .aurora i::after {
+  left: -22vw;
+  top: -52vh;
+  width: 20px;
+  height: 20px;
+  background-image: {{AUT_MAPLE_Y}};
+  animation-duration: 2.6s;
+  animation-direction: alternate-reverse;
+}
+
+$R .aurora i:nth-child(1) {
+  left: 8vw;
+}
+
+$R .aurora i:nth-child(2) {
+  left: 44vw;
+  width: 24px;
+  height: 34px;
+  background-image: {{AUT_BIRCH}};
+  animation-duration: 24s;
+  animation-delay: -8s;
+}
+
+$R .aurora i:nth-child(3) {
+  left: 70vw;
+  width: 26px;
+  height: 26px;
+  background-image: {{AUT_MAPLE_Y}};
+  animation-duration: 21s;
+  animation-delay: -15s;
+}
+
+@keyframes autFall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(12vw, 28vh) rotate(140deg);
+  }
+  50% {
+    transform: translate(-4vw, 56vh) rotate(300deg);
+  }
+  75% {
+    transform: translate(14vw, 84vh) rotate(470deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(4vw, 112vh) rotate(620deg);
+    opacity: 0;
+  }
+}
+
+@keyframes autTwirl {
+  from {
+    transform: rotate(-30deg) scaleX(1);
+  }
+  to {
+    transform: rotate(40deg) scaleX(0.5);
+  }
+}
+
+$R .section-title > span:first-child::before {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  background-image: {{AUT_MAPLE}};
+}
+
+/* Bereiche: ein Blatt trudelt durch die Karte */
+$R .area-card::after {
+  right: 22px;
+  top: -30px;
+  width: 30px;
+  height: 30px;
+  background: {{AUT_LEAF_WHITE}} center / contain no-repeat;
+  opacity: 0.5;
+  animation: autCard 7s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -2.3s);
+}
+
+@keyframes autCard {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(-18px, 80px) rotate(160deg);
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(6px, 170px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+$R .btn.primary,
+$R .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 22px rgba(196, 83, 31, 0.32);
+}
+
+$R .tab-indicator {
+  background: rgba(224, 122, 42, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(196, 83, 31, 0.28);
+}
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -10px;
+  bottom: -16px;
+  width: 120px;
+  height: 112px;
+  border-radius: 0;
+  background: {{AUT_CARD}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.3;
+}
+
+/* Bereichskarten: feine Blattadern */
+$R .area-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: {{AUT_VEINS}} 0 0 / 80px 80px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+""",
+    preview=dict(
+        bg="radial-gradient(62% 36% at 88% 0%,rgba(255,214,140,.9),rgba(255,214,140,0) 70%),linear-gradient(180deg,#f3d6aa,#f9ead2 38%,#f6e2c4 62%,#eecb9c)",
+        overlay="{{AUT_BRANCH}} left -10px top -4px / 96px 58px no-repeat, {{AUT_WOODS}} center bottom / auto 44% no-repeat, {{AUT_MAPLE_Y}} right 18px top 40px / 12px 12px no-repeat",
+        title="linear-gradient(100deg,#5a2410,#c4531f)", card="rgba(255,250,241,.88)", cardShadow="inset 0 1px 0 #fff, 0 4px 12px rgba(120,70,30,.14)", track="rgba(80,45,20,.1)",
+        line="rgba(80,45,20,.2)", areas=["linear-gradient(160deg,#e8783a,#c2410c 50%,#8a2c0a)", "linear-gradient(160deg,#c4405e,#9f1239 50%,#6b0f2a)"],
+        areaShadow="0 4px 10px rgba(120,70,30,.2)", radius=8),
 )
 
 theme(
@@ -843,6 +1291,7 @@ $R .aurora {
     {{KS_SPECK}} 0 0 / 180px 180px,
     {{KS_NOISE}} 0 0 / 200px 200px,
     repeating-radial-gradient(circle at 30% -20%, rgba(255, 240, 210, 0.022) 0 1px, rgba(255, 240, 210, 0) 1px 9px),
+    radial-gradient(50% 32% at 15% 4%, rgba(255, 240, 210, 0.07), rgba(255, 240, 210, 0) 100%),
     radial-gradient(120% 70% at 30% 0%, #2a2723 0%, #181715 55%, #0f0e0d 100%);
 }
 
@@ -883,21 +1332,19 @@ $R .aurora b::before {
   }
 }
 
-/* Weicher Lichtfleck von oben, wie auf einer Glasur */
+/* Blattgold schwebt langsam herab */
 $R .aurora::after {
-  left: -20vw;
-  top: -20vh;
-  width: 90vw;
-  height: 60vh;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 240, 210, 0.07), rgba(255, 240, 210, 0));
-  animation: ksGlow 12s ease-in-out infinite alternate;
+  left: 0;
+  top: -260px;
+  width: 100%;
+  height: calc(100% + 260px);
+  background: {{KS_FLAKES}} 0 0 / 260px 260px;
+  animation: ksFlakes 40s linear infinite;
 }
 
-@keyframes ksGlow {
+@keyframes ksFlakes {
   to {
-    transform: scale(1.1);
-    opacity: 0.7;
+    transform: translateY(260px);
   }
 }
 
@@ -923,6 +1370,42 @@ $R .aurora i:nth-child(2) {
   }
   to {
     opacity: 0.75;
+  }
+}
+
+/* Eine geflickte Teeschale mit Matcha steht unten rechts, Dampf steigt auf */
+$R .aurora i:nth-child(3) {
+  display: block;
+  right: -8vw;
+  bottom: calc(96px + var(--safe-bottom));
+  width: min(64vw, 300px);
+  height: min(48vw, 225px);
+  background: {{KS_BOWL}} center bottom / contain no-repeat;
+}
+
+$R .aurora i:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  bottom: 86%;
+  width: 34%;
+  height: 90%;
+  background: {{KS_STEAM}} center bottom / contain no-repeat;
+  transform-origin: 50% 100%;
+  animation: ksSteam 6s ease-in-out infinite;
+}
+
+@keyframes ksSteam {
+  0% {
+    transform: translateY(10%) scaleY(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-14%) scaleY(1.1) skewX(-6deg);
+    opacity: 0;
   }
 }
 
@@ -994,6 +1477,20 @@ $R .tab-indicator {
 $R .tabbar {
   border-radius: 14px;
 }
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -8px;
+  bottom: -10px;
+  width: 112px;
+  height: 112px;
+  border-radius: 0;
+  background: {{KS_ENSO}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.42;
+}
 """,
     preview=dict(
         bg="radial-gradient(120% 70% at 30% 0%,#2a2723,#181715 55%,#0f0e0d)",
@@ -1004,126 +1501,10 @@ $R .tabbar {
 )
 
 
-# ============================================================================================ JAHRESZEITEN
-# Die Szene selbst zeichnet src/components/SeasonScene.tsx (Bewegung in src/seasons.css).
-# Hier: Farben, Karten und Merkzeichen – je Jahreszeit über :root[data-season="…"].
-
-SZ_SEASONS = dict(
-    fruehling=dict(accent="#3f8f4a", archiv="linear-gradient(150deg, #86c96f 0%, #4f9a4a 55%, #3a7a3c 100%)",
-                   privat="linear-gradient(150deg, #f6a8c8 0%, #e07aa2 55%, #c95a86 100%)", claude="linear-gradient(110deg, #f9d65a 0%, #f2b52a 55%, #e49a1c 100%)"),
-    sommer=dict(accent="#2a74b8", archiv="linear-gradient(150deg, #62b6ea 0%, #3a8ccc 55%, #2a6aa8 100%)",
-                privat="linear-gradient(150deg, #f58a6e 0%, #e2563e 55%, #c43e2a 100%)", claude="linear-gradient(110deg, #f8c440 0%, #f2a51c 55%, #e08a12 100%)"),
-    herbst=dict(accent="#b8471f", archiv="linear-gradient(150deg, #a3a84a 0%, #7a8530 55%, #5a6424 100%)",
-                privat="linear-gradient(150deg, #e46a36 0%, #c8481f 55%, #9e3218 100%)", claude="linear-gradient(110deg, #f2b04a 0%, #e08a2a 55%, #c06a14 100%)"),
-    winter=dict(accent="#3f6aa6", archiv="linear-gradient(150deg, #8fb4e0 0%, #5a84bf 55%, #3e6299 100%)",
-                privat="linear-gradient(150deg, #d65a62 0%, #b23a46 55%, #8a2432 100%)", claude="linear-gradient(110deg, #5e9a7a 0%, #3f7a5e 55%, #2c5a46 100%)"),
-)
-
-
-def sz_css(scene_note):
-    seasons = ""
-    for k, v in SZ_SEASONS.items():
-        seasons += f"""
-$R[data-season="{k}"] {{
-  --accent-rgb: {rgb(v['accent'])};
-  --glow-rgb: {rgb(v['accent'])};
-  --violet: {v['accent']};
-  --blue: {v['accent']};
-  --area-archiv: {v['archiv']};
-  --area-privat: {v['privat']};
-  --area-claude: {v['claude']};
-  --sz-mark: {{{{SZ_MARK_{k.upper()}}}}};
-  --sz-card: {{{{SZ_CARD_{k.upper()}}}}};
-}}
-"""
-    return f"""
-/* {scene_note} – die alten Szenen-Ebenen bleiben leer */
-$R .aurora {{
-  background: var(--bg);
-}}
-
-$R .aurora::before,
-$R .aurora::after,
-$R .aurora > i,
-$R .aurora > b {{
-  display: none;
-}}
-{seasons}
-$R .section-title > span:first-child::before {{
-  width: 13px;
-  height: 13px;
-  vertical-align: -2px;
-  background-image: var(--sz-mark);
-}}
-
-/* Bereiche: Zeichen der Jahreszeit dreht sich langsam */
-$R .area-card::after {{
-  right: 14px;
-  top: 12px;
-  width: 46px;
-  height: 46px;
-  background: var(--sz-card) center / contain no-repeat;
-  opacity: 0.4;
-  animation: szTurn 24s linear infinite;
-  animation-delay: calc(var(--i, 0) * -7s);
-}}
-
-$R .area-card.claude::after {{
-  top: 50%;
-  margin-top: -23px;
-}}
-
-@keyframes szTurn {{
-  to {{
-    transform: rotate(360deg);
-  }}
-}}
-
-$R .btn.primary,
-$R .fab {{
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 22px rgba(var(--accent-rgb), 0.32);
-}}
-
-$R .tab-indicator {{
-  background: rgba(var(--accent-rgb), 0.14);
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.26);
-}}
-"""
-
-
-SZ_PAL = dict(bg="#eef3f7", surface="255, 255, 255", scrim="30, 40, 50", tint="40, 55, 70", shadow="50, 70, 90", text="#1f2a33", muted="#4f5e6a", faint="#7f8c96",
-              accent="#3f6aa6", accent2="#3f8f4a", accent3="#e08a12", grad="linear-gradient(135deg, rgba(var(--accent-rgb), 0.85) 0%, rgb(var(--accent-rgb)) 100%)",
-              gradtext="linear-gradient(100deg, #1f2a33 0%, rgb(var(--accent-rgb)) 100%)", onaccent="#ffffff",
-              archiv=SZ_SEASONS["winter"]["archiv"], privat=SZ_SEASONS["winter"]["privat"], claude=SZ_SEASONS["winter"]["claude"], radius="16px",
-              **glass_light(tint="40, 55, 70", shadow="50, 70, 90"))
-SZ_FONT = dict(display='"Avenir Next", "Nunito", system-ui, sans-serif', weight=700, spacing="-0.01em", label='"Avenir Next", system-ui, sans-serif', label_spacing="0.12em")
-SZ_AREAS = ["linear-gradient(150deg,#8fb4e0,#5a84bf 55%,#3e6299)", "linear-gradient(150deg,#d65a62,#b23a46 55%,#8a2432)"]
-
+# ============================================================================================ DUNKEL: Glühwürmchen
 theme(
-    id="jahreszeit", pair="gluehwurm", name="Jahreszeit", desc="Ein Hof mit Apfelbaum – verwandelt sich mit dem Jahr", light=True, color="#eef3f7",
-    font=SZ_FONT, pal=SZ_PAL, css=sz_css("Ein Ort: der Hof mit Apfelbaum und Chalet zeichnet SeasonScene.tsx"),
-    preview=dict(
-        bg="linear-gradient(180deg,#b7cfe6,#e3ecf5 55%,#f7f9fc)", overlay="{{SZ_PREVIEW_ORT}} center bottom / 100% 70% no-repeat",
-        title="linear-gradient(100deg,#1f2a33,#3f6aa6)", card="linear-gradient(168deg,rgba(255,255,255,.86),rgba(255,255,255,.66))",
-        cardShadow="inset 0 1px 0 #fff, 0 4px 12px rgba(50,70,90,.12)", track="rgba(40,55,70,.1)", line="rgba(40,55,70,.2)",
-        areas=SZ_AREAS, areaShadow="0 4px 10px rgba(50,70,90,.2)", radius=10),
-)
-
-theme(
-    id="jahreszeiten", pair="gluehwurm", name="Jahreszeiten", desc="Vier Szenen: Tulpenfeld, Badesee, Herbstwald, Bergdorf", light=True, color="#eef3f7",
-    font=SZ_FONT, pal=SZ_PAL, css=sz_css("Vier Szenen: je Jahreszeit eine eigene Landschaft (SeasonScene.tsx)"),
-    preview=dict(
-        bg="linear-gradient(180deg,#bfe0f7,#e8f1f8 55%,#f7f9fc)", overlay="{{SZ_PREVIEW_VIER}} center bottom / 100% 70% no-repeat",
-        title="linear-gradient(100deg,#1f2a33,#3f8f4a)", card="linear-gradient(168deg,rgba(255,255,255,.86),rgba(255,255,255,.66))",
-        cardShadow="inset 0 1px 0 #fff, 0 4px 12px rgba(50,70,90,.12)", track="rgba(40,55,70,.1)", line="rgba(40,55,70,.2)",
-        areas=["linear-gradient(150deg,#86c96f,#4f9a4a 55%,#3a7a3c)", "linear-gradient(150deg,#e46a36,#c8481f 55%,#9e3218)"], areaShadow="0 4px 10px rgba(50,70,90,.2)", radius=10),
-)
-
-theme(
-    id="gluehwurm", pair="jahreszeit", name="Glühwürmchen", desc="Derselbe Hof in einer Sommernacht", light=False, color="#0b1328",
-    font=SZ_FONT,
+    id="gluehwurm", pair="herbst", name="Glühwürmchen", desc="Sommernacht am Weiher, Glühwürmchen tanzen", light=False, color="#0b1328",
+    font=dict(display='"Avenir Next", "Nunito", system-ui, sans-serif', weight=700, spacing="-0.01em", label='"Avenir Next", system-ui, sans-serif', label_spacing="0.12em"),
     pal=dict(bg="#0b1328", surface="20, 30, 52", scrim="2, 4, 10", tint="220, 232, 255", shadow="0, 0, 0", text="#eef2fb", muted="#a9b6cf", faint="#76839c",
              accent="#d8f27a", accent2="#7fb6e8", accent3="#f2c46a", grad="linear-gradient(135deg, #e8ff9a 0%, #b6e05a 100%)", gradtext="linear-gradient(100deg, #eef2fb 0%, #d8f27a 100%)",
              onaccent="#16220a", tabactive="#e8ff9a",
@@ -1132,38 +1513,197 @@ theme(
              **glass_dark("20, 30, 52", "200, 220, 255", "0, 0, 0")),
     dark_glass=True,
     css="""
-/* Nacht am Hof: Mond, Sterne und Glühwürmchen zeichnet SeasonScene.tsx – die alten Szenen-Ebenen bleiben leer */
+/* Nachthimmel: oben fast schwarz, zum Horizont blau – dazu ein Hauch Milchstrasse und feste Sterne */
 $R .aurora {
-  background: var(--bg);
+  background:
+    {{GW_BRANCH}} left -10px top 4vh / min(66vw, 300px) auto no-repeat,
+    {{GW_STARS_A}} 0 0 / 300px 300px,
+    radial-gradient(120% 22% at 30% 18%, rgba(190, 205, 255, 0.12), rgba(190, 205, 255, 0) 70%),
+    linear-gradient(180deg, #050a1a 0%, #0b1530 40%, #15284a 70%, #1d3352 100%);
 }
 
-$R .aurora::before,
-$R .aurora::after,
-$R .aurora > i,
-$R .aurora > b {
-  display: none;
+/* Vollmond mit Hof oben rechts – der Hof atmet leicht */
+$R .aurora::before {
+  right: -4vw;
+  top: 3vh;
+  width: 46vw;
+  height: 46vw;
+  max-width: 240px;
+  max-height: 240px;
+  background: {{GW_MOON}} center / contain no-repeat;
+  animation: gwMoon 10s ease-in-out infinite alternate;
+}
+
+@keyframes gwMoon {
+  to {
+    transform: scale(1.04);
+    opacity: 0.88;
+  }
+}
+
+/* Zweite Sternenschicht funkelt */
+$R .aurora::after {
+  inset: 0 0 40% 0;
+  background: {{GW_STARS_B}} 40px 20px / 300px 300px;
+  animation: gwTwinkle 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes gwTwinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Waldrand, Häuschen mit Licht, Weiher mit Mondspiegel, Schilf, Rohrkolben und hohe Gräser */
+$R .aurora b {
+  display: block;
+  height: 46%;
+  background: {{GW_LAND}} center bottom / auto 100% no-repeat;
+}
+
+/* Der Mondspiegel im Weiher flimmert */
+$R .aurora b::before {
+  content: "";
+  position: absolute;
+  left: calc(50% + 13.8vh - 30px);
+  bottom: 42%;
+  width: 60px;
+  height: 14%;
+  background: linear-gradient(180deg, rgba(255, 251, 230, 0) 0, rgba(255, 251, 230, 0.4) 40%, rgba(255, 251, 230, 0) 100%);
+  filter: blur(3px);
+  animation: gwShimmer 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes gwShimmer {
+  from {
+    transform: scaleX(0.6);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1.2);
+    opacity: 0.9;
+  }
+}
+
+/* Über den Gräsern blinkt ein ganzes Feld ferner Glühwürmchen */
+$R .aurora b::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0 0;
+  background: {{GW_FIELD}} 0 0 / 300px 300px;
+  animation: gwField 5s ease-in-out infinite alternate;
+}
+
+@keyframes gwField {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Glühwürmchen: je drei pro Ebene, wandern auf Schleifen und blinken */
+$R .aurora i,
+$R .aurora i::before,
+$R .aurora i::after {
+  display: block;
+  width: 30px;
+  height: 30px;
+  background: {{GW_FLY}} center / contain no-repeat;
+}
+
+$R .aurora i {
+  left: 12vw;
+  top: 62vh;
+  animation:
+    gwWander 16s ease-in-out infinite,
+    gwBlink 2.8s ease-in-out infinite;
+}
+
+$R .aurora i::before,
+$R .aurora i::after {
+  content: "";
+  position: absolute;
+  left: 46vw;
+  top: -14vh;
+  width: 22px;
+  height: 22px;
+  animation: gwBlink 3.6s ease-in-out -1.2s infinite;
+}
+
+$R .aurora i::after {
+  left: 24vw;
+  top: 12vh;
+  width: 26px;
+  height: 26px;
+  animation-duration: 2.2s;
+  animation-delay: -0.6s;
+}
+
+$R .aurora i:nth-child(2) {
+  left: 30vw;
+  top: 48vh;
+  animation-duration: 21s, 3.4s;
+  animation-delay: -7s, -1s;
+}
+
+$R .aurora i:nth-child(3) {
+  left: 4vw;
+  top: 76vh;
+  animation-duration: 18s, 2.4s;
+  animation-delay: -12s, -2s;
+  animation-direction: reverse, normal;
+}
+
+@keyframes gwWander {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 14vw -6vh;
+  }
+  50% {
+    translate: 4vw -12vh;
+  }
+  75% {
+    translate: -6vw -4vh;
+  }
+}
+
+@keyframes gwBlink {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  45%,
+  60% {
+    opacity: 1;
+  }
 }
 
 $R .section-title > span:first-child::before {
-  width: 9px;
-  height: 9px;
-  vertical-align: 0;
-  border-radius: 50%;
-  background: #e8ff8a;
-  box-shadow: 0 0 6px 2px rgba(220, 255, 120, 0.6);
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  background-image: {{GW_MARK}};
   animation: gwBlink 3s ease-in-out infinite;
 }
 
 /* Bereiche: ein Glühwürmchen schwebt über jeder Karte */
 $R .area-card::after {
-  right: 22px;
-  top: 18px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #f0ff9a;
-  box-shadow: 0 0 8px 3px rgba(220, 255, 120, 0.7), 0 0 22px 10px rgba(200, 255, 100, 0.22);
-  animation: gwFloat 7s ease-in-out infinite alternate, gwBlink 2.6s ease-in-out infinite;
+  right: 18px;
+  top: 14px;
+  width: 26px;
+  height: 26px;
+  background: {{GW_FLY}} center / contain no-repeat;
+  animation:
+    gwFloat 7s ease-in-out infinite alternate,
+    gwBlink 2.6s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * -2.3s);
 }
 
@@ -1179,31 +1719,52 @@ $R .area-card::after {
   }
 }
 
-@keyframes gwBlink {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 $R .btn.primary,
 $R .fab {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 8px 24px rgba(200, 255, 100, 0.25);
 }
+
+$R .tab-indicator {
+  background: rgba(216, 242, 122, 0.14);
+  box-shadow:
+    inset 0 0 0 1px rgba(216, 242, 122, 0.3),
+    0 0 16px rgba(216, 242, 122, 0.18);
+}
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -6px;
+  bottom: -16px;
+  width: 72px;
+  height: 90px;
+  border-radius: 0;
+  background: {{GW_JAR}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.38;
+}
+
+/* Bereichskarten: Sternenstaub */
+$R .area-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: {{GW_STARS_B}} 0 0 / 150px 150px;
+  opacity: 0.4;
+  pointer-events: none;
+}
 """,
     preview=dict(
-        bg="radial-gradient(30% 22% at 80% 12%,rgba(255,250,220,.5),rgba(255,250,220,0) 70%),linear-gradient(180deg,#070d22,#13224a 60%,#1d3550)",
-        overlay="{{SZ_PREVIEW_NACHT}} center bottom / 100% 70% no-repeat",
+        bg="{{GW_STARS_A}} 0 0/150px 150px,linear-gradient(180deg,#050a1a,#0b1530 40%,#15284a 70%,#1d3352)",
+        overlay="{{GW_MOON}} right -14px top -8px / 70px 70px no-repeat, {{GW_LAND}} center bottom / auto 52% no-repeat, {{GW_FIELD}} 0 40px / 120px 120px",
         title="linear-gradient(100deg,#eef2fb,#d8f27a)", card="rgba(20,30,52,.82)", cardShadow="inset 0 0 0 1px rgba(200,220,255,.14), 0 4px 12px rgba(0,0,0,.5)",
         track="rgba(220,232,255,.1)", line="rgba(220,232,255,.25)", areas=["linear-gradient(150deg,#2f4f8f,#22396b 55%,#172a52)", "linear-gradient(150deg,#2f6b5a,#1f5246 55%,#153a32)"],
         areaShadow="inset 0 0 0 1px rgba(200,220,255,.12), 0 4px 10px rgba(0,0,0,.4)", radius=10),
 )
-
 
 # ============================================================================================ KONZEPT
 theme(
@@ -1220,13 +1781,32 @@ theme(
 /* Wie das App-Symbol: Smaragd → Petrol mit Lichtschein oben links, dunkler Rand */
 $R .aurora {
   background:
+    radial-gradient(120% 85% at 50% 40%, rgba(1, 26, 22, 0) 55%, rgba(1, 26, 22, 0.55) 100%),
+    {{POOL_CAUSTIC_FAINT}} 0 0 / 260px 260px,
     radial-gradient(75% 45% at 10% 0%, rgba(200, 255, 236, 0.26), rgba(200, 255, 236, 0) 70%),
     linear-gradient(160deg, #12967a 0%, #0a7a64 30%, #065446 60%, #03302b 100%);
 }
 
+/* Lichtstrahlen fallen schräg ins Wasser und wandern leicht */
 $R .aurora::before {
-  inset: 0;
-  background: radial-gradient(120% 85% at 50% 40%, rgba(1, 26, 22, 0) 55%, rgba(1, 26, 22, 0.55) 100%);
+  left: -10vw;
+  top: 0;
+  width: 120vw;
+  height: 90vh;
+  background: {{POOL_RAYS}} center / 100% 100% no-repeat;
+  transform-origin: 0 0;
+  animation: poolRays 12s ease-in-out infinite alternate;
+}
+
+@keyframes poolRays {
+  from {
+    transform: skewX(-3deg);
+    opacity: 0.55;
+  }
+  to {
+    transform: skewX(4deg);
+    opacity: 1;
+  }
 }
 
 /* Unten der Pool mit Wellenringen und goldenem Innenring – darüber ein Lichtnetz */
@@ -1298,6 +1878,18 @@ $R .aurora i:nth-child(3) {
 $R .aurora i:nth-child(3) {
   border: 3px solid rgba(255, 200, 64, 0.95);
   animation-delay: 0.4s;
+}
+
+/* Beim Aufprall spritzen Tropfen hoch (laufen mit der ersten Welle nach aussen) */
+$R .aurora i:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30vw;
+  height: 12.5vw;
+  margin: -14vw 0 0 -15vw;
+  background: {{POOL_SPLASH}} center / contain no-repeat;
 }
 
 $R .aurora::after {
@@ -1426,6 +2018,31 @@ $R .fab {
 $R .tab-indicator {
   background: rgba(255, 200, 64, 0.16);
   box-shadow: inset 0 0 0 1px rgba(255, 200, 64, 0.32);
+}
+/* Speicher-Karte: Motiv unten rechts, hinter dem Inhalt */
+$R .pool-card::after {
+  display: block;
+  z-index: -1;
+  inset: auto;
+  right: -6px;
+  bottom: -6px;
+  width: 120px;
+  height: 86px;
+  border-radius: 0;
+  background: {{POOL_CARD_GOLD}} center / contain no-repeat;
+  mix-blend-mode: normal;
+  opacity: 0.4;
+}
+
+/* Bereichskarten: Lichtnetz wie auf Wasser */
+$R .area-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: {{POOL_CAUSTIC_WHITE}} 0 0 / 150px 150px;
+  opacity: 0.12;
+  pointer-events: none;
 }
 """,
     preview=dict(

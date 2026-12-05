@@ -32,10 +32,7 @@ import DriveView from "./views/DriveView";
 import LoginView from "./views/LoginView";
 import MfaView from "./views/MfaView";
 import { useAiEnabled } from "./ai/flag"; // KI-SUCHE
-import { SEASON_THEMES } from "./lib/season";
-import { useThemeId } from "./lib/useTheme";
 
-const SeasonScene = lazy(() => import("./components/SeasonScene"));
 const KontenView = lazy(() => import("./views/KontenView"));
 const ProtokollView = lazy(() => import("./views/ProtokollView"));
 const MehrView = lazy(() => import("./views/MehrView"));
@@ -62,7 +59,6 @@ const TABS: { name: RouteName; label: string; icon: IconName }[] = [
 ];
 
 function Aurora() {
-  const theme = useThemeId();
   return (
     <div className="aurora" aria-hidden="true">
       <i />
@@ -70,12 +66,6 @@ function Aurora() {
       <i />
       {/* Horizont – Bergkamm (Aurora) bzw. Eisberge (Polar) */}
       <b />
-      {/* Jahreszeiten-Designs: Landschaft nach Jahreszeit, Tageszeit und Feiertag */}
-      {SEASON_THEMES.includes(theme) && (
-        <Suspense fallback={null}>
-          <SeasonScene theme={theme} />
-        </Suspense>
-      )}
     </div>
   );
 }
