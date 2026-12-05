@@ -359,6 +359,128 @@
   opacity: 0.4;
 }
 
+/* Live-Wetter: grauer Himmel, mehr Wolken, Regen, Nebel, Blitze */
+:root[data-weather="bedeckt"] .season:not(.night),
+:root[data-weather="regen"] .season:not(.night),
+:root[data-weather="schnee"] .season:not(.night),
+:root[data-weather="nebel"] .season:not(.night) {
+  --s1: #a9b4c2;
+  --s2: #cfd6de;
+  --s3: #e8ecf0;
+  --tint: linear-gradient(rgba(90, 100, 120, 0.06), rgba(90, 100, 120, 0.14));
+}
+
+:root[data-weather="gewitter"] .season:not(.night) {
+  --s1: #6f7a8c;
+  --s2: #9aa3b2;
+  --s3: #c9ced6;
+  --tint: linear-gradient(rgba(40, 50, 70, 0.12), rgba(40, 50, 70, 0.26));
+}
+
+:root[data-weather="bedeckt"] .ss-sun,
+:root[data-weather="regen"] .ss-sun,
+:root[data-weather="schnee"] .ss-sun,
+:root[data-weather="gewitter"] .ss-sun,
+:root[data-weather="nebel"] .ss-sun {
+  opacity: 0.15;
+}
+
+.ss-clouds.more {
+  top: 13%;
+  opacity: 0.9;
+  background-size: 540px 150px;
+  animation-duration: 90s;
+  animation-direction: reverse;
+}
+
+:root[data-weather="regen"] .ss-clouds,
+:root[data-weather="gewitter"] .ss-clouds,
+:root[data-weather="bedeckt"] .ss-clouds {
+  filter: grayscale(1) brightness(0.88);
+}
+
+.ss-rain {
+  inset: -400px;
+  background-size: 200px 200px;
+  animation: ssRainA 0.7s linear infinite;
+}
+
+.ss-rain.b {
+  background-size: 320px 320px;
+  opacity: 0.6;
+  animation: ssRainB 1s linear infinite;
+}
+
+.ss-fog {
+  left: -50%;
+  width: 200%;
+  bottom: 8%;
+  height: 46%;
+  background:
+    radial-gradient(
+      40% 30% at 30% 60%,
+      rgba(255, 255, 255, 0.85),
+      rgba(255, 255, 255, 0) 70%
+    ),
+    radial-gradient(
+      35% 26% at 70% 40%,
+      rgba(255, 255, 255, 0.75),
+      rgba(255, 255, 255, 0) 70%
+    );
+  animation: ssFog 46s ease-in-out infinite alternate;
+}
+
+.ss-fog.b {
+  bottom: 22%;
+  opacity: 0.7;
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+
+.ss-flash {
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: ssFlash 11s linear infinite;
+}
+
+@keyframes ssRainA {
+  to {
+    transform: translate(-48px, 200px);
+  }
+}
+
+@keyframes ssRainB {
+  to {
+    transform: translate(-77px, 320px);
+  }
+}
+
+@keyframes ssFog {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+
+@keyframes ssFlash {
+  0%,
+  86%,
+  88.5%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  87% {
+    opacity: 0.55;
+  }
+  90% {
+    opacity: 0.35;
+  }
+}
+
 /* Glühwürmchen */
 .ss-flies {
   inset: 0;

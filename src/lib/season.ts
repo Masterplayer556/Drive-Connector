@@ -1,6 +1,12 @@
 // Jahreszeiten-Designs: welche Jahreszeit, welcher Feiertag und welche Tageszeit gerade ist.
 // Wechsel fliessend: in den drei Wochen vor dem 1. März / Juni / September / Dezember
 // kündigt sich die nächste Jahreszeit an (erster Schnee Ende November, Schneeglöckchen Ende Februar …).
+import {
+  refreshWeather,
+  storedWeather,
+  WEATHER_EVENT,
+  type WeatherKind,
+} from "./weather";
 
 /** Designs, deren Hintergrund der Jahreszeit folgt */
 export const SEASON_THEMES: string[] = [
@@ -31,6 +37,8 @@ export interface SeasonState {
   /** Brennende Adventskerzen 0 … 4 */
   advent: number;
   daypart: Daypart;
+  /** Live-Wetter am Standort (nur wenn eingeschaltet) */
+  weather?: WeatherKind | null;
 }
 
 /** Tage vor dem Wechsel, in denen sich die nächste Jahreszeit ankündigt */
@@ -209,10 +217,12 @@ export function saveSeasonPin(pin: SeasonPin) {
   applySeason();
 }
 
-/** Für Tests und Vorschau: Datum vorgeben (?datum=2026-12-24T18:00 im Testaufbau) */
+/** Für Tests und Vorschau: Datum und Wetter vorgeben (?date=2026-12-24T18:00&weather=schnee im Testaufbau) */
 let fixedDate: Date | null = null;
-export const setSeasonDate = (d: Date | null) => {
+let fixedWeather: WeatherKind | null = null;
+export const setSeasonDate = (d: Date | null, w: WeatherKind | null = null) => {
   fixedDate = d;
+  fixedWeather = w;
   applySeason();
 };
 
@@ -221,9 +231,15 @@ export const currentSeason = () => current;
 
 /** Zustand an die Seite schreiben (Attribute an <html>) und melden */
 export function applySeason() {
-  const s = seasonState(fixedDate ?? new Date(), readSeasonPin());
+  const live = storedWeather();
+  const s: SeasonState = {
+    ...seasonState(fixedDate ?? new Date(), readSeasonPin(), live?.sun),
+    weather: fixedWeather ?? live?.kind ?? null,
+  };
   current = s;
   const root = document.documentElement;
+  if (s.weather) root.dataset.weather = s.weather;
+  else delete root.dataset.weather;
   root.dataset.season = s.season;
   root.dataset.daypart = s.daypart;
   if (s.next) root.dataset.seasonTo = s.next;
@@ -237,9 +253,15 @@ export function applySeason() {
 /** Einmal beim Start: sofort anwenden, dann alle 5 Minuten und beim Zurückkehren in die App */
 export function initSeason() {
   applySeason();
-  setInterval(applySeason, 5 * 60_000);
+  const tick = () => {
+    applySeason();
+    void refreshWeather();
+  };
+  window.addEventListener(WEATHER_EVENT, applySeason);
+  void refreshWeather();
+  setInterval(tick, 5 * 60_000);
   document.addEventListener(
     "visibilitychange",
-    () => document.visibilityState === "visible" && applySeason(),
+    () => document.visibilityState === "visible" && tick(),
   );
 }

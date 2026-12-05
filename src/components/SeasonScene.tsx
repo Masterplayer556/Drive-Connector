@@ -1380,6 +1380,20 @@ const FALL: Record<Season, string> = (() => {
   };
 })();
 
+const RAIN = (() => {
+  const r = rng(17);
+  let d = "";
+  for (let i = 0; i < 26; i++) {
+    const x = n(r() * 200);
+    const y = n(r() * 200);
+    d += `M${x} ${y}l-2.4 ${n(10 + r() * 8)}`;
+  }
+  return tile(
+    200,
+    `<path d='${d}' stroke='#9fb4d0' stroke-width='1.2' stroke-linecap='round' opacity='.75'/>`,
+  );
+})();
+
 function Fall({ season, opacity }: { season: Season; opacity?: number }) {
   const bg = FALL[season];
   return (
@@ -1471,13 +1485,24 @@ export default function SeasonScene({ theme }: { theme: string }) {
     if (season === "herbst") return <Forest />;
     return <Village holiday={s.holiday} advent={s.advent} />;
   }, [season, s.next, s.t, s.holiday, s.advent, night, vier]);
-  const fall: Season | null = night ? null : season;
+  // Live-Wetter (nicht in der Glühwürmchen-Nacht): Regen und Schnee ersetzen das Rieseln der Jahreszeit, Laub fällt weiter
+  const w = night ? null : (s.weather ?? null);
+  const wet = w === "regen" || w === "gewitter";
+  const fall: Season | null = night
+    ? null
+    : w === "schnee"
+      ? "winter"
+      : wet && season !== "herbst"
+        ? null
+        : season;
+  const cloudy = w && w !== "klar" && w !== "nebel";
   return (
     <div className={`season ${vier ? "vier" : "ort"}${night ? " night" : ""}`}>
       <span className="ss-sky" />
       <span className="ss-stars" />
       <span className="ss-sun" />
       <span className="ss-clouds" />
+      {cloudy && <span className="ss-clouds more" />}
       {s.holiday === "silvester" && <Fireworks />}
       <svg
         className="ss-land"
@@ -1488,7 +1513,22 @@ export default function SeasonScene({ theme }: { theme: string }) {
       </svg>
       <span className="ss-tint" />
       {fall && <Fall season={fall} />}
-      {!night && s.next === "winter" && <Fall season="winter" opacity={s.t} />}
+      {!night && s.next === "winter" && fall !== "winter" && (
+        <Fall season="winter" opacity={s.t} />
+      )}
+      {wet && (
+        <>
+          <span className="ss-rain" style={{ backgroundImage: RAIN }} />
+          <span className="ss-rain b" style={{ backgroundImage: RAIN }} />
+        </>
+      )}
+      {w === "nebel" && (
+        <>
+          <span className="ss-fog" />
+          <span className="ss-fog b" />
+        </>
+      )}
+      {w === "gewitter" && <span className="ss-flash" />}
       {night && <Fireflies />}
     </div>
   );
