@@ -1,4 +1,4 @@
-# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neuen Designs zur Auswahl.
+# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neueren Designs (Lavendel … Kintsugi, Jahreszeiten, Glühwürmchen).
 # Aufruf im Projektordner: python3 scripts/designs/neu.py
 # Grafiken: svgs_neu.py, Farben/Szenen/Vorschau: neu_themes.py
 import json
@@ -39,6 +39,9 @@ def sel(ids, parts):
 
 
 def block(selector, body):
+    # Gruppe ohne Designs (z. B. kein flaches Design dabei): keine leere Regel schreiben
+    if not selector.strip():
+        return ""
     return f"{selector} {{\n{body.strip()}\n}}\n"
 
 
@@ -103,8 +106,7 @@ def vars_block(t):
 
 css = [
     """/* =========================================================================
-   Neue Designs ZUR AUSWAHL (16 hell, 5 dunkel) – im Design-Picker unter „Neu – zur Auswahl“.
-   Gewählt werden 5 helle und 1 dunkles; die übrigen fliegen danach wieder raus.
+   Neuere Designs: Lavendel, Zitrone, Marmor, Tropen (hell) und Kintsugi (dunkel) – aus 21 Vorschlägen ausgewählt.
    Jedes Design: Farben, Schrift, eine eigene Szene im Hintergrund (.aurora mit ::before/::after, i, b),
    Merkzeichen vor Überschriften, Karten/Knöpfe/Leiste im eigenen Stil und ein Motiv auf den Bereichskarten.
    Bewegung nur über transform/opacity; „Hintergrund bewegen“ aus hält alles an (unten).
@@ -211,10 +213,336 @@ css = [
     ),
 ]
 
+def shared_art(text, tid):
+    """Grafiken, die ein Design mehrfach braucht, nur einmal als Variable ablegen (spart viel Platz)."""
+    names = re.findall(r"\{\{([A-Z0-9_]+)\}\}", text)
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if not twice:
+        return "", text
+    for n in twice:
+        text = text.replace("{{" + n + "}}", f"var(--art-{n.lower().replace('_', '-')})")
+    body = "\n".join(f"  --art-{n.lower().replace('_', '-')}: {{{{{n}}}}};" for n in twice)
+    return f"{R(tid)} {{\n{body}\n}}\n", text
+
+
 for t in THEMES:
     css.append(f"\n/* =========================================================================\n   {t['name']} ({'hell' if t['light'] else 'dunkel'}): {t['desc']}\n   ========================================================================= */\n")
     css.append(vars_block(t))
-    css.append(art(t["css"].replace("$R", R(t["id"]))).strip() + "\n")
+    head, body = shared_art(t["css"], t["id"])
+    css.append(art(head + "\n" + body.replace("$R", R(t["id"]))).strip() + "\n")
+
+css.append(
+    """
+/* =========================================================================
+   Speicher-Diagramme der neueren Designs (Formen in src/components/NeuDonuts.tsx)
+   ========================================================================= */
+
+/* Lavendel: Kranz aus Ähren – sie wachsen nacheinander aus dem Kranz, unten eine Schleife */
+.lav-wreath {
+  fill: none;
+  stroke: #7d8b62;
+  stroke-width: 2.2;
+  opacity: 0.7;
+}
+
+.lav-leaf {
+  fill: #93a179;
+  opacity: 0.85;
+}
+
+.lav-stem {
+  fill: none;
+  stroke: #6f7f52;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.lav-flower {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 0.35;
+}
+
+.lav-flower.off {
+  fill: #e2d8f1;
+  stroke: #c6b6df;
+}
+
+.lav-spike {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.6s var(--spring),
+    opacity 0.3s;
+}
+
+.donut-stage:not(.shown) .lav-spike {
+  transform: scale(0.15);
+  opacity: 0;
+}
+
+.lav-bow {
+  fill: rgb(var(--accent-rgb));
+  transform-box: fill-box;
+  transform-origin: 50% 20%;
+  transition:
+    transform 0.5s var(--spring) 0.75s,
+    opacity 0.3s 0.75s;
+}
+
+.lav-bow .lav-bow-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.donut-stage:not(.shown) .lav-bow {
+  transform: scale(0.3);
+  opacity: 0;
+}
+
+/* Zitrone: Zitrusscheibe – dreht sich herein, die Schnitze füllen sich mit Saft in den Kontofarben */
+.cit-slice {
+  transition: transform 0.9s var(--spring);
+}
+
+.donut-stage:not(.shown) .cit-slice {
+  transform: rotate(-60deg) scale(0.86);
+}
+
+.cit-glands circle {
+  fill: #e09a00;
+  opacity: 0.45;
+}
+
+.cit-seg {
+  fill: #fcf0b4;
+}
+
+.cit-juice {
+  opacity: 0.9;
+}
+
+.cit-ves {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.cit-sheen {
+  opacity: 0.18;
+}
+
+/* Marmor: Medaillon aus Marmor mit Goldrand – belegte Teile als farbiger Marmor, ein Lichtschein wandert */
+.mar-slab,
+.mar-seg,
+.mar-vein,
+.mar-glint {
+  fill: none;
+  stroke-width: 13;
+}
+
+.mar-slab {
+  stroke: #f5f1e8;
+}
+
+.mar-seg {
+  opacity: 0.9;
+}
+
+.mar-vein {
+  stroke: #000;
+  opacity: 0.5;
+}
+
+.mar-vein.w {
+  opacity: 0.75;
+}
+
+.mar-glint {
+  stroke: #fff;
+  stroke-dasharray: 20 307;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: marDonutGlint 7s ease-in-out 1.4s infinite;
+}
+
+@keyframes marDonutGlint {
+  0% {
+    transform: rotate(-110deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  55%,
+  100% {
+    transform: rotate(250deg);
+    opacity: 0;
+  }
+}
+
+.mar-gold {
+  fill: none;
+  stroke-width: 1.4;
+}
+
+.mar-gold .thin {
+  stroke-width: 0.6;
+  opacity: 0.85;
+}
+
+.mar-seam {
+  stroke-width: 1.8;
+}
+
+/* Tropen: Kranz aus Tropenblättern – sie entrollen sich nacheinander */
+.tro-vine {
+  fill: none;
+  stroke: #4f8a5b;
+  stroke-width: 1.4;
+  opacity: 0.5;
+}
+
+.tro-leaf .off {
+  fill: #d3e7cc;
+  stroke: #a8cd9f;
+  stroke-width: 0.6;
+}
+
+.tro-shade {
+  fill: rgba(0, 0, 0, 0.13);
+}
+
+.tro-veins {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+}
+
+.tro-leaf {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.6s var(--spring),
+    opacity 0.3s;
+}
+
+.donut-stage:not(.shown) .tro-leaf {
+  transform: scale(0.15) rotate(-40deg);
+  opacity: 0;
+}
+
+/* Kintsugi: Keramikring aus Scherben – fügt sich zusammen, dann laufen die Goldnähte ein */
+.ks-clay {
+  fill: #2c2825;
+}
+
+.ks-glaze-col {
+  opacity: 0.88;
+}
+
+.ks-lip {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 0.8;
+}
+
+.ks-lip.in {
+  stroke: rgba(0, 0, 0, 0.55);
+}
+
+.ks-ring {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  transition:
+    transform 0.7s var(--spring),
+    opacity 0.4s;
+}
+
+.donut-stage:not(.shown) .ks-ring {
+  transform: scale(0.9) rotate(-14deg);
+  opacity: 0;
+}
+
+.ks-seam,
+.ks-seam-glow {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ks-seam {
+  stroke-width: 1.3;
+  transition: stroke-dasharray 1s var(--ease) 0.7s;
+}
+
+.ks-seam-glow,
+.ks-chips {
+  transition: opacity 0.6s 1.3s;
+}
+
+.ks-seam-glow {
+  stroke-width: 3.4;
+  opacity: 0.55;
+}
+
+.donut-stage:not(.shown) .ks-seam-glow,
+.donut-stage:not(.shown) .ks-chips {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* Pool (Konzept): Wasserring mit goldenem Innenring, Wellen laufen nach aussen */
+.pool-water,
+.pool-seg,
+.pool-ripple,
+.pool-gold {
+  fill: none;
+}
+
+.pool-water {
+  stroke: rgba(77, 255, 210, 0.16);
+  stroke-width: 12;
+}
+
+.pool-seg {
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.pool-gold {
+  stroke-width: 2.4;
+}
+
+.pool-ripple {
+  stroke: rgba(216, 255, 241, 0.7);
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: poolDonutRipple 3.6s ease-out infinite;
+}
+
+@keyframes poolDonutRipple {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+"""
+)
 
 css.append(
     """
@@ -235,8 +563,7 @@ def ts_str(s):
 
 
 lines = [
-    "// Neue Designs ZUR AUSWAHL – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).",
-    "// Gewählt werden 5 helle und 1 dunkles; die übrigen fliegen danach wieder raus.",
+    "// Neuere Designs (Lavendel, Zitrone, Marmor, Tropen, Kintsugi) – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).",
     'import type { ThemeInfo } from "./theme";',
     "",
     "export type NeuThemeId = " + " | ".join(json.dumps(i) for i in IDS) + ";",
@@ -252,11 +579,10 @@ for t in THEMES:
     lines += [
         "  {",
         f"    id: {json.dumps(t['id'])},",
-        f"    pair: {json.dumps('aurora' if t['light'] else 'polar')},",
+        f"    pair: {json.dumps(t.get('pair', 'aurora' if t['light'] else 'polar'))},",
         f"    name: {json.dumps(t['name'], ensure_ascii=False)},",
         f"    description: {json.dumps(t['desc'], ensure_ascii=False)},",
         f"    light: {'true' if t['light'] else 'false'},",
-        "    candidate: true,",
         f"    themeColor: {json.dumps(t['color'])},",
         "    preview: {",
         f"      bg: {ts_str(pv['bg'])},",

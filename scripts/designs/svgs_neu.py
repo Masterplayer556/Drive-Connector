@@ -47,32 +47,103 @@ def smooth_closed(pts):
 
 # ====================================================================== Lavendel
 def lav_field():
-    """Lavendelreihen laufen zum Horizont zusammen, dahinter blasse Hügel."""
+    """Provence: Lavendelreihen laufen zum Horizont zusammen – dahinter Hügel im Dunst, ein Mas mit Zypressen, ein Olivenbaum."""
     r = rnd(3)
     vx, vy, h = 300, 96, 300
     out = [
-        "<defs><linearGradient id='s' x2='0' y2='1'><stop offset='0' stop-color='#9c86c9'/><stop offset='1' stop-color='#6a4f9e'/></linearGradient>"
-        "<linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='#b9c29a'/><stop offset='1' stop-color='#7e8f5c'/></linearGradient></defs>",
-        "<path d='M0 104 C 90 70, 170 84, 250 96 S 430 64, 600 92 V 130 H 0 Z' fill='#d8cfe9'/>",
-        "<path d='M0 112 C 120 92, 220 106, 330 104 S 520 90, 600 104 V 140 H 0 Z' fill='#c9cfae' fill-opacity='.8'/>",
-        f"<rect y='{vy}' width='600' height='{h - vy}' fill='url(#g)'/>",
+        "<defs><linearGradient id='s' x2='0' y2='1'><stop offset='0' stop-color='#a893d6'/><stop offset='.45' stop-color='#8366ba'/><stop offset='1' stop-color='#5a3f8f'/></linearGradient>"
+        "<linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='#c4c79e'/><stop offset='.35' stop-color='#9c9a68'/><stop offset='1' stop-color='#6c6440'/></linearGradient>"
+        "<linearGradient id='w' x2='0' y2='1'><stop offset='0' stop-color='#f3e7d2'/><stop offset='1' stop-color='#e2d2b6'/></linearGradient></defs>",
+        # Hügel im Dunst, hinten blau-lila, davor salbeigrün
+        "<path d='M0 90 C 50 76, 110 70, 180 80 S 290 64, 370 72 S 510 84, 600 68 V 112 H 0 Z' fill='#d9d0ec'/>",
+        "<path d='M0 98 C 70 86, 150 90, 226 94 S 370 82, 452 90 S 556 96, 600 88 V 120 H 0 Z' fill='#c6ccb0'/>",
     ]
-    rows, dots = [], {}
+    # Baumreihe am Horizont
+    trees = "".join(f"M{n0(x)} {f(95.5 - r.uniform(0, 1.2))}h0" for x in range(118, 330, 7) if r.random() > .25)
+    out.append(f"<path d='{trees}' stroke='#8c9874' stroke-width='5' stroke-linecap='round' stroke-opacity='.75'/>")
+    # Olivenbaum
+    out.append("<g transform='translate(214 96)'><path d='M0 0 C 0 -3, -1 -5, 1 -8' stroke='#7a6a50' stroke-width='1.4' fill='none'/>"
+               "<g fill='#a3ad86'><circle cx='-3' cy='-10' r='4.2'/><circle cx='3' cy='-11' r='4.6'/><circle cx='0' cy='-14' r='3.8'/></g>"
+               "<g fill='#8a976e'><circle cx='-4' cy='-8.5' r='2.4'/><circle cx='4.5' cy='-9' r='2.6'/></g></g>")
+    # Mas (Bauernhaus) mit Ziegeldach, Fensterläden und Kamin, daneben Zypressen
+    cyp = "M0 0 C -2.6 -5, -2.4 -16, 0 -24 C 2.4 -16, 2.6 -5, 0 0 Z"
+    for x, s in [(347, 1.0), (353, 1.3), (402, 0.95), (408, 1.15)]:
+        out.append(f"<path d='{cyp}' fill='#3c5537' transform='translate({x} 98) scale({s})'/>")
+        out.append(f"<path d='M0 -2 C -1 -7, -1 -15, 0 -21' stroke='#567250' stroke-width='.8' fill='none' transform='translate({x} 98) scale({s})'/>")
+    out.append(
+        "<g transform='translate(375 98)'>"
+        "<rect x='-14' y='-12' width='21' height='12' fill='url(#w)'/><rect x='7' y='-9' width='10' height='9' fill='#d8c6a7'/>"
+        "<path d='M-16 -11.4 L -3.5 -18 L 9 -11.4 Z' fill='#c56f47'/><path d='M-16 -11.4 L -3.5 -18 L -3.5 -16.6 L -14 -11.4 Z' fill='#e0916a'/>"
+        "<path d='M6 -8.6 L 12 -12.4 L 18 -8.6 Z' fill='#ad5c39'/><rect x='2.5' y='-20' width='2' height='4' fill='#ad5c39'/>"
+        "<g fill='#4e6496'><rect x='-11' y='-8.5' width='2.4' height='3'/><rect x='-5.5' y='-8.5' width='2.4' height='3'/><rect x='1' y='-8.5' width='2.4' height='3'/></g>"
+        "<g fill='#8fa6cf'><rect x='-12.3' y='-8.5' width='1.1' height='3'/><rect x='-8.4' y='-8.5' width='1.1' height='3'/></g>"
+        "<rect x='-2.4' y='-4.6' width='3' height='4.6' fill='#7b5a3a'/><rect x='10' y='-5' width='2.6' height='3' fill='#4e6496'/></g>"
+    )
+    out.append(f"<rect y='{vy}' width='600' height='{h - vy}' fill='url(#g)'/>")
+    # Reihen: Hügelchen mit heller und schattiger Seite
+    rows, shade, light = [], [], []
+    spikes, tips = {}, []
     for k in range(-9, 10):
         bx = 300 + k * 74
         rows.append(f"M{vx - 1} {vy}h2L{n0(bx + 30)} {h}h-60z")
-        for i in range(2, 22):
-            t = (i / 21) ** 1.6
+        shade.append(f"M{vx} {vy}L{n0(bx + 30)} {h}h-24z")
+        light.append(f"M{vx} {vy}L{n0(bx - 30)} {h}h14z")
+        for i in range(2, 26):
+            t = (i / 25) ** 1.55
             x = vx + (bx - vx) * t + r.uniform(-1, 1) * 22 * t
             y = vy + (h - vy) * t
-            bucket(dots, (r.choice(["8d6cc4", "7a58b4", "a585d6"]), min(3, int(t * 4))), f"M{n0(x)} {n0(y)}h0")
+            b = min(3, int(t * 4))
+            col = r.choice(["8d6cc4", "7a58b4", "a585d6", "6c4aa8"])
+            if b == 0:
+                bucket(spikes, (col, b), f"M{n0(x)} {n0(y)}h0")
+            else:
+                bucket(spikes, (col, b), f"M{n0(x)} {n0(y)}v{n0(-2.2 * b)}")
+                if r.random() < .5:
+                    tips.append(f"M{n0(x)} {n0(y - 2.6 * b)}h0")
     out.append(f"<path d='{''.join(rows)}' fill='url(#s)'/>")
-    for (col, b), segs in sorted(dots.items()):
-        out.append(f"<path d='{''.join(segs)}' stroke='#{col}' stroke-width='{[2.4, 4.4, 6.4, 8.6][b]}' stroke-linecap='round' stroke-opacity='.85'/>")
+    out.append(f"<path d='{''.join(shade)}' fill='#3a2668' fill-opacity='.3'/>")
+    out.append(f"<path d='{''.join(light)}' fill='#d8c8f4' fill-opacity='.3'/>")
+    for (col, b), segs in sorted(spikes.items()):
+        out.append(f"<path d='{tight(''.join(segs))}' stroke='#{col}' stroke-width='{[2.4, 3.6, 5, 6.6][b]}' stroke-linecap='round'/>")
+    out.append(f"<path d='{''.join(tips)}' stroke='#cdb9f2' stroke-width='3.4' stroke-linecap='round' stroke-opacity='.8'/>")
     return f"<svg {NS} viewBox='0 0 600 300' preserveAspectRatio='xMidYMax slice'>{''.join(out)}</svg>"
 
 
 LAV_FIELD = lav_field()
+
+# Ein Blütenstand: Quirle aus Röhrenblüten, oben schmal, unten voller
+LAV_SPIKE = (
+    "<g id='f'>"
+    + "".join(
+        f"<ellipse cx='{f(side * (2.4 - i * .14))}' cy='{f(-i * 4.3)}' rx='{f(2.3 - i * .1)}' ry='{f(3.1 - i * .1)}' fill='{c}' transform='rotate({side * 26} {f(side * 2.2)} {f(-i * 4.3)})'/>"
+        for i in range(10) for side, c in ((-1, "#7a58b4"), (1, "#9b7fd6"))
+    )
+    + "<ellipse cx='0' cy='-44' rx='1.3' ry='2.4' fill='#b9a2e6'/></g>"
+)
+
+
+def lav_front():
+    """Hohe Lavendelhalme im Vordergrund – links und rechts ein Büschel, die Mitte bleibt frei."""
+    r = rnd(11)
+    stems, uses, blades = [], [], []
+    for side in (0, 1):
+        for k in range(9):
+            x0 = (12 + k * 9 + r.uniform(-4, 4)) if side == 0 else (378 - k * 9 + r.uniform(-4, 4))
+            lean = (r.uniform(-14, 22) if side == 0 else r.uniform(-22, 14))
+            top = r.uniform(56, 140)
+            x1, y1 = x0 + lean, top
+            stems.append(f"M{n0(x0)} 222Q{n0(x0 + lean * .2)} {n0((222 + y1) / 2)} {n0(x1)} {n0(y1)}")
+            ang = math.degrees(math.atan2(lean * .8, 222 - y1))
+            uses.append(f"<use href='#f' transform='translate({n0(x1)} {n0(y1 + 2)}) rotate({n0(ang)}) scale({r.uniform(.9, 1.25):.2f})'/>")
+            if k % 2 == 0:
+                bl = r.uniform(30, 60)
+                blades.append(f"M{n0(x0)} 222q{n0(r.uniform(-10, 10))} {n0(-bl * .6)} {n0(r.uniform(-16, 16))} {n0(-bl)}")
+    return (f"<svg {NS} viewBox='0 0 390 222' preserveAspectRatio='xMidYMax slice'><defs>{LAV_SPIKE}</defs>"
+            f"<path d='{tight(''.join(blades))}' stroke='#8b9a62' stroke-width='2' fill='none' stroke-linecap='round'/>"
+            f"<path d='{tight(''.join(stems))}' stroke='#6f7f4d' stroke-width='1.7' fill='none' stroke-linecap='round'/>{''.join(uses)}</svg>")
+
+
+LAV_FRONT = lav_front()
 
 
 def lav_sprig(stem="#6f7f4d", flower="#8a68c2", dark="#6a4ea6"):
@@ -88,711 +159,585 @@ def lav_sprig(stem="#6f7f4d", flower="#8a68c2", dark="#6a4ea6"):
 
 
 LAV_SPRIG = lav_sprig()
-LAV_SPRIG_WHITE = lav_sprig("#ffffff", "#ffffff", "#f1eaff")
 
-LAV_BUTTERFLY = f"""<svg {NS} viewBox='-20 -16 40 32'>
-<path d='M0 0 C -6 -14, -19 -14, -18 -4 C -17 3, -8 3, 0 1 Z' fill='#b79ae6' stroke='#6a4ea6' stroke-width='.8'/>
-<path d='M0 1 C -8 4, -14 12, -9 14 C -5 15, -2 8, 0 3 Z' fill='#d7c4f4' stroke='#6a4ea6' stroke-width='.8'/>
-<path d='M0 0 C 6 -14, 19 -14, 18 -4 C 17 3, 8 3, 0 1 Z' fill='#b79ae6' stroke='#6a4ea6' stroke-width='.8'/>
-<path d='M0 1 C 8 4, 14 12, 9 14 C 5 15, 2 8, 0 3 Z' fill='#d7c4f4' stroke='#6a4ea6' stroke-width='.8'/>
-<circle cx='-11' cy='-6' r='2' fill='#fff' fill-opacity='.7'/><circle cx='11' cy='-6' r='2' fill='#fff' fill-opacity='.7'/>
-<rect x='-1' y='-6' width='2' height='14' rx='1' fill='#3e2f5a'/></svg>"""
+
+def lav_bundle(col="#ffffff", col2="#f1eaff"):
+    """Drei Zweige, mit einer Schleife gebunden (Motiv auf den Bereichskarten)."""
+    spike = LAV_SPIKE.replace("#7a58b4", col).replace("#9b7fd6", col2).replace("#b9a2e6", col)
+    return (f"<svg {NS} viewBox='0 0 60 130'><defs>{spike}</defs>"
+            f"<path d='M30 128 L 30 92 Q 30 70, 18 40 M30 92 Q 30 66, 30 34 M30 92 Q 31 70, 43 42' stroke='{col}' stroke-width='1.6' fill='none' stroke-linecap='round'/>"
+            "<use href='#f' transform='translate(18 44) rotate(-20) scale(.8)'/><use href='#f' transform='translate(30 38) scale(.9)'/><use href='#f' transform='translate(43 46) rotate(22) scale(.78)'/>"
+            f"<path d='M30 98 C 20 92, 14 100, 22 104 C 26 106, 29 101, 30 98 C 31 101, 34 106, 38 104 C 46 100, 40 92, 30 98 Z' fill='{col}'/>"
+            f"<path d='M29 99 C 26 108, 22 114, 18 118 M31 99 C 34 108, 38 113, 43 116' stroke='{col}' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>")
+
+
+LAV_BUNDLE_WHITE = lav_bundle()
+
+
+def butterfly(fore="#b79ae6", fore2="#e4d6fb", hind="#cdb8f2", edge="#4b3478", spot="#f2b632"):
+    wing = (
+        "<g id='w'>"
+        f"<path d='M0 0 C -5 -13, -18 -15, -19 -6 C -19.5 0, -10 2.4, 0 1 Z' fill='url(#g)' stroke='{edge}' stroke-width='1.1'/>"
+        f"<path d='M-1 -1 L -15 -9 M-1 -.5 L -17 -4 M-1 0 L -12 0.6' stroke='{edge}' stroke-width='.45' stroke-opacity='.55'/>"
+        "<g fill='#fff'><circle cx='-16.6' cy='-8.4' r='.9'/><circle cx='-14' cy='-11.2' r='.8'/><circle cx='-17.8' cy='-4.4' r='.8'/></g>"
+        f"<path d='M0 1.2 C -8 3, -15 10, -10.5 13.6 C -6.4 15.8, -2 9, 0 3 Z' fill='{hind}' stroke='{edge}' stroke-width='1'/>"
+        f"<circle cx='-8' cy='9.4' r='1.7' fill='{spot}'/><circle cx='-8' cy='9.4' r='.7' fill='{edge}'/></g>"
+    )
+    return (f"<svg {NS} viewBox='-20 -16 40 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='{fore2}'/><stop offset='1' stop-color='{fore}'/></linearGradient>{wing}</defs>"
+            "<use href='#w'/><use href='#w' transform='scale(-1 1)'/>"
+            f"<ellipse cx='0' cy='2.4' rx='1.3' ry='7.6' fill='#3e2f5a'/><circle cx='0' cy='-6.4' r='1.7' fill='#3e2f5a'/>"
+            "<path d='M-.6 -7.6 C -2 -11, -4 -13, -5.4 -13.8 M.6 -7.6 C 2 -11, 4 -13, 5.4 -13.8' stroke='#3e2f5a' stroke-width='.6' fill='none'/>"
+            "<circle cx='-5.4' cy='-13.8' r='.7' fill='#3e2f5a'/><circle cx='5.4' cy='-13.8' r='.7' fill='#3e2f5a'/></svg>")
+
+
+LAV_BUTTERFLY = butterfly()
+LAV_BUTTERFLY_2 = butterfly("#f0b860", "#fff1d6", "#f6d59a", "#6b4a1c", "#7a58b4")
+
+LAV_BEE = f"""<svg {NS} viewBox='-16 -12 32 24'>
+<path d='M12 2 L 16 2.6 L 12 3.6 Z' fill='#33240f'/>
+<ellipse cx='3' cy='2.4' rx='9.4' ry='6.4' fill='#f2b632'/>
+<path d='M0 -3.4 C 1.6 -.4, 1.6 5.2, 0 8.4 M5 -3.4 C 6.6 -.4, 6.6 5.2, 5 8.4 M9.6 -2 C 10.8 .4, 10.8 4.4, 9.6 6.8' stroke='#33240f' stroke-width='2.4' fill='none'/>
+<ellipse cx='2' cy='0' rx='6' ry='2.2' fill='#fff' fill-opacity='.35'/>
+<circle cx='-7.4' cy='2' r='4.4' fill='#33240f'/><circle cx='-9' cy='1' r='1' fill='#fff' fill-opacity='.6'/>
+<path d='M-9 -1.8 C -11 -6, -12.6 -7.6, -14 -8 M-7 -2.2 C -8 -6.6, -9 -8.6, -10.4 -9.4' stroke='#33240f' stroke-width='.7' fill='none'/></svg>"""
+LAV_BEE_WINGS = f"""<svg {NS} viewBox='-16 -12 32 24'>
+<ellipse cx='0' cy='-6' rx='4.6' ry='7.2' transform='rotate(-28 0 -6)' fill='#fff' fill-opacity='.75' stroke='#9fb3c8' stroke-width='.5'/>
+<ellipse cx='5' cy='-5.4' rx='3.6' ry='5.8' transform='rotate(-8 5 -5.4)' fill='#fff' fill-opacity='.6' stroke='#9fb3c8' stroke-width='.5'/></svg>"""
+
+
+def lav_drift():
+    r = rnd(19)
+    out = []
+    for _ in range(9):
+        x, y = r.uniform(0, 300), r.uniform(0, 300)
+        out.append(f"<ellipse cx='{n0(x)}' cy='{n0(y)}' rx='1.5' ry='2.6' fill='#9b7fd6' fill-opacity='.7' transform='rotate({r.randint(0, 180)} {n0(x)} {n0(y)})'/>")
+    dots = "".join(f"M{n0(r.uniform(0, 300))} {n0(r.uniform(0, 300))}h0" for _ in range(14))
+    return f"<svg {NS} width='300' height='300'>{''.join(out)}<path d='{dots}' stroke='#fff4d6' stroke-width='2.4' stroke-linecap='round' stroke-opacity='.8'/></svg>"
+
+
+LAV_DRIFT = lav_drift()
 
 # ====================================================================== Zitrone
-def citrus(rind, flesh, pith, seg_line, n=10):
-    segs = []
-    for i in range(n):
-        a0 = 2 * math.pi * i / n + 0.06
-        a1 = 2 * math.pi * (i + 1) / n - 0.06
-        am = (a0 + a1) / 2
-        p = lambda a, rr: f"{f(50 + rr * math.cos(a))} {f(50 + rr * math.sin(a))}"
-        segs.append(f"<path d='M{p(am, 6)} L{p(a0, 38)} A38 38 0 0 1 {p(a1, 38)} Z' fill='{flesh}'/>")
-        segs.append(f"<ellipse cx='{f(50 + 24 * math.cos(am))}' cy='{f(50 + 24 * math.sin(am))}' rx='1.4' ry='4' fill='#fff' fill-opacity='.45' transform='rotate({f(math.degrees(am) + 90)} {f(50 + 24 * math.cos(am))} {f(50 + 24 * math.sin(am))})'/>")
+CITRUS = {
+    "lemon": dict(rind=("#ffe14d", "#f0b400"), gland="#c99200", pith="#fffbe8", membrane="#fff2b4", flesh=("#fff6b8", "#ffd21a"), seeds=True),
+    "lime": dict(rind=("#7cbf31", "#3e7c12"), gland="#2d640b", pith="#f4f9e2", membrane="#e5f3bf", flesh=("#e8f8b2", "#a5d23a"), seeds=False),
+    "orange": dict(rind=("#ffac3d", "#e56d00"), gland="#c25500", pith="#fff2de", membrane="#ffe2bb", flesh=("#ffd497", "#ff9617"), seeds=True),
+    "grapefruit": dict(rind=("#ffc46b", "#ee8d3c"), gland="#d0712c", pith="#fff4ea", membrane="#ffdcd2", flesh=("#ffc2b6", "#f0606c"), seeds=False),
+}
+
+
+def citrus(kind, n=10):
+    """Zitrusscheibe: Schale mit Öldrüsen, weisse Haut, Segmente mit Saftbläschen, Kerne, nasser Glanz."""
+    c = CITRUS[kind]
+    r = rnd(len(kind))
+    half = math.pi / n - 0.055
+    p = lambda a, rr: f"{f(50 + rr * math.cos(a))} {f(50 + rr * math.sin(a))}"
+    a0, a1 = -math.pi / 2 - half, -math.pi / 2 + half
+    seg = f"<path d='M50 44.6 L{p(a0, 38.6)} A38.6 38.6 0 0 1 {p(a1, 38.6)} Z' fill='url(#j)' stroke='url(#j)' stroke-width='1.4' stroke-linejoin='round'/>"
+    ves = []
+    for rr in (13, 19, 25, 31, 36):
+        for k in range(-2, 3):
+            if abs(k) == 2 and rr < 20:
+                continue
+            a = -math.pi / 2 + k * half * 0.36 + r.uniform(-.03, .03)
+            x, y = 50 + rr * math.cos(a), 50 + rr * math.sin(a)
+            ves.append(f"<ellipse cx='{f(x)}' cy='{f(y)}' rx='.75' ry='{f(1.6 + rr / 22)}' transform='rotate({f(math.degrees(a) + 90)} {f(x)} {f(y)})'/>")
+    glands = "".join(f"M{p(t, r.uniform(45.4, 47.2)).replace(' ', ' ')}h0" for t in [i * 2 * math.pi / 64 + r.uniform(-.03, .03) for i in range(64)])
+    seeds = ""
+    if c["seeds"]:
+        for k, rr in ((1, 11), (4, 12.5), (7, 10.5)):
+            a = -math.pi / 2 + k * 2 * math.pi / n
+            x, y = 50 + rr * math.cos(a), 50 + rr * math.sin(a)
+            seeds += f"<path d='M0 -3.2 C 1.7 -1, 1.7 2, 0 3.6 C -1.7 2, -1.7 -1, 0 -3.2 Z' fill='#fffae6' stroke='#d8c48a' stroke-width='.45' transform='translate({f(x)} {f(y)}) rotate({f(math.degrees(a) + 90)})'/>"
     return (
-        f"<svg {NS} viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='{rind}'/><circle cx='50' cy='50' r='43' fill='{pith}'/>"
-        f"<circle cx='50' cy='50' r='40' fill='{seg_line}'/>{''.join(segs)}<circle cx='50' cy='50' r='5' fill='{pith}'/></svg>"
+        f"<svg {NS} viewBox='0 0 100 100'><defs>"
+        f"<radialGradient id='r' cx='.36' cy='.3' r='.8'><stop offset='0' stop-color='{c['rind'][0]}'/><stop offset='1' stop-color='{c['rind'][1]}'/></radialGradient>"
+        f"<radialGradient id='j' gradientUnits='userSpaceOnUse' cx='50' cy='50' r='40'><stop offset='.12' stop-color='{c['flesh'][0]}'/><stop offset='1' stop-color='{c['flesh'][1]}'/></radialGradient>"
+        f"<g id='s'>{seg}<g fill='#fff' fill-opacity='.42'>{''.join(ves)}</g></g></defs>"
+        f"<circle cx='50' cy='50' r='48.6' fill='url(#r)'/>"
+        f"<path d='{glands}' stroke='{c['gland']}' stroke-width='1.1' stroke-linecap='round' stroke-opacity='.35'/>"
+        f"<circle cx='50' cy='50' r='44.2' fill='{c['pith']}'/><circle cx='50' cy='50' r='41' fill='{c['membrane']}'/>"
+        + "".join(f"<use href='#s' transform='rotate({f(i * 360 / n)} 50 50)'/>" for i in range(n))
+        + f"{seeds}<circle cx='50' cy='50' r='4.4' fill='{c['pith']}'/>"
+        "<path d='M17 34 A 36 36 0 0 1 40 14.6' stroke='#fff' stroke-opacity='.6' stroke-width='2.6' fill='none' stroke-linecap='round'/>"
+        "<circle cx='30' cy='22' r='1.4' fill='#fff' fill-opacity='.7'/></svg>"
     )
 
 
-CIT_LEMON = citrus("#f2c300", "#ffe873", "#fffbe0", "#fff3b8")
-CIT_LIME = citrus("#5f9e1c", "#bfe36b", "#f4fbe3", "#e2f3bb")
-CIT_ORANGE = citrus("#f08c00", "#ffb347", "#fff2dc", "#ffe0b0")
-CIT_LEAF = f"""<svg {NS} viewBox='0 0 80 50'>
-<path d='M4 40 C 20 8, 52 2, 76 10 C 60 34, 34 46, 4 40 Z' fill='#4f8a2b'/>
-<path d='M4 40 C 30 30, 52 18, 76 10' stroke='#2f5e17' stroke-width='1.5' fill='none'/>
-<path d='M24 32 L 30 22 M36 27 L 42 16 M48 22 L 54 12' stroke='#2f5e17' stroke-width='1' fill='none' stroke-opacity='.6'/></svg>"""
-CIT_WHITE = citrus("#ffffff", "#ffffff", "rgba(255,255,255,.4)", "rgba(255,255,255,.55)")
+CIT_LEMON = citrus("lemon")
+CIT_LIME = citrus("lime")
+CIT_ORANGE = citrus("orange")
+CIT_GRAPEFRUIT = citrus("grapefruit")
 
-# ====================================================================== Toskana (Terrakotta)
-def tuscany():
+
+def citrus_branch():
+    """Ganze Zitrone am Zweig mit zwei Blättern, einer Blüte und einer Knospe."""
     r = rnd(7)
-    out = [
-        "<path d='M0 120 C 80 90, 150 96, 230 112 S 420 84, 600 104 V 260 H 0 Z' fill='#d9caa0'/>",
-        "<path d='M0 150 C 100 122, 190 130, 290 146 S 470 120, 600 136 V 260 H 0 Z' fill='#b7ad73'/>",
-    ]
-    # Weinreihen auf dem mittleren Hügel
-    for i in range(14):
-        y = 150 + i * 6
-        out.append(f"<path d='M{300 + i * 4} {y} C {380 + i * 6} {y - 6}, {460 + i * 4} {y - 8}, 600 {y - 10}' stroke='#8a8a48' stroke-width='1.6' fill='none' stroke-opacity='.55'/>")
-    # Bauernhaus
-    out.append("<g transform='translate(410 104)'><rect x='0' y='10' width='44' height='24' fill='#f1e4c8'/><rect x='30' y='0' width='14' height='34' fill='#ead9b6'/>"
-               "<polygon points='-4,12 22,2 48,12' fill='#c4603c'/><polygon points='28,2 37,-6 46,2' fill='#b5532f'/>"
-               "<rect x='8' y='18' width='5' height='7' fill='#7a5a3a'/><rect x='18' y='18' width='5' height='7' fill='#7a5a3a'/></g>")
-    out.append("<path d='M0 196 C 120 170, 220 180, 330 196 S 500 176, 600 188 V 260 H 0 Z' fill='#9fa35b'/>")
-    out.append("<path d='M0 226 C 150 206, 260 218, 380 226 S 540 214, 600 222 V 260 H 0 Z' fill='#7d8a45'/>")
-    # Zypressen
-    for x, y, hgt in [(372, 112, 46), (386, 116, 38), (470, 108, 52), (488, 112, 40), (120, 120, 44), (134, 124, 34), (548, 132, 50), (62, 182, 62), (80, 188, 48), (250, 160, 40)]:
-        out.append(f"<path d='M{x} {y + hgt} C {x - 7} {y + hgt * .6}, {x - 5} {y + hgt * .2}, {x} {y} C {x + 5} {y + hgt * .2}, {x + 7} {y + hgt * .6}, {x} {y + hgt} Z' fill='#{r.choice(['3e5a2f', '4a6634', '36502a'])}'/>")
-    return f"<svg {NS} viewBox='0 0 600 260' preserveAspectRatio='xMidYMax slice'>{''.join(out)}</svg>"
-
-
-TOS_HILLS = tuscany()
-
-
-def olive_branch():
-    r = rnd(11)
-    leaves = []
-    for i in range(16):
-        t = i / 15
-        x = 200 - t * 170
-        y = 20 + t * 120 + math.sin(t * 4) * 8
-        side = 1 if i % 2 else -1
-        ang = -40 + side * 50 + r.uniform(-10, 10)
-        leaves.append(f"<ellipse cx='{f(x + side * 10)}' cy='{f(y + side * 4)}' rx='16' ry='3.6' fill='#{r.choice(['7d8b5a', '8c9a67', '6f7d4e'])}' transform='rotate({f(ang)} {f(x + side * 10)} {f(y + side * 4)})'/>")
-    olives = "".join(f"<ellipse cx='{x}' cy='{y}' rx='4.5' ry='6' fill='#2f3324'/><circle cx='{x - 1.5}' cy='{y - 2}' r='1.2' fill='#fff' fill-opacity='.35'/>" for x, y in [(150, 70), (118, 96), (90, 112), (170, 48)])
-    return f"<svg {NS} viewBox='0 0 220 160'><path d='M220 10 C 170 40, 120 80, 30 140' stroke='#6b5a3e' stroke-width='3' fill='none' stroke-linecap='round'/>{''.join(leaves)}{olives}</svg>"
-
-
-TOS_OLIVE = olive_branch()
-TOS_TILE = f"<svg {NS} viewBox='0 0 20 16'><path d='M1 15 V8 A9 7 0 0 1 19 8 V15 Z' fill='#c4603c'/><path d='M4 15 V9 A6 5 0 0 1 16 9 V15' fill='none' stroke='#9e4628' stroke-width='1.2'/></svg>"
-TOS_OLIVE_WHITE = f"<svg {NS} viewBox='0 0 120 120'><g fill='#fff'>" + "".join(
-    f"<ellipse cx='{f(60 + 30 * math.cos(a))}' cy='{f(60 + 30 * math.sin(a))}' rx='14' ry='4' transform='rotate({f(math.degrees(a) + 60)} {f(60 + 30 * math.cos(a))} {f(60 + 30 * math.sin(a))})'/>"
-    for a in [i * 0.62 for i in range(10)]
-) + "</g></svg>"
-
-# ====================================================================== Bauhaus
-BAU_TRIANGLE = f"<svg {NS} viewBox='0 0 100 88'><polygon points='50,0 100,88 0,88' fill='#f2b705'/></svg>"
-BAU_LINES = f"""<svg {NS} viewBox='0 0 400 200' preserveAspectRatio='xMidYMax slice'>
-<path d='M0 150 A 150 150 0 0 1 300 150' fill='none' stroke='#151515' stroke-width='3'/>
-<path d='M40 150 A 110 110 0 0 1 260 150' fill='none' stroke='#151515' stroke-width='1.2'/>
-<rect x='0' y='150' width='400' height='6' fill='#151515'/>
-<rect x='300' y='60' width='60' height='90' fill='#1d4e9e'/><circle cx='330' cy='60' r='30' fill='#e8402f'/></svg>"""
-BAU_MARK = f"<svg {NS} viewBox='0 0 36 12'><circle cx='6' cy='6' r='5' fill='#e8402f'/><rect x='13' y='1' width='10' height='10' fill='#1d4e9e'/><polygon points='30,1 35,11 25,11' fill='#f2b705'/></svg>"
-
-# ====================================================================== Comic
-COMIC_FONT = "font-family='Marker Felt, Chalkboard SE, Comic Sans MS, sans-serif' font-weight='700'"
-COM_BUBBLE = f"""<svg {NS} viewBox='0 0 160 120'>
-<path d='M80 8 C 128 8, 152 30, 152 54 C 152 80, 124 98, 86 98 C 74 98, 64 96, 56 94 L 28 114 L 38 88 C 18 80, 8 68, 8 54 C 8 30, 34 8, 80 8 Z' fill='#fff' stroke='#141414' stroke-width='4' stroke-linejoin='round'/>
-<text x='80' y='66' text-anchor='middle' font-size='34' {COMIC_FONT} fill='#141414'>WOW!</text></svg>"""
-
-
-def burst(n, r1, r2, fill, text, size=34, seed=2):
-    rr = rnd(seed)
-    pts = []
-    for i in range(n * 2):
-        a = math.pi * i / n - math.pi / 2
-        rad = (r1 if i % 2 == 0 else r2) * rr.uniform(0.9, 1.08)
-        pts.append(f"{f(80 + rad * math.cos(a))},{f(80 + rad * math.sin(a))}")
+    dimples = "".join(f"M{n0(78 + r.uniform(-30, 30))} {n0(92 + r.uniform(-20, 20))}h0" for _ in range(40))
+    leaf = lambda d, mid, gid: (f"<path d='{d}' fill='url(#{gid})'/><path d='{mid}' stroke='#2a5a14' stroke-width='1.3' fill='none' stroke-opacity='.8'/>")
     return (
-        f"<svg {NS} viewBox='0 0 160 160'><polygon points='{' '.join(pts)}' fill='{fill}' stroke='#141414' stroke-width='4' stroke-linejoin='round'/>"
-        f"<text x='80' y='{80 + size * .35}' text-anchor='middle' font-size='{size}' {COMIC_FONT} fill='#141414' transform='rotate(-8 80 80)'>{text}</text></svg>"
+        f"<svg {NS} viewBox='0 0 160 130'><defs>"
+        "<linearGradient id='a' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#6fae3c'/><stop offset='1' stop-color='#2f6a1b'/></linearGradient>"
+        "<linearGradient id='b' x1='1' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5e9e34'/><stop offset='1' stop-color='#285a16'/></linearGradient>"
+        "<radialGradient id='l' cx='.38' cy='.32' r='.75'><stop offset='0' stop-color='#fff27e'/><stop offset='.55' stop-color='#f7cc0c'/><stop offset='1' stop-color='#d99a00'/></radialGradient>"
+        "<clipPath id='c'><ellipse cx='78' cy='92' rx='40' ry='29' transform='rotate(-16 78 92)'/></clipPath></defs>"
+        + leaf("M62 44 C 82 12, 122 4, 152 14 C 130 40, 98 54, 62 44 Z", "M62 44 C 92 32, 122 22, 152 14", "a")
+        + leaf("M58 46 C 40 16, 14 8, 2 14 C 10 40, 34 54, 58 46 Z", "M58 46 C 40 32, 20 20, 2 14", "b")
+        + "<path d='M80 30 L 92 22 M100 26 L 112 16 M120 22 L 130 12 M40 34 L 30 24 M24 26 L 16 18' stroke='#2a5a14' stroke-width='.8' stroke-opacity='.45'/>"
+        "<path d='M60 46 C 62 54, 64 58, 68 64' stroke='#5b6b2a' stroke-width='2.6' fill='none' stroke-linecap='round'/>"
+        "<ellipse cx='78' cy='92' rx='40' ry='29' transform='rotate(-16 78 92)' fill='url(#l)'/>"
+        "<path d='M40 104 C 34 106, 33 110, 36 112 C 39 112, 41 108, 41 104 Z M115 81 C 121 77, 125 79, 123 83 C 121 85, 117 84, 115 81 Z' fill='#e7b100'/>"
+        f"<g clip-path='url(#c)'><path d='{dimples}' stroke='#c98f00' stroke-width='1.4' stroke-linecap='round' stroke-opacity='.25'/>"
+        "<ellipse cx='64' cy='80' rx='16' ry='7' transform='rotate(-22 64 80)' fill='#fff' fill-opacity='.45'/></g>"
+        + "".join(f"<ellipse cx='30' cy='60' rx='5.4' ry='9' fill='#fff' transform='rotate({a} 30 69)' stroke='#f3d9e6' stroke-width='.6'/>" for a in range(0, 360, 72))
+        + "<circle cx='30' cy='69' r='3.6' fill='#e9f2c4'/>"
+        + "".join(f"<path d='M30 69 l{f(6 * math.cos(math.radians(a)))} {f(6 * math.sin(math.radians(a)))}' stroke='#e7c23a' stroke-width='.7'/><circle cx='{f(30 + 6.4 * math.cos(math.radians(a)))}' cy='{f(69 + 6.4 * math.sin(math.radians(a)))}' r='.9' fill='#f2b316'/>" for a in range(0, 360, 36))
+        + "<path d='M12 40 C 16 44, 20 48, 26 56' stroke='#5b6b2a' stroke-width='1.2' fill='none'/>"
+        "<ellipse cx='12' cy='38' rx='4' ry='6' transform='rotate(-30 12 38)' fill='#fff' stroke='#f0c9dc' stroke-width='.6'/>"
+        "<path d='M10 33 C 12 31, 15 32, 15 35' stroke='#e7a3c4' stroke-width='1.2' fill='none'/></svg>"
     )
 
 
-COM_POW = burst(12, 74, 44, "#ffde3b", "POW!", 36, 2)
-COM_ZAP = burst(9, 60, 36, "#ff5d8f", "ZAP", 28, 5)
-COM_STAR = f"<svg {NS} viewBox='0 0 24 24'><polygon points='12,1 15,9 23,9 16.5,14 19,22 12,17 5,22 7.5,14 1,9 9,9' fill='#ffde3b' stroke='#141414' stroke-width='2' stroke-linejoin='round'/></svg>"
-
-# ====================================================================== Seifenblasen
-def bubble(seed=1):
-    return f"""<svg {NS} viewBox='0 0 100 100'><defs>
-<radialGradient id='b' cx='.42' cy='.38' r='.62'><stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='.78' stop-color='#fff' stop-opacity='.06'/><stop offset='.93' stop-color='#cfe8ff' stop-opacity='.35'/><stop offset='1' stop-color='#fff' stop-opacity='.7'/></radialGradient>
-<linearGradient id='r' x1='0' y1='0' x2='1' y2='1' gradientTransform='rotate({seed * 40} .5 .5)'><stop offset='0' stop-color='#ff8fd0'/><stop offset='.3' stop-color='#8fd8ff'/><stop offset='.55' stop-color='#fff59a'/><stop offset='.8' stop-color='#b99cff'/><stop offset='1' stop-color='#7fe8d0'/></linearGradient></defs>
-<circle cx='50' cy='50' r='47' fill='url(#b)'/><circle cx='50' cy='50' r='46' fill='none' stroke='url(#r)' stroke-width='2.4' stroke-opacity='.8'/>
-<path d='M24 34 A 30 30 0 0 1 44 16' stroke='#fff' stroke-width='5' stroke-linecap='round' fill='none' stroke-opacity='.85'/>
-<circle cx='30' cy='46' r='2.6' fill='#fff' fill-opacity='.8'/><path d='M70 82 A 34 34 0 0 0 84 64' stroke='#fff' stroke-width='2.4' stroke-linecap='round' fill='none' stroke-opacity='.5'/></svg>"""
+CIT_BRANCH = citrus_branch()
 
 
-BUB_A = bubble(1)
-BUB_B = bubble(3)
-BUB_C = bubble(6)
-
-# ====================================================================== Mohnfeld
-def poppy_svg(x, y, s, rot=0, open_=1.0):
-    petals = "".join(
-        f"<ellipse cx='{f(x + 7 * s * math.cos(a))}' cy='{f(y + 7 * s * math.sin(a))}' rx='{f(8.5 * s * open_)}' ry='{f(7 * s)}' fill='#e0262f' transform='rotate({f(math.degrees(a))} {f(x + 7 * s * math.cos(a))} {f(y + 7 * s * math.sin(a))})'/>"
-        for a in [math.radians(rot + k * 90) for k in range(4)]
-    )
-    inner = "".join(
-        f"<ellipse cx='{f(x + 4 * s * math.cos(a))}' cy='{f(y + 4 * s * math.sin(a))}' rx='{f(6 * s)}' ry='{f(5 * s)}' fill='#f2444b' transform='rotate({f(math.degrees(a))} {f(x + 4 * s * math.cos(a))} {f(y + 4 * s * math.sin(a))})'/>"
-        for a in [math.radians(rot + 45 + k * 90) for k in range(4)]
-    )
-    return f"{petals}{inner}<circle cx='{f(x)}' cy='{f(y)}' r='{f(3.2 * s)}' fill='#231a1a'/><circle cx='{f(x)}' cy='{f(y)}' r='{f(1.4 * s)}' fill='#5b4a3a'/>"
+def cit_dapple():
+    """Blattschatten eines Zitronenbaums, weich – wandern langsam über das Tischtuch."""
+    r = rnd(23)
+    leaves = []
+    for cx, cy, n in ((330, 80, 9), (40, 330, 6), (350, 520, 7), (60, 720, 6)):
+        for _ in range(n):
+            x, y = cx + r.uniform(-70, 70), cy + r.uniform(-60, 60)
+            leaves.append(f"<ellipse cx='{n0(x)}' cy='{n0(y)}' rx='{n0(r.uniform(16, 30))}' ry='{n0(r.uniform(7, 12))}' transform='rotate({r.randint(-80, 80)} {n0(x)} {n0(y)})'/>")
+    return (f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='7'/></filter>"
+            f"<g fill='#4f5a12' fill-opacity='.1' filter='url(#b)'>{''.join(leaves)}</g></svg>")
 
 
-def wheat_field():
-    r = rnd(5)
-    out = [
-        "<defs><linearGradient id='f' x2='0' y2='1'><stop offset='0' stop-color='#ecd291'/><stop offset='1' stop-color='#c99a3e'/></linearGradient>"
-        f"<g id='p'>{poppy_svg(0, 0, 1, 0)}</g></defs>",
-        "<path d='M0 70 C 120 52, 260 62, 380 58 S 560 52, 600 60 V 240 H 0 Z' fill='#b9c48d' fill-opacity='.6'/>",
-        "<rect y='76' width='600' height='164' fill='url(#f)'/>",
-    ]
-    stalks, ears = {}, {}
-    for i in range(115):
-        x = r.uniform(0, 600)
-        t = r.uniform(0, 1) ** 0.8
-        y = 82 + t * 150
-        hgt = 10 + t * 46
-        lean = r.uniform(-6, 6)
-        col = r.choice(["#b8862c", "#d4a64a", "#a7772a", "#e2bb62"])
-        wb = min(2, int(t * 3))
-        bucket(stalks, (col, wb), f"M{n0(x)} {n0(y)}q{f(lean * .4)} {n0(-hgt * .5)} {f(lean)} {n0(-hgt)}")
-        a = math.radians(lean * 2)
-        el = 1.5 + t * 2.6
-        dx, dy = el * math.sin(a), -el * math.cos(a)
-        bucket(ears, (col, wb), f"M{f(x + lean - dx)} {f(y - hgt - dy)}l{f(2 * dx)} {f(2 * dy)}")
-    for (col, wb), segs in stalks.items():
-        out.append(f"<path d='{tight(''.join(segs))}' stroke='{col}' stroke-width='{[.8, 1.2, 1.6][wb]}' fill='none'/>")
-    for (col, wb), segs in ears.items():
-        out.append(f"<path d='{tight(''.join(segs))}' stroke='{col}' stroke-width='{[2.4, 3.4, 4.6][wb]}' stroke-linecap='round'/>")
-    # Mohn: hinten klein, vorne gross
-    poppies, stems = [], {}
-    for i in range(36):
-        t = r.uniform(0, 1) ** 1.3
-        x = r.uniform(0, 600)
-        y = 86 + t * 140
-        bucket(stems, min(1, int(t * 2)), f"M{n0(x)} {n0(y)}v{n0(8 + t * 30)}")
-        poppies.append((y, f"<use href='#p' transform='translate({n0(x)} {n0(y)}) rotate({r.randint(0, 90)}) scale({t * 1.25 + .35:.2f})'/>"))
-    for wb, segs in stems.items():
-        out.append(f"<path d='{''.join(segs)}' stroke='#5c7a2e' stroke-width='{[.9, 1.5][wb]}'/>")
-    out += [u for _, u in sorted(poppies)]
-    return f"<svg {NS} viewBox='0 0 600 240' preserveAspectRatio='xMidYMax slice'>{''.join(out)}</svg>"
+CIT_DAPPLE = cit_dapple()
 
 
-POP_FIELD = wheat_field()
-POP_FRONT = f"""<svg {NS} viewBox='0 0 160 260'>
-<path d='M40 260 C 44 200, 30 150, 46 96' stroke='#4f6f26' stroke-width='3' fill='none'/>
-<path d='M96 260 C 92 210, 104 170, 98 132' stroke='#4f6f26' stroke-width='2.6' fill='none'/>
-<path d='M128 260 C 132 230, 122 200, 130 176' stroke='#4f6f26' stroke-width='2' fill='none'/>
-<path d='M70 260 C 66 230, 74 214, 68 200' stroke='#4f6f26' stroke-width='2' fill='none'/>
-<ellipse cx='68' cy='194' rx='5' ry='8' fill='#6b8a36'/>
-{poppy_svg(46, 92, 2.4, 10)}{poppy_svg(98, 128, 1.9, 40)}{poppy_svg(130, 172, 1.4, 70)}</svg>"""
-POP_ICON = f"<svg {NS} viewBox='0 0 40 40'>{poppy_svg(20, 20, 1.55, 20)}</svg>"
-POP_PETAL = f"<svg {NS} viewBox='0 0 20 16'><path d='M2 8 C 2 2, 12 -1, 18 4 C 19 10, 12 15, 6 14 C 3 13, 2 11, 2 8 Z' fill='#e0262f'/><path d='M4 9 C 8 7, 12 6, 16 5' stroke='#a8121b' stroke-width='.6' fill='none' stroke-opacity='.6'/></svg>"
-POP_BEE = f"""<svg {NS} viewBox='0 0 40 30'>
-<ellipse cx='16' cy='8' rx='8' ry='6' fill='#fff' fill-opacity='.75' stroke='#8aa' stroke-width='.6' transform='rotate(-20 16 8)'/>
-<ellipse cx='24' cy='8' rx='7' ry='5' fill='#fff' fill-opacity='.65' stroke='#8aa' stroke-width='.6' transform='rotate(20 24 8)'/>
-<ellipse cx='20' cy='18' rx='11' ry='8' fill='#f2b705'/>
-<path d='M14 11 V25 M20 10 V26 M26 11 V25' stroke='#231a10' stroke-width='3'/>
-<circle cx='31' cy='17' r='4' fill='#231a10'/></svg>"""
+def cit_drops():
+    r = rnd(29)
+    out = []
+    for _ in range(7):
+        x, y, s = r.uniform(10, 250), r.uniform(10, 250), r.uniform(2.2, 4.6)
+        out.append(f"<circle cx='{f(x)}' cy='{f(y)}' r='{f(s)}' fill='#fff' fill-opacity='.45' stroke='#c9a300' stroke-opacity='.22' stroke-width='.8'/>"
+                   f"<circle cx='{f(x - s * .35)}' cy='{f(y - s * .35)}' r='{f(s * .3)}' fill='#fff' fill-opacity='.9'/>")
+    return f"<svg {NS} width='260' height='260'>{''.join(out)}</svg>"
 
-# ====================================================================== Heft
-HEFT_FONT = "font-family='Bradley Hand, Noteworthy, Segoe Print, cursive' font-weight='700'"
-HEFT_DOODLES = f"""<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'>
-<g fill='none' stroke='#2148b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.55'>
-<path d='M330 70 l 7 16 l 17 1 l -13 11 l 5 17 l -15 -10 l -15 10 l 5 -17 l -13 -11 l 17 -1 Z'/>
-<path d='M300 150 c 10 -8 22 -2 20 8 c -2 12 -20 12 -24 0 c -5 -16 14 -28 30 -22 c 20 8 18 34 -2 40'/>
-<path d='M36 560 h 40 v 40 h -40 Z M52 546 h 40 v 40 M36 560 l 16 -14 M76 560 l 16 -14 M76 600 l 16 -14'/>
-<path d='M44 650 c 20 20 40 20 60 0 M58 630 v 4 M90 630 v 4'/><circle cx='74' cy='640' r='34'/>
-<path d='M300 600 q 20 -30 50 -10 M342 584 l 10 6 l -8 8'/>
-<path d='M24 240 c 6 -6 12 6 18 0 c 6 -6 12 6 18 0 c 6 -6 12 6 18 0'/>
-</g>
-<g fill='#2148b8' fill-opacity='.5' {HEFT_FONT}><text x='290' y='690' font-size='22' transform='rotate(-6 290 690)'>a² + b² = c²</text>
-<text x='30' y='470' font-size='18' transform='rotate(4 30 470)'>x = 42 ✓</text></g></svg>"""
-HEFT_PLANE = f"""<svg {NS} viewBox='0 0 60 40'>
-<polygon points='2,20 58,4 22,26' fill='#fff' stroke='#2148b8' stroke-width='1.4' stroke-linejoin='round'/>
-<polygon points='22,26 58,4 30,36' fill='#e8eefc' stroke='#2148b8' stroke-width='1.4' stroke-linejoin='round'/>
-<path d='M22 26 L 26 34 L 30 36' fill='none' stroke='#2148b8' stroke-width='1.2'/></svg>"""
-HEFT_TRAIL = f"<svg {NS} viewBox='0 0 300 120'><path d='M2 110 C 60 100, 90 40, 150 60 S 240 90, 298 6' fill='none' stroke='#2148b8' stroke-width='1.6' stroke-dasharray='6 7' stroke-linecap='round' stroke-opacity='.45'/></svg>"
-HEFT_RINGS = f"<svg {NS} width='22' height='34'><ellipse cx='5' cy='17' rx='4' ry='4.5' fill='#e9e9e4' stroke='#b8b8b0' stroke-width='1'/><path d='M3 17 C 3 8, 20 6, 21 14' fill='none' stroke='#8f949c' stroke-width='2.6' stroke-linecap='round'/><path d='M3 17 C 3 8, 20 6, 21 14' fill='none' stroke='#e3e6ea' stroke-width='1' stroke-linecap='round'/></svg>"
-HEFT_CHECK = f"<svg {NS} viewBox='0 0 20 20'><path d='M3 11 C 6 13, 7 15, 8 17 C 10 11, 14 6, 18 3' fill='none' stroke='#2148b8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>"
-HEFT_STAR_WHITE = f"<svg {NS} viewBox='0 0 60 60'><path d='M30 6 l 7 16 l 17 1 l -13 11 l 5 17 l -16 -10 l -15 10 l 5 -17 l -13 -11 l 17 -1 Z' fill='none' stroke='#fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/></svg>"
+
+CIT_DROPS = cit_drops()
+
+
+def cit_petals():
+    r = rnd(31)
+    out = []
+    for _ in range(6):
+        x, y, a = r.uniform(0, 300), r.uniform(0, 300), r.randint(0, 180)
+        out.append(f"<ellipse cx='{n0(x)}' cy='{n0(y)}' rx='3.2' ry='5.4' fill='#fff' stroke='#f2cfe0' stroke-width='.6' transform='rotate({a} {n0(x)} {n0(y)})'/>")
+    return f"<svg {NS} width='300' height='300'>{''.join(out)}</svg>"
+
+
+CIT_PETALS = cit_petals()
 
 # ====================================================================== Marmor
-def marble(base, vein, vein_op, seed, freq=".006 .018", w=400, h=800):
-    return f"""<svg {NS} width='{w}' height='{h}' viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMid slice'>
-<filter id='v' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='{freq}' numOctaves='5' seed='{seed}' stitchTiles='stitch'/>
-<feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0'/>
-<feComponentTransfer><feFuncA type='table' tableValues='0 0 0 0 0 .2 1 .2 0 0 0 0'/></feComponentTransfer>
-<feGaussianBlur stdDeviation='.6' result='a'/><feFlood flood-color='{vein}' flood-opacity='{vein_op}'/><feComposite in2='a' operator='in'/></filter>
-<rect width='{w}' height='{h}' fill='{base}'/><rect width='{w}' height='{h}' filter='url(#v)'/></svg>"""
+def marble(base, layers, w=400, h=800):
+    """Marmor aus Rauschen: weiche Wolken und mehrere Aderschichten (Farbe, Deckkraft, Frequenz, Seed, Weichheit)."""
+    defs, rects = [], [f"<rect width='{w}' height='{h}' fill='{base}'/>"]
+    for i, (col, op, freq, seed, blur, table) in enumerate(layers):
+        defs.append(
+            f"<filter id='v{i}' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='{freq}' numOctaves='5' seed='{seed}' stitchTiles='stitch'/>"
+            "<feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0'/>"
+            f"<feComponentTransfer><feFuncA type='table' tableValues='{table}'/></feComponentTransfer>"
+            f"<feGaussianBlur stdDeviation='{blur}' result='a'/><feFlood flood-color='{col}' flood-opacity='{op}'/><feComposite in2='a' operator='in'/></filter>"
+        )
+        rects.append(f"<rect x='{-w}' y='{-h // 2}' width='{w * 3}' height='{h * 2}' filter='url(#v{i})'/>")
+    # schräg gelegt: die Adern ziehen diagonal durchs Bild statt ein Netz zu bilden
+    return (f"<svg {NS} width='{w}' height='{h}' viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMid slice'>{''.join(defs)}{rects[0]}"
+            f"<g transform='rotate(-32 {w // 2} {h // 2})'>{''.join(rects[1:])}</g></svg>")
 
 
-MAR_WHITE = marble("#f7f5f1", "#7d7a74", ".55", 4)
-MAR_GOLD = f"""<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'><defs>
-<linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#a8781f'/><stop offset='.45' stop-color='#f3d27a'/><stop offset='.6' stop-color='#c6962f'/><stop offset='1' stop-color='#8a6214'/></linearGradient></defs>
-<g fill='none' stroke='url(#g)' stroke-linecap='round'>
-<path d='M-10 120 C 60 140, 90 200, 150 230 S 250 260, 300 340 S 360 420, 400 440' stroke-width='2.2'/>
-<path d='M150 230 C 170 260, 168 300, 200 320' stroke-width='1.1'/>
-<path d='M300 340 C 330 330, 360 300, 400 296' stroke-width='1.2'/>
-<path d='M-10 640 C 50 610, 100 630, 140 600 S 220 540, 260 560 S 330 640, 400 620' stroke-width='1.8'/>
-<path d='M140 600 C 150 640, 130 690, 150 730' stroke-width='1'/>
-<path d='M260 560 C 270 530, 300 510, 310 480' stroke-width='.9'/></g></svg>"""
+VEIN = "0 0 0 0 0 .25 1 .25 0 0 0 0"
+VEIN_FINE = "0 0 0 0 0 0 .7 0 0 0 0 0"
+CLOUD = "0 .2 .5 .8 1"
+# Calacatta: warmes Weiss, graue Wolken, breite weiche und feine dunkle Adern
+MAR_WHITE = marble("#f9f7f2", [("#c9c2b6", ".1", ".0016 .003", 3, 10, CLOUD), ("#aaa398", ".34", ".0012 .007", 7, 2.2, "0 0 0 0 0 0 .2 1 .2 0 0 0 0 0"), ("#77716a", ".6", ".0022 .012", 4, .5, "0 0 0 0 0 0 0 .8 0 0 0 0 0 0")])
+# Karten: helle Adern, je Karte anders gelegt (Position über --i)
+MAR_VEINS_WHITE = marble("transparent", [("#ffffff", ".35", ".003 .014", 12, 1.4, VEIN), ("#ffffff", ".75", ".004 .02", 9, .5, VEIN_FINE)], 300, 300)
+
+
+def gold_veins():
+    """Goldadern: weich geschwungen, zur Mitte dicker, mit Verästelungen und kleinen Goldflecken."""
+    r = rnd(5)
+    veins = [
+        [(-10, 120), (60, 140), (110, 200), (160, 226), (230, 262), (290, 330), (340, 400), (400, 438)],
+        [(-10, 640), (40, 614), (100, 628), (150, 596), (210, 548), (262, 560), (320, 630), (400, 616)],
+        [(160, 226), (172, 262), (166, 300), (198, 324)],
+        [(290, 330), (330, 326), (360, 300), (400, 292)],
+        [(150, 596), (158, 640), (132, 690), (150, 734)],
+        [(262, 560), (276, 528), (300, 508), (314, 478)],
+        [(-10, 380), (30, 396), (70, 386), (96, 412)],
+    ]
+    segs, flecks = [], []
+    for vi, pts in enumerate(veins):
+        main = vi < 2
+        # Catmull-Rom → Bézier, Abschnitt für Abschnitt mit eigener Breite (dick in der Mitte)
+        n = len(pts)
+        for i in range(n - 1):
+            p0, p1, p2, p3 = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(n - 1, i + 2)]
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            t = (i + .5) / (n - 1)
+            w = (2.8 if main else 1.3) * (0.35 + 0.65 * math.sin(math.pi * t))
+            segs.append(f"<path d='M{n0(p1[0])} {n0(p1[1])}C{n0(c1[0])} {n0(c1[1])} {n0(c2[0])} {n0(c2[1])} {n0(p2[0])} {n0(p2[1])}' stroke-width='{f(w)}'/>")
+            if main:
+                for _ in range(2):
+                    q = r.uniform(0, 1)
+                    x = p1[0] + (p2[0] - p1[0]) * q + r.uniform(-9, 9)
+                    y = p1[1] + (p2[1] - p1[1]) * q + r.uniform(-9, 9)
+                    flecks.append(f"M{n0(x)} {n0(y)}h0")
+    return (f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'><defs>"
+            "<linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='390' y2='844'><stop offset='0' stop-color='#a8781f'/><stop offset='.18' stop-color='#f3d27a'/>"
+            "<stop offset='.3' stop-color='#b8892d'/><stop offset='.5' stop-color='#f6dc94'/><stop offset='.66' stop-color='#a8781f'/><stop offset='.82' stop-color='#efcd72'/><stop offset='1' stop-color='#8a6214'/></linearGradient></defs>"
+            f"<g fill='none' stroke='url(#g)' stroke-linecap='round'>{''.join(segs)}<path d='{''.join(flecks)}' stroke-width='1.8'/></g></svg>")
+
+
+MAR_GOLD = gold_veins()
 MAR_GOLD_MASK = MAR_GOLD.replace("url(#g)", "#000")
-MAR_VEINS_WHITE = marble("transparent", "#ffffff", ".7", 9, ".008 .02", 300, 300)
 MAR_DIAMOND = f"<svg {NS} viewBox='0 0 12 12'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f3d27a'/><stop offset='1' stop-color='#a8781f'/></linearGradient></defs><polygon points='6,0 12,6 6,12 0,6' fill='url(#g)'/></svg>"
 
-# ====================================================================== Herbst
-def maple_inner(fill, vein):
-    pts = []
-    for a, rr in [(-90, 30), (-62, 14), (-45, 26), (-20, 12), (0, 22), (20, 10), (40, 8), (90, 4), (140, 8), (160, 10), (180, 22), (200, 12), (225, 26), (242, 14)]:
-        ra = math.radians(a)
-        pts.append(f"{f(32 + rr * math.cos(ra))},{f(32 + rr * math.sin(ra))}")
-    return (f"<polygon points='{' '.join(pts)}' fill='{fill}' stroke-linejoin='round'/>"
-            f"<path d='M32 36V6M32 34 12 22M32 34 52 22M32 36 18 50M32 36 46 50M32 36V60' stroke='{vein}' stroke-width='1' stroke-opacity='.7' fill='none'/>")
+
+def deco_corner(flip_x=False, flip_y=False):
+    """Art-déco-Ecke in Gold: Fächer, Viertelbögen und Stufenlinien."""
+    tr = f"translate({60 if flip_x else 0} {60 if flip_y else 0}) scale({-1 if flip_x else 1} {-1 if flip_y else 1})"
+    rays = "".join(f"M4 4 L{f(4 + 30 * math.cos(math.radians(a)))} {f(4 + 30 * math.sin(math.radians(a)))}" for a in (15, 30, 45, 60, 75))
+    return (f"<svg {NS} viewBox='0 0 60 60'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f3d27a'/><stop offset='.5' stop-color='#b8892d'/><stop offset='1' stop-color='#e6c46a'/></linearGradient></defs>"
+            f"<g transform='{tr}' fill='none' stroke='url(#g)' stroke-linecap='round'>"
+            "<path d='M4 4 H 58 M4 4 V 58' stroke-width='1.4'/><path d='M9 9 H 44 M9 9 V 44' stroke-width='.7'/>"
+            f"<path d='{rays}' stroke-width='.7'/><path d='M4 34 A 30 30 0 0 0 34 4 M4 24 A 20 20 0 0 0 24 4' stroke-width='.9'/>"
+            "<path d='M14 4 V 9 M4 14 H 9' stroke-width='.7'/></g>"
+            f"<g transform='{tr}'><polygon points='4,0.5 7.5,4 4,7.5 0.5,4' fill='url(#g)'/></g></svg>")
 
 
-def leaf_maple(c1, c2):
-    return (
-        f"<svg {NS} viewBox='0 0 64 64'><defs><linearGradient id='l' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='{c1}'/><stop offset='1' stop-color='{c2}'/></linearGradient></defs>"
-        f"{maple_inner('url(#l)', c2)}</svg>"
-    )
-
-
-AUT_MAPLE = leaf_maple("#e8572a", "#a8261b")
-AUT_MAPLE_Y = leaf_maple("#f2b134", "#d06a1a")
-AUT_OAK = f"""<svg {NS} viewBox='0 0 40 64'><defs><linearGradient id='l' x2='0' y2='1'><stop offset='0' stop-color='#d98c2b'/><stop offset='1' stop-color='#8f4a17'/></linearGradient></defs>
-<path d='M20 4 C 26 6, 22 12, 28 14 C 34 16, 28 22, 32 26 C 36 30, 28 34, 30 40 C 32 46, 24 48, 22 54 L 20 62 L 18 54 C 16 48, 8 46, 10 40 C 12 34, 4 30, 8 26 C 12 22, 6 16, 12 14 C 18 12, 14 6, 20 4 Z' fill='url(#l)'/>
-<path d='M20 8 V 62' stroke='#7a3c10' stroke-width='1'/></svg>"""
-AUT_BIRCH = f"<svg {NS} viewBox='0 0 40 56'><path d='M20 2 C 34 14, 36 34, 20 48 C 4 34, 6 14, 20 2 Z' fill='#f0c419'/><path d='M20 4 V 56' stroke='#a07a10' stroke-width='1.2'/><path d='M20 16 L 28 12 M20 24 L 30 20 M20 32 L 28 28 M20 16 L 12 12 M20 24 L 10 20 M20 32 L 12 28' stroke='#c59a12' stroke-width='.8'/></svg>"
-
-
-def autumn_branch():
-    r = rnd(13)
-    cols = [("#e8572a", "#a8261b"), ("#f2b134", "#d06a1a"), ("#c9452a", "#7a1d12"), ("#e07a2a", "#9a3f12")]
-    defs = "".join(
-        f"<linearGradient id='l{k}' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='{a}'/><stop offset='1' stop-color='{b}'/></linearGradient>"
-        f"<g id='m{k}'>{maple_inner(f'url(#l{k})', b)}</g>"
-        for k, (a, b) in enumerate(cols)
-    )
-    leaves = []
-    for i in range(16):
-        t = i / 15
-        x = 10 + t * 250
-        y = 30 + t * 60 + math.sin(t * 6) * 10
-        k = r.randrange(4)
-        leaves.append(f"<use href='#m{k}' transform='translate({n0(x)} {n0(y + r.uniform(-4, 22))}) rotate({r.randint(-60, 80)}) scale({r.uniform(.38, .62):.2f}) translate(-32 -32)'/>")
-    return (f"<svg {NS} viewBox='0 0 280 160'><defs>{defs}</defs><path d='M-10 20 C 60 30, 140 60, 280 100 M90 44 C 110 70, 120 90, 118 120 M180 70 C 196 60, 214 40, 230 36' "
-            f"stroke='#5a3a24' stroke-width='5' fill='none' stroke-linecap='round'/>{''.join(leaves)}</svg>")
-
-
-AUT_BRANCH = autumn_branch()
-
-
-def leaf_litter():
-    r = rnd(21)
-    out = ["<path d='M0 70 C 100 50, 200 64, 300 58 S 500 50, 600 62 V 140 H 0 Z' fill='#c98a4a' fill-opacity='.35'/>",
-           "<path d='M0 96 C 120 80, 240 90, 360 86 S 540 80, 600 90 V 140 H 0 Z' fill='#b0682e' fill-opacity='.4'/>"]
-    leaves = {}
-    for i in range(80):
-        x, y = r.uniform(0, 600), r.uniform(70, 140)
-        col = r.choice(["#e8572a", "#f2b134", "#c9452a", "#d98c2b", "#a8261b", "#e07a2a"])
-        rx, ry = r.uniform(4, 9), r.uniform(2, 4)
-        a = math.radians(r.randint(-40, 40))
-        half = max(.6, rx - ry)
-        dx, dy = half * math.cos(a), half * math.sin(a)
-        bucket(leaves, (col, 2 * round(ry)), f"M{n0(x - dx)} {n0(y - dy)}l{n0(2 * dx)} {n0(2 * dy)}")
-    for (col, w), segs in leaves.items():
-        out.append(f"<path d='{tight(''.join(segs))}' stroke='{col}' stroke-width='{w}' stroke-linecap='round' stroke-opacity='.85'/>")
-    # Pilze
-    out.append("<defs><g id='p'><rect x='-4' y='0' width='8' height='22' rx='3' fill='#f4ead8'/><path d='M-18 2 C -16 -16, 16 -16, 18 2 Z' fill='#b83a24'/>"
-               "<circle cx='-7' cy='-6' r='2.4' fill='#fff'/><circle cx='5' cy='-9' r='2' fill='#fff'/><circle cx='10' cy='-2' r='1.6' fill='#fff'/></g></defs>")
-    for x, s in [(80, 1.0), (104, 0.7), (520, 0.9)]:
-        out.append(f"<use href='#p' transform='translate({x} 104) scale({s})'/>")
-    return f"<svg {NS} viewBox='0 0 600 140' preserveAspectRatio='xMidYMax slice'>{''.join(out)}</svg>"
-
-
-AUT_FLOOR = leaf_litter()
-AUT_LEAF_WHITE = leaf_maple("#ffffff", "#ffffff")
-
-# ====================================================================== Koralle / Freibad: Lichtnetz im Wasser
-def caustics(seed, w=320, h=320, color="#ffffff", op=0.5, width=2.2):
-    r = rnd(seed)
-    # Voronoi-ähnliches Netz: Punkte im Raster gejittert, Kanten zu Nachbarn als weiche Kurven
-    n = 5
-    step = w / n
-    pts = {}
-    for i in range(-1, n + 2):
-        for j in range(-1, n + 2):
-            pts[(i, j)] = (i * step + r.uniform(-.3, .3) * step, j * step + r.uniform(-.3, .3) * step)
-    # damit die Kachel nahtlos ist: Punkte am Rand wiederholen
-    for i in range(-1, n + 2):
-        for j in range(-1, n + 2):
-            pts[(i, j)] = (pts[(i % n, j % n)][0] + (i - i % n) * step, pts[(i % n, j % n)][1] + (j - j % n) * step)
-    paths = []
-    for i in range(-1, n + 1):
-        for j in range(-1, n + 1):
-            x0, y0 = pts[(i, j)]
-            for di, dj in [(1, 0), (0, 1), (1, 1)]:
-                x1, y1 = pts[(i + di, j + dj)]
-                mx, my = (x0 + x1) / 2 + r.uniform(-8, 8), (y0 + y1) / 2 + r.uniform(-8, 8)
-                paths.append(f"M{n0(x0)} {n0(y0)}q{n0(mx - x0)} {n0(my - y0)} {n0(x1 - x0)} {n0(y1 - y0)}")
-    return (f"<svg {NS} width='{w}' height='{h}'><filter id='b'><feGaussianBlur stdDeviation='1.2'/></filter>"
-            f"<path d='{tight(''.join(paths))}' fill='none' stroke='{color}' stroke-opacity='{op}' stroke-width='{width}' stroke-linecap='round' filter='url(#b)'/></svg>")
-
-
-CAU_A = caustics(4)
-CAU_B = caustics(9, 260, 260, "#ffffff", 0.35, 3)
-
-
-def reef():
-    r = rnd(17)
-    out = ["<path d='M0 150 C 100 136, 220 146, 330 140 S 520 132, 600 142 V 200 H 0 Z' fill='#e9d3a6'/>"]
-    grass = []
-    for i in range(24):
-        x = r.uniform(0, 600)
-        hgt = r.uniform(40, 90)
-        grass.append(f"M{n0(x)} 150c-8 {n0(-hgt * .4)} 10 {n0(-hgt * .7)} {n0(r.uniform(-6, 6))} {n0(-hgt)}")
-    out.append(f"<path d='{tight(''.join(grass))}' stroke='#3c9a7a' stroke-width='3' fill='none' stroke-linecap='round' stroke-opacity='.7'/>")
-    parts = {}
-
-    def branch(x, y, ang, length, w, col, depth):
-        if depth == 0 or length < 6:
-            bucket(parts, (col, f(w * 1.4)), f"M{n0(x)} {n0(y)}h0")
-            return
-        x1 = x + length * math.cos(ang)
-        y1 = y + length * math.sin(ang)
-        bucket(parts, (col, f(w)), f"M{n0(x)} {n0(y)}l{n0(x1 - x)} {n0(y1 - y)}")
-        for d in (-0.45, 0.42):
-            branch(x1, y1, ang + d + r.uniform(-.15, .15), length * r.uniform(.62, .78), w * .78, col, depth - 1)
-
-    for x, col in [(70, "#ff7a6b"), (190, "#ff9f7a"), (300, "#f2607e"), (430, "#ff8a65"), (540, "#f47a9a")]:
-        branch(x, 152, -math.pi / 2 + r.uniform(-.2, .2), r.uniform(26, 36), 7, col, 4)
-    for (col, w), segs in parts.items():
-        out.append(f"<path d='{tight(''.join(segs))}' stroke='{col}' stroke-width='{w}' stroke-linecap='round'/>")
-    # Hirnkorallen
-    for x, s, col in [(130, 1.0, "#e9a3c0"), (360, 1.2, "#f6c07a"), (500, 0.8, "#c8a2e8")]:
-        out.append(f"<ellipse cx='{x}' cy='{f(148 - 6 * s)}' rx='{f(26 * s)}' ry='{f(16 * s)}' fill='{col}'/>")
-        out.append(f"<path d='M{f(x - 18 * s)} {f(146 - 6 * s)}q6-8 12 0t12 0 12 0' stroke='#fff' stroke-opacity='.45' stroke-width='1.6' fill='none'/>")
-    # Fächerkoralle
-    fan = "".join(f"M250 150l{n0(60 * math.cos(math.radians(a)))} {n0(-60 * math.sin(math.radians(a)))}" for a in range(30, 151, 10))
-    out.append(f"<path d='{tight(fan)}' stroke='#b86bd6' stroke-width='1.4' stroke-opacity='.8'/>"
-               "<path d='M198 120a60 60 0 0 1 104 0' stroke='#b86bd6' stroke-width='1.2' fill='none' stroke-opacity='.6'/>")
-    return f"<svg {NS} viewBox='0 0 600 200' preserveAspectRatio='xMidYMax slice'>{''.join(out)}</svg>"
-
-
-KOR_REEF = reef()
-
-
-def fish(body, fin, stripe):
-    return f"""<svg {NS} viewBox='0 0 60 34'>
-<path d='M8 17 C 16 4, 38 2, 48 17 C 38 32, 16 30, 8 17 Z' fill='{body}'/>
-<path d='M46 17 L 58 6 L 56 17 L 58 28 Z' fill='{fin}'/><path d='M24 6 C 28 0, 36 1, 38 6 Z' fill='{fin}'/>
-<path d='M22 6 C 18 12, 18 22, 22 28' stroke='{stripe}' stroke-width='3' fill='none'/><path d='M34 5 C 31 12, 31 22, 34 29' stroke='{stripe}' stroke-width='2.4' fill='none'/>
-<circle cx='14' cy='15' r='2.2' fill='#1a1a1a'/><circle cx='13.4' cy='14.4' r='.7' fill='#fff'/></svg>"""
-
-
-KOR_FISH_A = fish("#ffb020", "#ff7a00", "#ffffff")
-KOR_FISH_B = fish("#3aa0ff", "#1b5fd6", "#ffe066")
-KOR_BUBBLES = f"<svg {NS} viewBox='0 0 30 120'><g fill='none' stroke='#fff' stroke-opacity='.8' stroke-width='1.2'><circle cx='15' cy='110' r='5'/><circle cx='10' cy='80' r='3.5'/><circle cx='18' cy='52' r='4'/><circle cx='12' cy='24' r='2.6'/><circle cx='16' cy='6' r='2'/></g></svg>"
-KOR_ICON = f"<svg {NS} viewBox='0 0 20 20'><path d='M10 19 V 9 M10 13 L 5 8 M10 11 L 15 6 M5 8 V 4 M15 6 V 2 M10 9 V 5' stroke='#ff6b5b' stroke-width='2.4' stroke-linecap='round' fill='none'/></svg>"
-
-# ====================================================================== Azulejo
-def azulejo(blue="#1d4fa3", light="#6f9be0", bg="#fdfdfb", size=96):
-    s = size
-    h = s / 2
-    petals = "".join(
-        f"<path d='M{h} {h} C {f(h + 10 * math.cos(a - .5))} {f(h + 10 * math.sin(a - .5))}, {f(h + 26 * math.cos(a - .25))} {f(h + 26 * math.sin(a - .25))}, {f(h + 30 * math.cos(a))} {f(h + 30 * math.sin(a))} "
-        f"C {f(h + 26 * math.cos(a + .25))} {f(h + 26 * math.sin(a + .25))}, {f(h + 10 * math.cos(a + .5))} {f(h + 10 * math.sin(a + .5))}, {h} {h} Z' fill='{blue}'/>"
-        for a in [k * math.pi / 2 + math.pi / 4 for k in range(4)]
-    )
-    small = "".join(
-        f"<path d='M{h} {h} C {f(h + 6 * math.cos(a - .5))} {f(h + 6 * math.sin(a - .5))}, {f(h + 16 * math.cos(a - .3))} {f(h + 16 * math.sin(a - .3))}, {f(h + 20 * math.cos(a))} {f(h + 20 * math.sin(a))} "
-        f"C {f(h + 16 * math.cos(a + .3))} {f(h + 16 * math.sin(a + .3))}, {f(h + 6 * math.cos(a + .5))} {f(h + 6 * math.sin(a + .5))}, {h} {h} Z' fill='{light}'/>"
-        for a in [k * math.pi / 2 for k in range(4)]
-    )
-    corners = "".join(f"<path d='M{x} {y} m {-16 if x else 16} 0 a 16 16 0 0 {1 if (x == 0) == (y == 0) else 0} {16 if x == 0 else -16} {16 if y == 0 else -16}' fill='none' stroke='{blue}' stroke-width='3'/>"
-                      f"<circle cx='{x}' cy='{y}' r='8' fill='{light}'/>" for x in (0, s) for y in (0, s))
-    return (f"<svg {NS} width='{s}' height='{s}' viewBox='0 0 {s} {s}'><rect width='{s}' height='{s}' fill='{bg}'/>{corners}{petals}{small}"
-            f"<circle cx='{h}' cy='{h}' r='6' fill='{bg}' stroke='{blue}' stroke-width='2'/><circle cx='{h}' cy='{h}' r='2.4' fill='{blue}'/>"
-            f"<rect width='{s}' height='{s}' fill='none' stroke='#c9d3e6' stroke-width='1'/></svg>")
-
-
-AZ_TILE = azulejo()
-AZ_TILE_WHITE = azulejo("rgba(255,255,255,.55)", "rgba(255,255,255,.3)", "transparent", 72)
-AZ_BORDER = f"""<svg {NS} width='48' height='48' viewBox='0 0 48 48'><rect width='48' height='48' fill='#1d4fa3'/>
-<path d='M0 24 C 8 10, 16 10, 24 24 S 40 38, 48 24' fill='none' stroke='#fff' stroke-width='3'/><circle cx='12' cy='14' r='3' fill='#fff'/><circle cx='36' cy='34' r='3' fill='#fff'/>
-<rect y='0' width='48' height='3' fill='#f2c14e'/><rect y='45' width='48' height='3' fill='#f2c14e'/></svg>"""
-AZ_ICON = azulejo("#1d4fa3", "#6f9be0", "#fff", 48).replace("stroke='#c9d3e6'", "stroke='#1d4fa3'")
-
-# ====================================================================== Memphis
-MEM_SQUIGGLE = f"<svg {NS} viewBox='0 0 200 60'><path d='M6 30 C 20 6, 34 6, 46 30 S 72 54, 86 30 S 112 6, 126 30 S 152 54, 166 30 S 188 10, 196 24' fill='none' stroke='#141414' stroke-width='7' stroke-linecap='round'/></svg>"
-MEM_ZIGZAG = f"<svg {NS} viewBox='0 0 200 50'><path d='M4 40 L 28 10 L 52 40 L 76 10 L 100 40 L 124 10 L 148 40 L 172 10 L 196 40' fill='none' stroke='#19c2b2' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/></svg>"
-MEM_TRI = f"<svg {NS} viewBox='0 0 100 90'><polygon points='50,6 94,84 6,84' fill='none' stroke='#ffb400' stroke-width='9' stroke-linejoin='round'/></svg>"
-MEM_STRIPE_CIRCLE = f"""<svg {NS} viewBox='0 0 100 100'><defs><clipPath id='c'><circle cx='50' cy='50' r='46'/></clipPath></defs>
-<g clip-path='url(#c)'><rect width='100' height='100' fill='#fff'/>{''.join(f"<rect x='{x}' y='0' width='6' height='100' fill='#141414'/>" for x in range(2, 100, 12))}</g>
-<circle cx='50' cy='50' r='46' fill='none' stroke='#141414' stroke-width='3'/></svg>"""
-MEM_HALF = f"<svg {NS} viewBox='0 0 100 50'><path d='M0 50 A 50 50 0 0 1 100 50 Z' fill='#ff6f91'/></svg>"
-
-
-def confetti():
-    r = rnd(31)
-    cols = ["#19c2b2", "#ffb400", "#ff6f91", "#141414", "#7b61ff"]
-    out = []
-    for _ in range(36):
-        x, y, c = r.uniform(0, 390), r.uniform(0, 844), r.choice(cols)
-        k = r.randint(0, 3)
-        rot = r.randint(0, 180)
-        if k == 0:
-            out.append(f"<circle cx='{f(x)}' cy='{f(y)}' r='{f(r.uniform(3, 6))}' fill='{c}'/>")
-        elif k == 1:
-            out.append(f"<rect x='{f(x)}' y='{f(y)}' width='14' height='5' rx='1' fill='{c}' transform='rotate({rot} {f(x)} {f(y)})'/>")
-        elif k == 2:
-            out.append(f"<polygon points='{f(x)},{f(y - 6)} {f(x + 6)},{f(y + 5)} {f(x - 6)},{f(y + 5)}' fill='{c}' transform='rotate({rot} {f(x)} {f(y)})'/>")
-        else:
-            out.append(f"<path d='M{f(x)} {f(y)} q 4 -6 8 0 t 8 0' fill='none' stroke='{c}' stroke-width='2.6' stroke-linecap='round' transform='rotate({rot} {f(x)} {f(y)})'/>")
-    return f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'>{''.join(out)}</svg>"
-
-
-MEM_CONFETTI = confetti()
-MEM_TRI_SMALL = f"<svg {NS} viewBox='0 0 12 11'><polygon points='6,0 12,11 0,11' fill='#ff6f91'/></svg>"
-MEM_SQUIGGLE_WHITE = MEM_SQUIGGLE.replace("#141414", "#ffffff")
-
-# ====================================================================== Wanderkarte (Topografie)
-def contours():
-    r = rnd(8)
-    peaks = [(300, 150, 9, 1.0), (70, 520, 8, 0.9), (330, 720, 6, 0.8), (150, 300, 4, 0.6)]
-    minor, major, tops = [], [], []
-    for px, py, n, s in peaks:
-        phase = [r.uniform(0, 6.28) for _ in range(4)]
-        amp = [r.uniform(.05, .14) for _ in range(4)]
-        for k in range(1, n + 1):
-            rad = k * 25 * s
-            m = max(10, int(rad / 9))
-            pts = []
-            for i in range(m):
-                a = i / m * 2 * math.pi
-                q = 1 + sum(amp[j] * math.sin((j + 2) * a + phase[j]) for j in range(4))
-                pts.append((px + rad * q * math.cos(a) * 1.25, py + rad * q * math.sin(a)))
-            (major if k % 5 == 0 else minor).append(smooth_closed(pts))
-        tops.append(f"M{px} {py - 6}l6 10h-12z")
-    lake = "<path d='M210 430 C 250 400, 320 410, 340 440 C 360 470, 320 500, 270 492 C 230 486, 190 460, 210 430 Z' fill='#a9d3ea' stroke='#4f8fbf' stroke-width='1.4'/>"
-    forest = "<path d='M0 360 C 40 340, 90 350, 110 380 C 130 410, 90 450, 40 440 C 10 434, 0 420, 0 400 Z' fill='#bcd9a6' fill-opacity='.7'/>"
-    trail = "<path d='M60 800 C 90 720, 140 690, 160 620 S 150 520, 200 470 S 290 380, 300 260 S 310 190, 300 160' fill='none' stroke='#d6402c' stroke-width='2.4' stroke-dasharray='7 6' stroke-linecap='round'/>"
-    lines = (f"<g fill='none' stroke='#9a6b3c'><path d='{''.join(minor)}' stroke-opacity='.32' stroke-width='.9'/>"
-             f"<path d='{''.join(major)}' stroke-opacity='.55' stroke-width='1.6'/></g>"
-             f"<path d='{''.join(tops)}' fill='#7a4e26' fill-opacity='.6'/>")
-    return f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'>{forest}{lake}{lines}{trail}</svg>"
-
-
-TOP_MAP = contours()
-TOP_PIN = f"<svg {NS} viewBox='0 0 30 40'><path d='M15 39 C 8 28, 2 22, 2 14 A 13 13 0 0 1 28 14 C 28 22, 22 28, 15 39 Z' fill='#d6402c' stroke='#8f2416' stroke-width='1.2'/><circle cx='15' cy='14' r='5' fill='#fff'/></svg>"
-TOP_COMPASS = f"""<svg {NS} viewBox='0 0 100 100'><g fill='none' stroke='#7a4e26' stroke-opacity='.6'><circle cx='50' cy='50' r='44' stroke-width='1.4'/><circle cx='50' cy='50' r='36' stroke-width='.8'/></g>
-<polygon points='50,8 56,50 50,92 44,50' fill='#7a4e26' fill-opacity='.35'/><polygon points='8,50 50,44 92,50 50,56' fill='#7a4e26' fill-opacity='.25'/>
-<polygon points='50,12 55,50 45,50' fill='#d6402c'/><polygon points='50,88 55,50 45,50' fill='#4a3a2a'/>
-<text x='50' y='7' text-anchor='middle' font-size='9' font-family='DIN Alternate, Arial, sans-serif' font-weight='700' fill='#7a4e26'>N</text></svg>"""
-TOP_RINGS_WHITE = f"<svg {NS} viewBox='0 0 120 120'><g fill='none' stroke='#fff' stroke-opacity='.4'>" + "".join(
-    f"<ellipse cx='60' cy='60' rx='{k * 9 * 1.2}' ry='{k * 9}' stroke-width='{1.4 if k % 3 == 0 else .8}' transform='rotate(-14 60 60)'/>" for k in range(1, 7)
-) + "</g><polygon points='60,52 66,62 54,62' fill='#fff' fill-opacity='.7'/></svg>"
-TOP_SUMMIT = f"<svg {NS} viewBox='0 0 14 12'><polygon points='7,0 14,12 0,12' fill='#2f6b3a'/><polygon points='7,0 9.4,4 4.6,4' fill='#fff'/></svg>"
+MAR_CORNER_TL = deco_corner()
+MAR_CORNER_TR = deco_corner(flip_x=True)
+MAR_CORNER_BL = deco_corner(flip_y=True)
+MAR_CORNER_BR = deco_corner(True, True)
 
 # ====================================================================== Tropen
-def monstera(col="#1f6b46", vein="#2f8a5e"):
-    # Herzförmiges Blatt mit Schlitzen und Löchern
-    slits = []
+def monstera(c1="#3a9a66", c2="#145236", vein="#7cc79c", holes=True, flat=None):
+    """Monstera: Herzblatt mit tiefen Schlitzen bis nahe an die Mittelrippe und Löchern entlang der Rippe."""
+    cut = []
     for side in (-1, 1):
-        for k, (y, l) in enumerate([(56, 40), (86, 46), (116, 44), (146, 36)]):
-            x0 = 100 + side * 14
-            slits.append(f"<path d='M{f(x0 + side * l)} {f(y - 14)} L {f(x0 + side * 10)} {f(y + 4)} L {f(x0 + side * (l + 30))} {f(y + 2)} Z' fill='#000'/>")
-        for y in (70, 104, 136):
-            slits.append(f"<ellipse cx='{100 + side * 26}' cy='{y}' rx='4' ry='7' fill='#000'/>")
-    cut = "".join(slits)
-    return (f"<svg {NS} viewBox='0 0 200 200'><defs><mask id='m'><rect width='200' height='200' fill='#fff'/>{cut}</mask></defs>"
-            f"<path d='M100 186 C 40 170, 6 120, 12 76 C 18 34, 60 12, 100 30 C 140 12, 182 34, 188 76 C 194 120, 160 170, 100 186 Z' fill='{col}' mask='url(#m)'/>"
-            f"<path d='M100 30 C 98 80, 98 140, 100 186' stroke='{vein}' stroke-width='3' fill='none'/></svg>")
+        for y, inner in ((60, 20), (88, 15), (116, 14), (144, 16), (170, 24)):
+            x0 = 100 + side * inner
+            cut.append(f"<path d='M{x0} {y} Q{100 + side * 50} {y - 14} {100 + side * 130} {y - 52} L{100 + side * 130} {y - 42} Q{100 + side * 54} {y - 6} {x0 + side * 2} {y + 2} Z' fill='#000'/>")
+        if holes:
+            for y in (78, 106, 134):
+                cut.append(f"<ellipse cx='{100 + side * 30}' cy='{y}' rx='3.2' ry='6.4' transform='rotate({side * 55} {100 + side * 30} {y})' fill='#000'/>")
+    veins = "".join(f"M100 {y + 14}Q{100 + s * 40} {y + 2} {100 + s * 84} {y - 28}" for s in (-1, 1) for y in (60, 88, 116, 144))
+    fill = flat or "url(#lg)"
+    return (f"<svg {NS} viewBox='0 0 200 200'><defs><radialGradient id='lg' cx='.5' cy='.45' r='.6'><stop offset='0' stop-color='{c1}'/><stop offset='1' stop-color='{c2}'/></radialGradient>"
+            f"<mask id='m'><rect width='200' height='200' fill='#fff'/>{''.join(cut)}</mask></defs>"
+            f"<g mask='url(#m)'><path d='M100 188 C 36 172, 4 122, 10 76 C 16 32, 60 10, 100 30 C 140 10, 184 32, 190 76 C 196 122, 164 172, 100 188 Z' fill='{fill}'/>"
+            f"<path d='{veins}' stroke='{vein}' stroke-opacity='.45' stroke-width='1.4' fill='none'/>"
+            f"<path d='M100 30 C 97 80, 97 140, 100 188' stroke='{vein}' stroke-width='3' fill='none' stroke-opacity='.8'/></g></svg>")
 
 
 TRO_MONSTERA = monstera()
-TRO_MONSTERA_DARK = monstera("#164f35", "#226b48")
+TRO_MONSTERA_WHITE = monstera(holes=True, flat="#ffffff", vein="rgba(255,255,255,.35)")
 
 
-def palm_frond(col="#2a7d52"):
-    groups = {}
+def banana_leaf():
+    """Bananenblatt: lang, mit Mittelrippe, feinen schrägen Adern und zwei Rissen."""
+    r = rnd(9)
+    veins = "".join(f"M60 {y}q{s * 22} {-6} {s * 44} {-18}" for y in range(40, 380, 9) for s in (-1, 1))
+    tears = "".join(f"<path d='M{60 + s * 6} {y} L{60 + s * 70} {y - 22} L{60 + s * 70} {y - 18} Z' fill='#000'/>" for s, y in ((-1, 150), (1, 230), (-1, 300)))
+    _ = r
+    return (f"<svg {NS} viewBox='0 0 120 400'><defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#2f8a52'/><stop offset='.5' stop-color='#5bb877'/><stop offset='1' stop-color='#226b3e'/></linearGradient>"
+            f"<mask id='m'><rect width='120' height='400' fill='#fff'/>{tears}</mask></defs>"
+            "<g mask='url(#m)'><path d='M60 396 C 20 330, 8 200, 18 110 C 26 50, 46 14, 60 2 C 74 14, 94 50, 102 110 C 112 200, 100 330, 60 396 Z' fill='url(#b)'/>"
+            f"<path d='{veins}' stroke='#1d5a34' stroke-opacity='.25' stroke-width='.8' fill='none'/></g>"
+            "<path d='M60 4 C 59 120, 59 260, 60 400' stroke='#d6e8a8' stroke-width='3' fill='none' stroke-opacity='.85'/></svg>")
+
+
+TRO_BANANA = banana_leaf()
+
+
+def palm_frond(c1="#2f8a58", c2="#1f6b46"):
+    """Palmwedel: schmale, zugespitzte Fiederblätter in zwei Grüntönen."""
+    leaflets = {c1: [], c2: []}
     for i in range(22):
         t = i / 21
         x = 10 + t * 260
         y = 200 - t * 150 - math.sin(t * 3) * 20
         for side in (-1, 1):
             ang = math.radians(-60 + side * 70 - t * 30)
-            l = 60 * (1 - t * 0.6)
-            bucket(groups, round(7 * (1 - t * .6)),
-                   f"M{n0(x)} {n0(y)}q{n0(l * .5 * math.cos(ang) + side * 6)} {n0(l * .5 * math.sin(ang) - 6)} {n0(l * math.cos(ang))} {n0(l * math.sin(ang))}")
-    paths = "".join(f"<path d='{tight(''.join(segs))}' stroke-width='{w}'/>" for w, segs in groups.items())
-    return (f"<svg {NS} viewBox='0 0 300 220'><path d='M10 200 C 100 160, 200 90, 280 40' stroke='#5f6b3a' stroke-width='4' fill='none'/>"
-            f"<g stroke='{col}' fill='none' stroke-linecap='round'>{paths}</g></svg>")
+            l = 62 * (1 - t * 0.55)
+            w = 5.5 * (1 - t * .5)
+            ex, ey = x + l * math.cos(ang), y + l * math.sin(ang)
+            nx, ny = -math.sin(ang) * w, math.cos(ang) * w
+            mx, my = x + l * .45 * math.cos(ang) + side * 5, y + l * .45 * math.sin(ang) - 5
+            d = f"M{n0(x)} {n0(y)}Q{n0(mx + nx)} {n0(my + ny)} {n0(ex)} {n0(ey)}Q{n0(mx - nx)} {n0(my - ny)} {n0(x)} {n0(y)}Z"
+            leaflets[c1 if (i + (side > 0)) % 2 else c2].append(d)
+    paths = "".join(f"<path d='{tight(''.join(v))}' fill='{k}'/>" for k, v in leaflets.items())
+    return f"<svg {NS} viewBox='0 0 300 220'><path d='M10 200 C 100 160, 200 90, 280 40' stroke='#6b7a3e' stroke-width='4' fill='none' stroke-linecap='round'/>{paths}</svg>"
 
 
 TRO_PALM = palm_frond()
-TRO_FLAMINGO = f"""<svg {NS} viewBox='0 0 80 160'>
-<path d='M40 96 L 40 156 M40 120 L 52 112 L 50 98' stroke='#e2577a' stroke-width='2.4' fill='none' stroke-linejoin='round'/>
-<path d='M18 74 C 14 56, 34 46, 52 52 C 68 58, 72 78, 58 90 C 46 100, 26 96, 18 74 Z' fill='#f48aa6'/>
-<path d='M30 62 C 40 56, 54 60, 60 72' stroke='#e2577a' stroke-width='2' fill='none'/>
-<path d='M50 54 C 52 36, 44 26, 40 16 C 36 6, 46 0, 54 4' stroke='#f48aa6' stroke-width='6' fill='none' stroke-linecap='round'/>
-<path d='M54 4 C 60 6, 64 10, 62 16 L 58 14' stroke='#1d1d1d' stroke-width='4' fill='none' stroke-linecap='round'/>
-<circle cx='52' cy='6' r='1.2' fill='#1d1d1d'/></svg>"""
+
+
+def hibiscus(dark="#a8123c", mid="#f0476c", light="#ff9db0", seed=1):
+    petal = "M0 0 C -20 -10, -30 -34, -12 -45 C -6 -48, -2 -45, 0 -47 C 2 -45, 6 -48, 12 -45 C 30 -34, 20 -10, 0 0 Z"
+    veins = "".join(f"M0 -4 Q{a} -24 {a * 1.6} -40" for a in (-8, -3, 3, 8))
+    pollen = "".join(f"<circle cx='{f(30 + 4 * math.cos(a))}' cy='{f(-30 + 4 * math.sin(a))}' r='1.4' fill='#ffd23f'/>" for a in [k * 1.2 for k in range(6)])
+    return (f"<svg {NS} viewBox='-50 -50 100 100'><defs><radialGradient id='p' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='46'>"
+            f"<stop offset='.1' stop-color='{dark}'/><stop offset='.35' stop-color='{mid}'/><stop offset='1' stop-color='{light}'/></radialGradient>"
+            f"<g id='q'><path d='{petal}' fill='url(#p)'/><path d='{veins}' stroke='{dark}' stroke-opacity='.35' stroke-width='.7' fill='none'/></g></defs>"
+            + "".join(f"<use href='#q' transform='rotate({a + seed * 7})'/>" for a in range(0, 360, 72))
+            + f"<circle r='6' fill='{dark}'/><path d='M0 0 C 10 -8, 20 -18, 28 -28' stroke='#f7d6a0' stroke-width='2.2' fill='none' stroke-linecap='round'/>{pollen}"
+            + "".join(f"<circle cx='{f(28 + 3 * math.cos(a))}' cy='{f(-28 + 3 * math.sin(a))}' r='1.3' fill='#c8102e'/>" for a in (0, 2.1, 4.2))
+            + "</svg>")
+
+
+TRO_HIBISCUS = hibiscus()
+TRO_HIBISCUS_GOLD = hibiscus("#c2410c", "#f59e0b", "#fde68a", 3)
+
+TRO_STRELITZIA = f"""<svg {NS} viewBox='0 0 120 170'>
+<path d='M62 170 C 60 130, 58 100, 56 78' stroke='#3d7a4a' stroke-width='4' fill='none' stroke-linecap='round'/>
+<path d='M56 80 C 70 70, 96 66, 116 72 C 98 82, 72 86, 56 80 Z' fill='#3f6f4f'/><path d='M58 79 C 74 74, 96 72, 114 72' stroke='#c46a8a' stroke-width='1.4' fill='none'/>
+<path d='M70 74 C 66 50, 58 30, 44 10 C 62 26, 76 46, 80 72 Z' fill='#ff8a1f'/>
+<path d='M80 72 C 82 46, 84 26, 92 4 C 96 28, 92 50, 88 72 Z' fill='#ffa53a'/>
+<path d='M88 72 C 96 52, 106 38, 118 28 C 112 46, 102 62, 94 74 Z' fill='#f97316'/>
+<path d='M76 74 C 72 58, 70 44, 64 30 C 74 44, 80 58, 82 72 Z' fill='#2563eb'/>
+<path d='M56 80 C 40 70, 26 74, 14 84' stroke='#3d7a4a' stroke-width='3' fill='none' stroke-linecap='round'/></svg>"""
+
+
+TRO_FLAMINGO = f"""<svg {NS} viewBox='0 0 90 180'><defs>
+<linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffb3c4'/><stop offset='1' stop-color='#ec6a8c'/></linearGradient>
+<linearGradient id='n' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff9fb6'/><stop offset='1' stop-color='#f27a98'/></linearGradient></defs>
+<ellipse cx='46' cy='172' rx='26' ry='3.4' fill='#fff' fill-opacity='.5'/><ellipse cx='46' cy='172' rx='16' ry='2' fill='#ec6a8c' fill-opacity='.25'/>
+<path d='M44 104 L 44 170' stroke='#e2577a' stroke-width='2.4' stroke-linecap='round'/>
+<path d='M48 104 L 50 128 L 36 120 L 34 108' stroke='#e2577a' stroke-width='2.2' fill='none' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M16 82 C 12 62, 34 50, 56 56 C 74 62, 80 84, 64 98 C 50 108, 24 104, 16 82 Z' fill='url(#b)'/>
+<path d='M28 70 C 40 62, 56 64, 66 78 M30 80 C 42 74, 56 76, 64 88 M24 74 C 20 84, 26 94, 36 98' stroke='#e2577a' stroke-width='1.6' fill='none' stroke-linecap='round'/>
+<path d='M64 92 C 72 96, 78 100, 82 106 C 74 104, 68 100, 62 98' fill='#d94a70'/>
+<path d='M52 58 C 56 38, 46 28, 42 18 C 38 8, 48 1, 57 5' stroke='url(#n)' stroke-width='6.4' fill='none' stroke-linecap='round'/>
+<path d='M57 5 C 63 7, 67 11, 65 17 C 64 20, 62 21, 60 19' stroke='#fff2e6' stroke-width='4.4' fill='none' stroke-linecap='round'/>
+<path d='M64 14 C 66 18, 63 22, 60 20' stroke='#1d1d1d' stroke-width='4.4' fill='none' stroke-linecap='round'/>
+<circle cx='54' cy='6.6' r='1.3' fill='#1d1d1d'/></svg>"""
+
+
+def tro_print():
+    """Bananenblatt-Tapete, Ton in Ton (wie im alten Kolonialhotel)."""
+    leaf = "M0 0 C -14 -30, -12 -80, 0 -110 C 12 -80, 14 -30, 0 0 Z"
+    ribs = "".join(f"M0 {-y}l{s * 9} -8" for y in range(14, 100, 10) for s in (-1, 1))
+    g = (f"<g id='l'><path d='{leaf}' fill='none' stroke='#f2c4b6' stroke-width='1.4'/><path d='M0 0 V -108' stroke='#f2c4b6' stroke-width='1'/>"
+         f"<path d='{tight(ribs)}' stroke='#f2c4b6' stroke-width='.8'/></g>")
+    return (f"<svg {NS} width='240' height='240'><defs>{g}</defs><use href='#l' transform='translate(60 130) rotate(-24)'/><use href='#l' transform='translate(84 140) rotate(14)'/>"
+            "<use href='#l' transform='translate(190 250) rotate(-8)'/><use href='#l' transform='translate(200 120) rotate(40) scale(.7)'/><use href='#l' transform='translate(-50 250) rotate(-8)'/></svg>")
+
+
+TRO_PRINT = tro_print()
 TRO_LEAF_ICON = f"<svg {NS} viewBox='0 0 20 20'><path d='M10 19 C 3 16, 1 10, 3 6 C 5 2, 9 2, 10 4 C 11 2, 15 2, 17 6 C 19 10, 17 16, 10 19 Z' fill='#1f6b46'/><path d='M10 4 V 19 M10 9 L 5 7 M10 13 L 15 10' stroke='#fbe9e4' stroke-width='1.2'/></svg>"
-TRO_MONSTERA_WHITE = monstera("#ffffff", "rgba(255,255,255,.4)")
-
-# ====================================================================== Freibad
-FRB_ROPE = f"<svg {NS} width='44' height='16'><rect x='1' y='3' width='20' height='10' rx='5' fill='#e5484d'/><rect x='23' y='3' width='20' height='10' rx='5' fill='#fff'/><rect x='1' y='4' width='20' height='3' rx='1.5' fill='#fff' fill-opacity='.35'/><rect x='23' y='4' width='20' height='3' rx='1.5' fill='#fff' fill-opacity='.8'/><path d='M0 8 H44' stroke='#0b4a96' stroke-opacity='.3'/></svg>"
-FRB_LANE = f"<svg {NS} viewBox='0 0 60 400' preserveAspectRatio='xMidYMax meet'><rect x='22' y='0' width='16' height='370' fill='#1f4e9e' fill-opacity='.75'/><rect x='0' y='370' width='60' height='16' fill='#1f4e9e' fill-opacity='.75'/></svg>"
-FRB_FLOAT = f"<svg {NS} viewBox='0 0 20 12'><rect x='1' y='1' width='9' height='10' rx='4' fill='#e5484d'/><rect x='10' y='1' width='9' height='10' rx='4' fill='#fff' stroke='#9fb4c8' stroke-width='.6'/></svg>"
-FRB_DUCK = f"""<svg {NS} viewBox='0 0 60 50'><path d='M6 30 C 6 44, 50 48, 54 32 C 56 24, 46 22, 40 26 C 42 16, 36 6, 26 6 C 16 6, 12 16, 16 24 C 10 22, 6 24, 6 30 Z' fill='#ffd43b'/>
-<path d='M14 18 L 4 20 L 14 24 Z' fill='#f76707'/><circle cx='22' cy='14' r='2.4' fill='#1a1a1a'/><path d='M26 32 C 32 38, 42 36, 46 30' stroke='#f59f00' stroke-width='2' fill='none'/></svg>"""
-
-# ====================================================================== Glühwürmchen (dunkel)
-def night_forest():
-    r = rnd(41)
-    out = []
-    # hintere Baumreihe
-    x = -10
-    pts = ["-10,200"]
-    while x < 610:
-        hgt = r.uniform(70, 130)
-        pts.append(f"{n0(x)},{n0(200 - hgt * .55)} {n0(x + 9)},{n0(200 - hgt)} {n0(x + 18)},{n0(200 - hgt * .55)}")
-        x += r.uniform(14, 26)
-    pts.append("610,200")
-    out.append(f"<polygon points='{' '.join(pts)}' fill='#13281d'/>")
-    out.append("<path d='M0 170 C 120 150, 240 166, 360 160 S 540 150, 600 162 V 260 H 0 Z' fill='#0e1f16'/>")
-    # Gräser vorne
-    grass = {}
-    for i in range(110):
-        x = r.uniform(0, 600)
-        hgt = r.uniform(16, 60)
-        lean = r.uniform(-14, 14)
-        bucket(grass, round(r.uniform(1.2, 2.6) * 2) / 2, f"M{n0(x)} 262q{n0(lean * .3)} {n0(-hgt * .6)} {n0(lean)} {n0(-hgt)}")
-    for w, segs in sorted(grass.items()):
-        out.append(f"<path d='{tight(''.join(segs))}' stroke-width='{f(w)}'/>")
-    # Farne
-    fern = "".join(
-        f"M{fx} 262q{n0(40 * math.cos(a) * .6)} {n0(60 * math.sin(a) * .9)} {n0(70 * math.cos(a))} {n0(54 * math.sin(a))}"
-        for fx in (80, 470) for a in [math.radians(-160 + k * 22) for k in range(7)]
-    )
-    out.append(f"<path d='{tight(fern)}' stroke='#0a1a12' stroke-width='5'/>")
-    return (f"<svg {NS} viewBox='0 0 600 262' preserveAspectRatio='xMidYMax slice'>{out[0]}{out[1]}"
-            f"<g stroke='#081510' fill='none' stroke-linecap='round'>{''.join(out[2:])}</g></svg>")
-
-
-GW_FOREST = night_forest()
-
-
-def firefly_field():
-    r = rnd(43)
-    dots = "".join(f"<circle cx='{f(r.uniform(0, 300))}' cy='{f(r.uniform(0, 300))}' r='{f(r.uniform(.6, 1.4))}' fill='#e6ff8a' fill-opacity='{f(r.uniform(.25, .7))}'/>" for _ in range(22))
-    return f"<svg {NS} width='300' height='300'>{dots}</svg>"
-
-
-GW_FIELD = firefly_field()
-
-# ====================================================================== Mondnacht (dunkel)
-def moon():
-    r = rnd(51)
-    craters = "".join(
-        f"<circle cx='{f(x)}' cy='{f(y)}' r='{f(rr)}' fill='#c9c4e6' fill-opacity='{f(r.uniform(.25, .5))}'/>"
-        for x, y, rr in [(80, 70, 12), (120, 110, 8), (70, 120, 6), (110, 60, 5), (140, 80, 9), (95, 140, 7), (60, 95, 4)]
-    )
-    return (f"<svg {NS} viewBox='0 0 200 200'><defs><radialGradient id='m' cx='.4' cy='.38' r='.7'><stop offset='0' stop-color='#fffdf2'/><stop offset='.7' stop-color='#ece8ff'/><stop offset='1' stop-color='#cfc9f0'/></radialGradient></defs>"
-            f"<circle cx='100' cy='100' r='70' fill='url(#m)'/>{craters}</svg>")
-
-
-MN_MOON = moon()
-MN_CLOUDS = f"""<svg {NS} viewBox='0 0 600 200'><defs><linearGradient id='c' x2='0' y2='1'><stop offset='0' stop-color='#4a4685'/><stop offset='1' stop-color='#2a2760'/></linearGradient></defs>
-<g fill='url(#c)' fill-opacity='.85'><path d='M40 120 C 40 96, 70 86, 90 96 C 100 70, 140 66, 158 88 C 176 76, 206 84, 208 106 C 228 106, 238 120, 230 132 H 50 C 40 132, 36 126, 40 120 Z'/>
-<path d='M330 70 C 330 52, 352 44, 368 52 C 378 32, 410 30, 424 48 C 440 40, 462 48, 462 64 C 478 64, 486 76, 478 84 H 340 C 330 84, 326 78, 330 70 Z'/></g>
-<g fill='none' stroke='#cfc9f0' stroke-opacity='.35' stroke-width='1.6'><path d='M90 96 C 100 76, 136 72, 154 92'/><path d='M368 52 C 380 36, 408 34, 420 50'/></g></svg>"""
-
-
-def stars(seed, w=300, h=300, n=40):
-    r = rnd(seed)
-    s = "".join(f"<circle cx='{f(r.uniform(0, w))}' cy='{f(r.uniform(0, h))}' r='{f(r.uniform(.4, 1.3))}' fill='#fff' fill-opacity='{f(r.uniform(.3, .9))}'/>" for _ in range(n))
-    return f"<svg {NS} width='{w}' height='{h}'>{s}</svg>"
-
-
-MN_STARS_A = stars(53)
-MN_STARS_B = stars(57, 260, 260, 26)
-MN_HILL = f"""<svg {NS} viewBox='0 0 600 200' preserveAspectRatio='xMidYMax slice'>
-<path d='M0 120 C 120 90, 220 110, 320 96 S 520 70, 600 92 V 200 H 0 Z' fill='#16133a'/>
-<path d='M0 150 C 140 130, 260 146, 380 140 S 540 130, 600 142 V 200 H 0 Z' fill='#0d0b26'/>
-<g fill='#0d0b26' stroke='#0d0b26' stroke-linecap='round'><path d='M452 140 C 450 110, 454 86, 448 64' stroke-width='6' fill='none'/>
-<path d='M450 96 C 430 86, 416 74, 408 62 M452 84 C 470 74, 484 62, 490 50 M449 72 C 440 60, 438 48, 440 38' stroke-width='3' fill='none'/>
-<circle cx='412' cy='58' r='16'/><circle cx='440' cy='40' r='20'/><circle cx='470' cy='50' r='18'/><circle cx='490' cy='44' r='12'/><circle cx='456' cy='62' r='16'/></g>
-<g fill='#0d0b26'><ellipse cx='474' cy='80' rx='6' ry='8'/><path d='M470 72 L 471 68 L 473 72 M475 72 L 477 68 L 478 72'/></g>
-<circle cx='472' cy='77' r='1.3' fill='#f6d36b'/><circle cx='476' cy='77' r='1.3' fill='#f6d36b'/></svg>"""
-MN_CRESCENT = f"<svg {NS} viewBox='0 0 20 20'><path d='M13 2 A 8 8 0 1 0 18 14 A 7 7 0 1 1 13 2 Z' fill='#ece8ff'/></svg>"
-MN_CRESCENT_WHITE = MN_CRESCENT.replace("#ece8ff", "#ffffff")
-
-# ====================================================================== Leuchtturm (dunkel)
-LT_TOWER = f"""<svg {NS} viewBox='0 0 120 300'><defs><linearGradient id='t' x1='0' x2='1'><stop offset='0' stop-color='#cfd8dc'/><stop offset='.5' stop-color='#f4f7f8'/><stop offset='1' stop-color='#9aa8ae'/></linearGradient>
-<linearGradient id='r' x1='0' x2='1'><stop offset='0' stop-color='#8e2a22'/><stop offset='.5' stop-color='#c0392b'/><stop offset='1' stop-color='#6e1d17'/></linearGradient>
-<radialGradient id='g'><stop offset='0' stop-color='#fff6c8'/><stop offset='.4' stop-color='#ffd25e' stop-opacity='.7'/><stop offset='1' stop-color='#ffd25e' stop-opacity='0'/></radialGradient></defs>
-<circle cx='60' cy='52' r='46' fill='url(#g)'/>
-<path d='M0 300 C 10 262, 30 250, 52 254 C 66 240, 96 244, 108 262 C 118 270, 120 286, 120 300 Z' fill='#0b1a22'/>
-<polygon points='42,250 78,250 72,86 48,86' fill='url(#t)'/>
-<polygon points='46,210 74,210 73,180 47,180' fill='url(#r)'/><polygon points='48,148 72,148 71,118 49,118' fill='url(#r)'/>
-<rect x='44' y='78' width='32' height='8' fill='#22313a'/><rect x='50' y='54' width='20' height='24' fill='#ffe58a'/>
-<path d='M50 54 V 78 M60 54 V 78 M70 54 V 78' stroke='#22313a' stroke-width='1.4'/>
-<polygon points='46,54 74,54 60,40' fill='#22313a'/><rect x='58' y='34' width='4' height='7' fill='#22313a'/>
-<rect x='56' y='222' width='8' height='14' rx='4' fill='#22313a'/></svg>"""
-
-
-def waves(col, foam, seed, amp=8):
-    r = rnd(seed)
-    d = "M0 40 " + " ".join(f"Q {f(x + 25)} {f(40 - amp * r.uniform(.6, 1.2))} {x + 50} 40" for x in range(0, 600, 50)) + " V 120 H 0 Z"
-    crest = "M0 40 " + " ".join(f"Q {f(x + 25)} {f(40 - amp * .9)} {x + 50} 40" for x in range(0, 600, 50))
-    return f"<svg {NS} viewBox='0 0 600 120' preserveAspectRatio='none'><path d='{d}' fill='{col}'/><path d='{crest}' fill='none' stroke='{foam}' stroke-width='1.4' stroke-opacity='.5'/></svg>"
-
-
-LT_WAVE_A = waves("#0d3445", "#8fd3e0", 61, 10)
-LT_WAVE_B = waves("#09293a", "#6fbccc", 63, 12)
-LT_WAVE_C = waves("#061c28", "#5aa8b8", 65, 14)
-LT_STARS = stars(67, 300, 300, 30)
-LT_ICON = f"<svg {NS} viewBox='0 0 12 20'><polygon points='3,20 9,20 8,6 4,6' fill='#f4f7f8'/><rect x='3.6' y='12' width='4.8' height='3' fill='#c0392b'/><rect x='4' y='2' width='4' height='4' fill='#ffd25e'/><polygon points='3,2 9,2 6,0' fill='#cfd8dc'/></svg>"
 
 # ====================================================================== Kintsugi (dunkel)
-def cracks(stroke, glow=True):
-    paths = [
-        ("M-10 150 L 40 168 L 70 150 L 110 190 L 150 184 L 190 230 L 240 226 L 270 270 L 320 280 L 360 330 L 400 336", 2.2),
-        ("M110 190 L 100 240 L 120 280 L 104 330", 1.2),
-        ("M240 226 L 268 196 L 300 200 L 330 160 L 360 150 L 400 120", 1.4),
-        ("M-10 560 L 30 548 L 64 580 L 110 570 L 150 610 L 200 600 L 230 640 L 280 630 L 320 680 L 360 676 L 400 700", 2),
-        ("M150 610 L 160 660 L 140 700 L 156 750", 1.1),
-        ("M280 630 L 300 590 L 340 584 L 360 550", 1.2),
-    ]
+def jag(pts, r, amp=6, sub=3):
+    """Polylinie mit kleinen Zacken – wie ein echter Bruch."""
+    out = [pts[0]]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        ln = math.hypot(dx, dy) or 1
+        nx, ny = -dy / ln, dx / ln
+        for k in range(1, sub):
+            t = k / sub
+            j = r.uniform(-amp, amp)
+            out.append((x0 + dx * t + nx * j, y0 + dy * t + ny * j))
+        out.append((x1, y1))
+    return "M" + " ".join(f"{n0(x)} {n0(y)}" for x, y in out)
+
+
+KS_LINES = [
+    ([(-10, 150), (40, 168), (70, 150), (110, 190), (150, 184), (190, 230), (240, 226), (270, 270), (320, 280), (360, 330), (400, 336)], 2.4),
+    ([(110, 190), (100, 240), (120, 280), (104, 330)], 1.3),
+    ([(240, 226), (268, 196), (300, 200), (330, 160), (360, 150), (400, 120)], 1.5),
+    ([(-10, 560), (30, 548), (64, 580), (110, 570), (150, 610), (200, 600), (230, 640), (280, 630), (320, 680), (360, 676), (400, 700)], 2.2),
+    ([(150, 610), (160, 660), (140, 700), (156, 750)], 1.2),
+    ([(280, 630), (300, 590), (340, 584), (360, 550)], 1.3),
+    ([(64, 580), (56, 520), (74, 470), (60, 420)], .8),
+    ([(320, 280), (330, 330), (310, 380)], .8),
+]
+
+
+def cracks(stroke, glow=True, mask=False):
+    r = rnd(33)
+    paths = [(jag(p, r, 5 if w > 1 else 3), w) for p, w in KS_LINES]
+    # Kleine Goldflecken an Kreuzungen (fehlende Splitter mit Gold ersetzt)
+    chips = "".join(f"<polygon points='{' '.join(f'{n0(x + dx)},{n0(y + dy)}' for dx, dy in pts)}'/>" for x, y, pts in (
+        (110, 190, [(-4, -3), (5, -4), (6, 3), (-2, 5)]), (240, 226, [(-5, -2), (3, -5), (6, 2), (0, 6), (-4, 3)]),
+        (150, 610, [(-4, -4), (5, -2), (3, 5), (-5, 3)]), (280, 630, [(-3, -5), (5, -3), (4, 4), (-4, 4)])))
+    if mask:
+        return (f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'><g fill='none' stroke='#000' stroke-linejoin='round' stroke-linecap='round'>"
+                + "".join(f"<path d='{d}' stroke-width='{f(max(4, w * 2.4))}'/>" for d, w in paths) + f"</g><g fill='#000'>{chips}</g></svg>")
     g = "<filter id='g' x='-10%' y='-10%' width='120%' height='120%'><feGaussianBlur stdDeviation='3'/></filter>" if glow else ""
-    glow_paths = "".join(f"<path d='{d}' stroke='#d4a84b' stroke-opacity='.45' stroke-width='{w * 4}' fill='none' filter='url(#g)'/>" for d, w in paths) if glow else ""
-    lines = "".join(f"<path d='{d}' stroke='{stroke}' stroke-width='{w}' fill='none' stroke-linejoin='round' stroke-linecap='round'/>" for d, w in paths)
-    defs = ("<defs><linearGradient id='k' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#a6762a'/><stop offset='.4' stop-color='#f3d38a'/>"
-            "<stop offset='.6' stop-color='#c8963e'/><stop offset='1' stop-color='#8a6214'/></linearGradient>" + g + "</defs>")
-    return f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'>{defs}{glow_paths}{lines}</svg>"
+    glow_paths = "".join(f"<path d='{d}' stroke='#d4a84b' stroke-opacity='.4' stroke-width='{f(w * 4)}' fill='none' filter='url(#g)'/>" for d, w in paths if w > 1) if glow else ""
+    lines = "".join(f"<path d='{d}' stroke-width='{w}'/>" for d, w in paths)
+    defs = ("<defs><linearGradient id='k' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='390' y2='844'><stop offset='0' stop-color='#a6762a'/><stop offset='.2' stop-color='#f3d38a'/>"
+            "<stop offset='.35' stop-color='#c8963e'/><stop offset='.55' stop-color='#f6dc9a'/><stop offset='.75' stop-color='#b5832f'/><stop offset='1' stop-color='#8a6214'/></linearGradient>" + g + "</defs>")
+    return (f"<svg {NS} viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'>{defs}{glow_paths}"
+            f"<g fill='none' stroke='{stroke}' stroke-linejoin='round' stroke-linecap='round'>{lines}</g><g fill='{stroke}'>{chips}</g></svg>")
 
 
 KS_CRACKS = cracks("url(#k)")
-KS_MASK = cracks("#000", glow=False).replace("stroke-width='2.2'", "stroke-width='5'").replace("stroke-width='2'", "stroke-width='5'").replace("stroke-width='1.4'", "stroke-width='4'").replace("stroke-width='1.2'", "stroke-width='4'").replace("stroke-width='1.1'", "stroke-width='4'")
+KS_MASK = cracks("#000", mask=True)
 KS_NOISE = f"""<svg {NS} width='200' height='200'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/>
 <feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/></filter><rect width='200' height='200' filter='url(#n)'/></svg>"""
-KS_CARD_CRACK = f"""<svg {NS} viewBox='0 0 120 120'><defs><linearGradient id='k' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#a6762a'/><stop offset='.45' stop-color='#f3d38a'/><stop offset='1' stop-color='#a6762a'/></linearGradient></defs>
-<path d='M120 18 L 96 30 L 90 52 L 64 60 L 58 84 L 34 96 L 26 120 M90 52 L 112 70 M58 84 L 76 104' stroke='url(#k)' stroke-width='2' fill='none' stroke-linejoin='round' stroke-linecap='round'/></svg>"""
+
+
+def ks_speck():
+    """Eisenflecken in der Glasur: dunkle und helle Pünktchen."""
+    r = rnd(37)
+    dark = "".join(f"M{n0(r.uniform(0, 180))} {n0(r.uniform(0, 180))}h0" for _ in range(18))
+    light = "".join(f"M{n0(r.uniform(0, 180))} {n0(r.uniform(0, 180))}h0" for _ in range(10))
+    return (f"<svg {NS} width='180' height='180'><path d='{dark}' stroke='#000' stroke-opacity='.35' stroke-width='2' stroke-linecap='round'/>"
+            f"<path d='{light}' stroke='#f3e6c8' stroke-opacity='.12' stroke-width='1.6' stroke-linecap='round'/></svg>")
+
+
+KS_SPECK = ks_speck()
+
+
+def ks_dust(seed):
+    r = rnd(seed)
+    dots = "".join(f"M{n0(r.uniform(0, 220))} {n0(r.uniform(0, 220))}h0" for _ in range(10))
+    stars = "".join(
+        f"<path d='M{n0(x)} {n0(y - 3.4)}L{f(x + .7)} {f(y - .7)} {f(x + 3.4)} {n0(y)} {f(x + .7)} {f(y + .7)} {n0(x)} {f(y + 3.4)} {f(x - .7)} {f(y + .7)} {f(x - 3.4)} {n0(y)} {f(x - .7)} {f(y - .7)}Z'/>"
+        for x, y in [(r.uniform(10, 210), r.uniform(10, 210)) for _ in range(3)])
+    return (f"<svg {NS} width='220' height='220'><path d='{dots}' stroke='#f3d38a' stroke-width='1.6' stroke-linecap='round'/>"
+            f"<g fill='#f6dc9a'>{stars}</g></svg>")
+
+
+KS_DUST_A = ks_dust(41)
+KS_DUST_B = ks_dust(43)
+
+KS_CARD_CRACK = f"""<svg {NS} viewBox='0 0 120 120'><defs><linearGradient id='k' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#a6762a'/><stop offset='.45' stop-color='#f6dc9a'/><stop offset='1' stop-color='#a6762a'/></linearGradient></defs>
+<g stroke='url(#k)' fill='none' stroke-linejoin='round' stroke-linecap='round'>
+<path d='M120 16 L 108 20 L 98 30 L 95 41 L 90 52 L 78 55 L 64 60 L 61 72 L 58 84 L 46 90 L 34 96 L 30 108 L 26 120' stroke-width='2.2'/>
+<path d='M90 52 L 100 60 L 112 70 M58 84 L 66 94 L 76 104' stroke-width='1.2'/><path d='M98 30 L 104 22' stroke-width='.8'/></g>
+<polygon points='86,49 94,48 95,55 88,57' fill='url(#k)'/><polygon points='55,81 62,80 63,87 56,88' fill='url(#k)'/></svg>"""
 KS_MARK = f"<svg {NS} viewBox='0 0 14 12'><path d='M1 10 L 4 4 L 7 8 L 10 2 L 13 6' stroke='#d4a84b' stroke-width='2' fill='none' stroke-linejoin='round' stroke-linecap='round'/></svg>"
 
-# ====================================================================== Vinyl (dunkel)
-def record():
-    grooves = "".join(f"<circle cx='100' cy='100' r='{rr}' fill='none' stroke='#fff' stroke-opacity='{.05 if rr % 6 else .09}' stroke-width='.6'/>" for rr in range(40, 97, 3))
-    return (f"<svg {NS} viewBox='0 0 200 200'><circle cx='100' cy='100' r='98' fill='#0d0b0c'/>{grooves}"
-            f"<circle cx='100' cy='100' r='34' fill='#c8203f'/><circle cx='100' cy='100' r='30' fill='none' stroke='#f4d6a0' stroke-opacity='.6' stroke-width='.8'/>"
-            f"<path d='M80 92 H 120 M84 100 H 116' stroke='#f4d6a0' stroke-opacity='.7' stroke-width='2.2' stroke-linecap='round'/>"
-            f"<path d='M86 112 A 16 16 0 0 0 114 112' stroke='#f4d6a0' stroke-opacity='.5' stroke-width='1.4' fill='none'/>"
-            f"<circle cx='100' cy='100' r='3.2' fill='#1a0d10'/></svg>")
+
+# ====================================================================== Jahreszeiten (Szene selbst in SeasonScene.tsx)
+def sz_mark(kind, col=None):
+    """Kleines Zeichen je Jahreszeit: Blüte, Sonne, Blatt, Schneeflocke (col = eine Farbe für Karten)."""
+    if kind == "fruehling":
+        c1, c2 = (col, col) if col else ("#f49ac0", "#f7c531")
+        petals = "".join(f"<ellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='{c1}' transform='rotate({a} 12 12)'/>" for a in range(0, 360, 72))
+        return f"<svg {NS} viewBox='0 0 24 24'>{petals}<circle cx='12' cy='12' r='2.8' fill='{c2 if not col else 'none'}' stroke='{col or 'none'}'/></svg>"
+    if kind == "sommer":
+        c = col or "#f5a524"
+        rays = "".join(f"<path d='M12 1.5v4' stroke='{c}' stroke-width='2' stroke-linecap='round' transform='rotate({a} 12 12)'/>" for a in range(0, 360, 45))
+        return f"<svg {NS} viewBox='0 0 24 24'>{rays}<circle cx='12' cy='12' r='5.4' fill='{c}'/></svg>"
+    if kind == "herbst":
+        c = col or "#d8572a"
+        return (f"<svg {NS} viewBox='0 0 24 24'><path fill='{c}' d='M12 1.5l2 4.6 3.4-1.6-.6 4.4 4.6-.4-2.6 3.4 2.8 2.4-4.8.8.6 3.4-4.6-2-.8 5.5-.8-5.5-4.6 2 .6-3.4-4.8-.8 2.8-2.4L2.6 8.5l4.6.4-.6-4.4L10 6.1z'/>"
+                f"<path d='M12 12v10' stroke='{col or '#8a3a1a'}' stroke-width='1.2'/></svg>")
+    c = col or "#5a8ac6"
+    arm = "<path d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/>"
+    arms = "".join(f"<g transform='rotate({a} 12 12)'>{arm}</g>" for a in (0, 60, 120))
+    return f"<svg {NS} viewBox='0 0 24 24' fill='none' stroke='{c}' stroke-width='1.6' stroke-linecap='round'>{arms}</svg>"
 
 
-VY_RECORD = record()
-VY_SHEEN = f"""<svg {NS} viewBox='0 0 200 200'><defs><linearGradient id='s' x1='0' y1='0' x2='1' y2='1'><stop offset='.3' stop-color='#fff' stop-opacity='0'/><stop offset='.48' stop-color='#ffd9e4' stop-opacity='.22'/><stop offset='.52' stop-color='#fff' stop-opacity='.05'/><stop offset='.7' stop-color='#fff' stop-opacity='0'/></linearGradient>
-<mask id='m'><circle cx='100' cy='100' r='96' fill='#fff'/><circle cx='100' cy='100' r='36' fill='#000'/></mask></defs>
-<rect width='200' height='200' fill='url(#s)' mask='url(#m)'/><rect width='200' height='200' fill='url(#s)' mask='url(#m)' transform='rotate(180 100 100)'/></svg>"""
-VY_ARM = f"""<svg {NS} viewBox='0 0 120 220'><circle cx='90' cy='26' r='18' fill='#2a2226' stroke='#b8893a' stroke-width='2'/><circle cx='90' cy='26' r='6' fill='#b8893a'/>
-<path d='M90 26 L 84 150 L 60 196' stroke='#d8b46a' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/>
-<rect x='44' y='190' width='26' height='14' rx='3' fill='#2a2226' stroke='#b8893a' stroke-width='1.4' transform='rotate(28 57 197)'/></svg>"""
-VY_NOTE_A = f"<svg {NS} viewBox='0 0 24 32'><path d='M8 26 V 4 L 22 1 V 22' stroke='#ff8fab' stroke-width='2.4' fill='none'/><ellipse cx='5' cy='26' rx='5' ry='4' fill='#ff8fab'/><ellipse cx='19' cy='22' rx='5' ry='4' fill='#ff8fab'/></svg>"
-VY_NOTE_B = f"<svg {NS} viewBox='0 0 18 32'><path d='M10 26 V 2 C 12 8, 18 10, 16 18' stroke='#f4d6a0' stroke-width='2.4' fill='none' stroke-linecap='round'/><ellipse cx='6' cy='26' rx='6' ry='4.4' fill='#f4d6a0'/></svg>"
-VY_MARK = f"<svg {NS} viewBox='0 0 12 12'><circle cx='6' cy='6' r='6' fill='#0d0b0c' stroke='#ff4f7b' stroke-width='.8'/><circle cx='6' cy='6' r='2.2' fill='#ff4f7b'/></svg>"
-VY_RECORD_SMALL = VY_RECORD
+for _k in ("fruehling", "sommer", "herbst", "winter"):
+    globals()[f"SZ_MARK_{_k.upper()}"] = sz_mark(_k)
+    globals()[f"SZ_CARD_{_k.upper()}"] = sz_mark(_k, "#ffffff")
+
+
+def sz_preview(kind):
+    """Kleine Landschaft für die Vorschau-Karte im Design-Wähler."""
+    w, h = 200, 120
+    if kind == "vier":
+        cols = [("#b9dc9c", "#8cc76f", "#f49ac0"), ("#97c675", "#6cab4e", "#f5b82a"), ("#d9bd78", "#c2914b", "#d8572a"), ("#f5f8fc", "#e4ecf5", "#5a8ac6")]
+        parts = []
+        for i, (a, b, c) in enumerate(cols):
+            x = i * 50
+            parts.append(f"<path fill='{a}' d='M{x} 70 q25 -14 50 -4 V120 H{x}Z'/><path fill='{b}' d='M{x} 92 q25 -10 50 0 V120 H{x}Z'/><circle cx='{x + 25}' cy='74' r='9' fill='{c}'/><path d='M{x + 25} 83v12' stroke='#6d4b33' stroke-width='2'/>")
+        return f"<svg {NS} viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMax slice'>{''.join(parts)}</svg>"
+    night = kind == "nacht"
+    mtn, hill, near, crown = ("#2a3658", "#1d3a3a", "#132a29", "#1a3a2c") if night else ("#eef3f9", "#edf2f8", "#f8fafd", None)
+    flies = "".join(f"<circle cx='{x}' cy='{y}' r='1.6' fill='#e8ff8a'/>" for x, y in ((30, 92), (70, 84), (120, 100), (160, 90), (182, 104), (96, 108))) if night else ""
+    tree = (f"<path d='M40 112c2-10-1-18 2-28' stroke='{'#1d1a16' if night else '#6d4b33'}' stroke-width='4' fill='none'/>"
+            + (f"<circle cx='40' cy='76' r='18' fill='{crown}'/>" if crown else "<path d='M42 86l-12-14M42 84l12-16M41 80l1-16' stroke='#6d4b33' stroke-width='2' fill='none'/><path d='M30 72l-2-2M54 68l2-2' stroke='#fff' stroke-width='2'/>"))
+    house = f"<rect x='128' y='74' width='30' height='16' fill='#a8693d'/><path d='M124 76l19-12 19 12z' fill='{'#5d3b2b' if night else '#fbfdff'}'/><rect x='133' y='78' width='6' height='6' fill='#ffd37a'/><rect x='147' y='78' width='6' height='6' fill='#ffd37a'/>"
+    return (f"<svg {NS} viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMax slice'>"
+            f"<path fill='{mtn}' d='M0 70 L30 44 50 58 90 26 130 56 160 36 200 54 V80 H0Z'/>"
+            + ("" if night else "<path fill='#fff' d='M90 26l9 9-5 0-4 4-3-4-6 1z M160 36l8 8-6 0-2 3-3-3-5 0z'/>")
+            + f"<path fill='{hill}' d='M0 80 q60 -14 120 -4 t80 -2 V120 H0Z'/>{house}<path fill='{near}' d='M0 98 q80 -14 200 -4 V120 H0Z'/>{tree}{flies}</svg>")
+
+
+SZ_PREVIEW_ORT = sz_preview("ort")
+SZ_PREVIEW_VIER = sz_preview("vier")
+SZ_PREVIEW_NACHT = sz_preview("nacht")
+
+
+# ====================================================================== Pool (Konzept nach dem App-Symbol)
+def pool_rings():
+    """Der Pool von schräg oben: leuchtendes Wasser, Wellenringe, goldener Innenring (wie im App-Symbol)."""
+    return (
+        f"<svg {NS} viewBox='0 0 1000 400' preserveAspectRatio='xMidYMid meet'><defs>"
+        "<radialGradient id='p' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#4dffd2' stop-opacity='.5'/><stop offset='.55' stop-color='#1fd6a8' stop-opacity='.2'/><stop offset='1' stop-color='#1fd6a8' stop-opacity='0'/></radialGradient>"
+        "<linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#d8fff1' stop-opacity='.2'/><stop offset='.55' stop-color='#d8fff1' stop-opacity='.65'/><stop offset='1' stop-color='#fff'/></linearGradient>"
+        "<linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#e0901c'/><stop offset='.5' stop-color='#ffc840'/><stop offset='1' stop-color='#fff0b0'/></linearGradient>"
+        "<radialGradient id='s' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6cf' stop-opacity='.95'/><stop offset='.5' stop-color='#ffd36b' stop-opacity='.4'/><stop offset='1' stop-color='#ffd36b' stop-opacity='0'/></radialGradient>"
+        "<filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='14'/></filter></defs>"
+        "<ellipse cx='500' cy='200' rx='500' ry='190' fill='url(#p)'/>"
+        "<ellipse cx='500' cy='200' rx='450' ry='158' fill='none' stroke='url(#r)' stroke-width='6' opacity='.35'/>"
+        "<ellipse cx='500' cy='200' rx='340' ry='118' fill='none' stroke='url(#r)' stroke-width='12' opacity='.55'/>"
+        "<ellipse cx='500' cy='200' rx='236' ry='80' fill='none' stroke='url(#r)' stroke-width='16' opacity='.85'/>"
+        "<ellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='#ffc840' stroke-width='34' opacity='.5' filter='url(#b)'/>"
+        "<ellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='url(#g)' stroke-width='22'/>"
+        "<ellipse cx='500' cy='200' rx='96' ry='26' fill='url(#s)'/></svg>"
+    )
+
+
+POOL_RINGS = pool_rings()
+
+POOL_DROP = (
+    f"<svg {NS} viewBox='370 140 290 460'><defs>"
+    "<linearGradient id='d' x1='.3' y1='0' x2='.6' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='.5' stop-color='#fff5e0'/><stop offset='1' stop-color='#f1d29a'/></linearGradient>"
+    "<radialGradient id='c' cx='.56' cy='.8' r='.32'><stop offset='0' stop-color='#fffbe6' stop-opacity='.95'/><stop offset='1' stop-color='#fffbe6' stop-opacity='0'/></radialGradient>"
+    "<linearGradient id='e' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff3d6'/><stop offset='1' stop-color='#d9a24a'/></linearGradient></defs>"
+    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(#d)'/>"
+    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(#c)'/>"
+    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='none' stroke='url(#e)' stroke-width='6'/>"
+    "<path d='M446 436C446 392 468 348 490 314' fill='none' stroke='#fff' stroke-width='20' stroke-linecap='round'/>"
+    "<circle cx='586' cy='500' r='11' fill='#fff' opacity='.85'/></svg>"
+)
+
+
+def pool_caustics():
+    """Lichtnetz auf dem Wasser (Kachel)."""
+    r = rnd(71)
+    d = ""
+    for _ in range(14):
+        x, y = r.uniform(0, 300), r.uniform(0, 300)
+        d += f"M{x:.0f} {y:.0f}q{r.uniform(10, 30):.0f} {r.uniform(-14, 14):.0f} {r.uniform(30, 60):.0f} {r.uniform(-6, 6):.0f}"
+    return f"<svg {NS} width='300' height='300'><path d='{d}' fill='none' stroke='#bffff0' stroke-width='2.4' stroke-linecap='round' opacity='.5'/></svg>"
+
+
+POOL_CAUSTIC = pool_caustics()
+
+
+def pool_motes():
+    r = rnd(73)
+    dots = "".join(f"<circle cx='{r.uniform(0, 300):.0f}' cy='{r.uniform(0, 300):.0f}' r='{r.uniform(1, 2.6):.1f}' fill='{r.choice(['#bffff0', '#ffe9a8'])}' opacity='{r.uniform(.35, .85):.2f}'/>" for _ in range(18))
+    return f"<svg {NS} width='300' height='300'>{dots}</svg>"
+
+
+POOL_MOTES = pool_motes()
+POOL_MARK = (f"<svg {NS} viewBox='0 0 24 32'><path d='M12 2C12 2 3 14 3 21a9 9 0 0 0 18 0C21 14 12 2 12 2Z' fill='#ffc840'/>"
+             "<path d='M8 21c0-3 1.4-6 3-8' fill='none' stroke='#fff6cf' stroke-width='1.8' stroke-linecap='round'/></svg>")
+POOL_CARD = (f"<svg {NS} viewBox='0 0 120 90' fill='none' stroke='#ffffff'>"
+             "<ellipse cx='60' cy='70' rx='56' ry='16' stroke-width='2.4' opacity='.45'/><ellipse cx='60' cy='70' rx='36' ry='10' stroke-width='3' opacity='.75'/>"
+             "<ellipse cx='60' cy='70' rx='17' ry='5' stroke-width='3.4'/>"
+             "<path d='M60 6C60 6 46 26 46 37a14 14 0 0 0 28 0C74 26 60 6 60 6Z' fill='#ffffff' stroke='none' opacity='.9'/></svg>")

@@ -43,15 +43,6 @@ describe("Design würfeln", () => {
       expect([next.light, next.dark]).toEqual(["polar", "aurora"]);
     }
   });
-  it("die neuen Designs zur Auswahl kommen beim Würfeln nicht vor", () => {
-    const candidates = new Set(THEMES.filter((t) => t.candidate).map((t) => t.id));
-    expect(candidates.size).toBeGreaterThan(0);
-    for (let i = 0; i < 40; i++) {
-      const r = i / 40;
-      const next = rollThemes({ ...base, auto: i % 2 === 0 }, () => r);
-      expect(candidates.has(next.theme) || candidates.has(next.light) || candidates.has(next.dark)).toBe(false);
-    }
-  });
   it("mit Automatik: helles Design für hell, dunkles für dunkel – beide neu", () => {
     for (const r of [0, 0.5, 0.999]) {
       const next = rollThemes({ ...base, auto: true }, seq(r, 1 - r - 0.0005));
