@@ -21,6 +21,8 @@ import { formatBytes } from "../lib/format";
 const AiSettings = lazy(() => import("../ai/AiSettings")); // KI-SUCHE
 const AiWipeSheet = lazy(() => import("../ai/AiWipeSheet")); // KI-SUCHE
 const OfflineList = lazy(() => import("../components/OfflineSheet").then((m) => ({ default: m.OfflineList })));
+const newCount = THEMES.filter((t) => t.candidate).length;
+const fixedCount = THEMES.length - newCount;
 
 interface Enroll {
   factorId: string;
@@ -70,7 +72,9 @@ function DesignTile() {
       </span>
       <span className="design-tile-text">
         <strong>{t.name}</strong>
-        <small>{THEMES.length} Designs · Hell & Dunkel · Ordnerfarben · Bewegung</small>
+        <small>
+          {fixedCount} Designs{newCount > 0 ? ` + ${newCount} neue zur Auswahl` : ""} · Hell & Dunkel · Ordnerfarben · Bewegung
+        </small>
       </span>
       <Icon name="chevronRight" size={18} className="faint" />
     </button>
@@ -250,60 +254,21 @@ export default function MehrView({ session, accounts }: { session: Session; acco
     <div className="view page-fade">
       <Topbar eyebrow={session.user.email} title="Mehr" />
 
-      <div className="list glass enter">
-        <Item
-          icon="compass"
-          bg="linear-gradient(135deg,#a78bfa,#ec4899)"
-          title="Einrichtung"
-          sub="Ordner Archiv oder Privat zuordnen"
-          onClick={() => navigate("einrichtung")}
-        />
-        <Item
-          icon="chart"
-          bg="linear-gradient(135deg,#8b5cf6,#3b82f6)"
-          title="Statistik"
-          sub="Uploads, Speicherverlauf, grösste Ordner"
-          onClick={() => navigate("statistik")}
-        />
-        <Item
-          icon="archive"
-          bg="linear-gradient(135deg,#f59e0b,#ec4899)"
-          title="Regal & Rebalancing"
-          sub="Konten als Regal, Vorschläge, Ordner sperren"
-          onClick={() => navigate("regal")}
-        />
-        <Item
-          icon="copy"
-          bg="linear-gradient(135deg,#22d3ee,#3b82f6)"
-          title="Duplikate"
-          sub="Doppelte Fotos finden und aufräumen"
-          onClick={() => navigate("duplikate")}
-        />
-        <Item
-          icon="sortNum"
-          bg={guard && guard.total ? "linear-gradient(135deg,#fbbf24,#f97316)" : "linear-gradient(135deg,#a78bfa,#6366f1)"}
-          title="Aufzählungen"
-          sub={guard ? guardSummary(guard) : "Nichts drängt sich zwischen deine Nummern – nachts geprüft"}
-          onClick={() => navigate("aufzaehlung")}
-        />
-        <Item
-          icon="sparkles"
-          bg="linear-gradient(135deg,#34d399,#0ea5e9)"
-          title="Platz sparen"
-          sub="Grösste Dateien, Dateitypen, alte Screenshots"
-          onClick={() => navigate("platz")}
-        />
-        <Item
-          icon="trash"
-          bg="linear-gradient(135deg,#fb7185,#f97316)"
-          title="Papierkorb"
-          sub="Wiederherstellen, endgültig löschen, automatisch leeren"
-          onClick={() => navigate("papierkorb")}
-        />
+      {/* Design zuerst – wird am häufigsten geöffnet */}
+      <div className="section-title">
+        <span>Design</span>
+      </div>
+      <DesignTile />
+
+      <div className="section-title">
+        <span>Sammlungen</span>
+      </div>
+      <div className="list glass enter" style={{ animationDelay: "30ms" }}>
         <Item
           icon="heart"
           bg="linear-gradient(135deg,#fb7185,#ec4899)"
           title="Favoriten"
+          sub="Fotos mit Herz"
           onClick={() => navigate("favoriten")}
         />
         <Item
@@ -324,20 +289,68 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           }
           onClick={() => setOfflineOpen(true)}
         />
+      </div>
+
+      <div className="section-title">
+        <span>Aufräumen</span>
+      </div>
+      <div className="list glass enter" style={{ animationDelay: "60ms" }}>
         <Item
-          icon="refresh"
-          bg="linear-gradient(135deg,#60a5fa,#6366f1)"
-          title="Komplett neu einlesen"
-          sub={`${accounts.length} Konten`}
-          onClick={syncing ? undefined : fullSync}
-          right={syncing ? <span className="spinner" /> : undefined}
+          icon="copy"
+          bg="linear-gradient(135deg,#22d3ee,#3b82f6)"
+          title="Duplikate"
+          sub="Doppelte Fotos finden und aufräumen"
+          onClick={() => navigate("duplikate")}
+        />
+        <Item
+          icon="sparkles"
+          bg="linear-gradient(135deg,#34d399,#0ea5e9)"
+          title="Platz sparen"
+          sub="Grösste Dateien, Dateitypen, alte Screenshots"
+          onClick={() => navigate("platz")}
+        />
+        <Item
+          icon="trash"
+          bg="linear-gradient(135deg,#fb7185,#f97316)"
+          title="Papierkorb"
+          sub="Wiederherstellen, endgültig löschen, automatisch leeren"
+          onClick={() => navigate("papierkorb")}
         />
       </div>
 
       <div className="section-title">
-        <span>Design</span>
+        <span>Ordner & Konten</span>
       </div>
-      <DesignTile />
+      <div className="list glass enter" style={{ animationDelay: "90ms" }}>
+        <Item
+          icon="compass"
+          bg="linear-gradient(135deg,#a78bfa,#ec4899)"
+          title="Einrichtung"
+          sub="Ordner Archiv oder Privat zuordnen"
+          onClick={() => navigate("einrichtung")}
+        />
+        <Item
+          icon="sortNum"
+          bg={guard && guard.total ? "linear-gradient(135deg,#fbbf24,#f97316)" : "linear-gradient(135deg,#a78bfa,#6366f1)"}
+          title="Aufzählungen"
+          sub={guard ? guardSummary(guard) : "Nichts drängt sich zwischen deine Nummern – nachts geprüft"}
+          onClick={() => navigate("aufzaehlung")}
+        />
+        <Item
+          icon="archive"
+          bg="linear-gradient(135deg,#f59e0b,#ec4899)"
+          title="Regal & Rebalancing"
+          sub="Konten als Regal, Vorschläge, Ordner sperren"
+          onClick={() => navigate("regal")}
+        />
+        <Item
+          icon="chart"
+          bg="linear-gradient(135deg,#8b5cf6,#3b82f6)"
+          title="Statistik"
+          sub="Uploads, Speicherverlauf, grösste Ordner"
+          onClick={() => navigate("statistik")}
+        />
+      </div>
 
       {/* KI-SUCHE – Kachel immer sichtbar, Details zum Aufklappen (in AiSettings) */}
       <div className="section-title">
@@ -357,14 +370,6 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           title="Abschottung (Privat & Claude)"
           sub={seal ? sealSummary(seal).replace("Abschottung geprüft: ", "") : "Wöchentliche Prüfung – noch nicht gelaufen"}
           onClick={() => navigate("pruefung")}
-        />
-        <Item
-          icon="download"
-          bg="linear-gradient(135deg,#94a3b8,#475569)"
-          title="Notfall-Export"
-          sub={exporting ?? (exportFile ? "Bereit – antippen zum Sichern" : "Liste aller Dateien mit Konto und Pfad (ZIP)")}
-          onClick={exporting ? undefined : exportInventory}
-          right={exporting ? <span className="spinner" /> : undefined}
         />
         <FaceIdItem email={session.user.email ?? "Drive Pool"} />
         {hasMfa === null ? (
@@ -407,10 +412,7 @@ export default function MehrView({ session, accounts }: { session: Session; acco
             onClick={startEnroll}
           />
         )}
-      </div>
-
-      {/* KI-SUCHE: KI-Daten löschen – eigenes Fenster, nur mit 2FA-Code */}
-      <div className="list glass enter" style={{ animationDelay: "90ms" }}>
+        {/* KI-SUCHE: KI-Daten löschen – eigenes Fenster, nur mit 2FA-Code */}
         <Item
           icon="sparkles"
           bg="linear-gradient(135deg,#f472b6,#e11d48)"
@@ -419,6 +421,29 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           onClick={() => setAiWipe(true)}
         />
       </div>
+
+      <div className="section-title">
+        <span>Daten</span>
+      </div>
+      <div className="list glass enter" style={{ animationDelay: "60ms" }}>
+        <Item
+          icon="refresh"
+          bg="linear-gradient(135deg,#60a5fa,#6366f1)"
+          title="Komplett neu einlesen"
+          sub={`${accounts.length} Konten`}
+          onClick={syncing ? undefined : fullSync}
+          right={syncing ? <span className="spinner" /> : undefined}
+        />
+        <Item
+          icon="download"
+          bg="linear-gradient(135deg,#94a3b8,#475569)"
+          title="Notfall-Export"
+          sub={exporting ?? (exportFile ? "Bereit – antippen zum Sichern" : "Liste aller Dateien mit Konto und Pfad (ZIP)")}
+          onClick={exporting ? undefined : exportInventory}
+          right={exporting ? <span className="spinner" /> : undefined}
+        />
+      </div>
+
       {offlineOpen && (
         <Suspense fallback={null}>
           <OfflineList onClose={() => setOfflineOpen(false)} />

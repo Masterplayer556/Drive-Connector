@@ -1706,11 +1706,12 @@
 }
 
 /* Schriftfeld unten rechts */
+/* Schriftfeld über dem „Fotos sichern“-Knopf – nicht dahinter */
 :root[data-theme="blaupause"] .aurora b {
   display: block;
   left: auto;
   right: 16px;
-  bottom: calc(104px + var(--safe-bottom));
+  bottom: calc(158px + var(--safe-bottom));
   width: 210px;
   height: 80px;
   background: {{BP_TITLEBLOCK}} center / contain no-repeat;

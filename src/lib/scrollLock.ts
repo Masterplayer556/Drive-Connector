@@ -8,28 +8,30 @@ let lockedAt: number | null = null;
 /** Ist gerade ein Fenster offen (Seite dahinter gesperrt)? */
 export const isScrollLocked = () => lockedAt !== null;
 
+// Sperren über overflow: hidden an html und body (iOS 16+). Früher wurde der body auf „position: fixed“
+// gesetzt – damit mass iOS als App auf dem Home-Bildschirm alle Fenster um den Home-Balken zu kurz, unten
+// blieb ein Streifen in der Farbe des Seitenhintergrunds. Die Scroll-Position bleibt so ohnehin stehen.
 function lock() {
   if (lockedAt !== null) return;
   lockedAt = window.scrollY;
-  const b = document.body.style;
-  b.position = "fixed";
-  b.top = `-${lockedAt}px`;
-  b.left = "0";
-  b.right = "0";
-  b.width = "100%";
+  document.documentElement.classList.add("scroll-locked");
 }
 
 function unlock() {
   if (lockedAt === null) return;
   const y = lockedAt;
   lockedAt = null;
-  const b = document.body.style;
-  b.position = "";
-  b.top = "";
-  b.left = "";
-  b.right = "";
-  b.width = "";
-  nativeScrollTo(0, y);
+  document.documentElement.classList.remove("scroll-locked");
+  if (Math.abs(window.scrollY - y) > 1) nativeScrollTo(0, y);
+}
+
+/** Art des obersten Fensters → Farbe der Seite dahinter (styles.css, html[data-overlay]) */
+function overlayKind(top: Element | null): string | null {
+  if (!top) return document.querySelector(".lock-screen") ? "lock" : null;
+  if (top.classList.contains("viewer")) return "viewer";
+  if (top.classList.contains("sheet-backdrop")) return "sheet";
+  if (top.classList.contains("modal-backdrop")) return "modal";
+  return "menu";
 }
 
 const nativeScrollTo = window.scrollTo.bind(window) as (x: number, y: number) => void;
@@ -76,6 +78,10 @@ export function initScrollLock() {
     queued = false;
     if (document.querySelector(OVERLAYS)) lock();
     else unlock();
+    const kind = overlayKind(topOverlay());
+    const root = document.documentElement;
+    if (kind) root.dataset.overlay = kind;
+    else delete root.dataset.overlay;
   };
   new MutationObserver(() => {
     if (queued) return;

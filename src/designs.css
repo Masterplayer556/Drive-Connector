@@ -1844,11 +1844,12 @@
 }
 
 /* Schriftfeld unten rechts */
+/* Schriftfeld über dem „Fotos sichern“-Knopf – nicht dahinter */
 :root[data-theme="blaupause"] .aurora b {
   display: block;
   left: auto;
   right: 16px;
-  bottom: calc(104px + var(--safe-bottom));
+  bottom: calc(158px + var(--safe-bottom));
   width: 210px;
   height: 80px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 84'%3E%3Cg fill='none' stroke='%23eaf2ff' stroke-opacity='.5' stroke-width='1'%3E%3Crect x='1' y='1' width='218' height='82'/%3E%3Cpath d='M1 30 H219 M1 56 H219 M120 30 V83 M170 56 V83'/%3E%3C/g%3E%3Cg font-family='ui-monospace,Menlo,monospace' fill='%23eaf2ff' fill-opacity='.62' font-size='10'%3E%3Ctext x='10' y='21' font-size='13' letter-spacing='2'%3EDRIVE POOL%3C/text%3E%3Ctext x='10' y='47'%3ESPEICHER-PLAN%3C/text%3E%3Ctext x='128' y='47'%3ENR. 001%3C/text%3E%3Ctext x='10' y='73'%3EMASSSTAB 1:1%3C/text%3E%3Ctext x='128' y='73'%3EBLATT%3C/text%3E%3Ctext x='178' y='73'%3E1/1%3C/text%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
