@@ -21,6 +21,13 @@ import {
   Sunburst,
   ZenRing,
 } from "./DesignDonuts";
+import {
+  CitrusRing,
+  LavenderWreath,
+  LeafWreath,
+  MarbleMedallion,
+  ShardRing,
+} from "./NeuDonuts";
 
 /** Farbe der Prozentzahl: ab 80 % gelb, ab 90 % rot, ab 95 % dunkelrot – und bei genau 69 % golden. */
 export function levelClass(pct: number, shown = pct): string | undefined {
@@ -53,7 +60,8 @@ const TOP = -Math.PI / 2;
  * Speicher-Diagramm: ein Teil pro Konto. Jedes Design hat seine eigene Form –
  * Aurora Ring mit Nordlicht und Strahlenkranz, Sunset Sonne am Horizont, Polar Kompass auf Eis, Neon Arcade-Anzeige,
  * Düne Medaillon mit Dünen, Botanik Blüte, Terminal Zeichen-Ring,
- * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Die weiteren Designs (Aquarell … Kupfer) in DesignDonuts.tsx.
+ * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Die weiteren Designs (Aquarell … Kupfer) in DesignDonuts.tsx,
+ * die neueren (Lavendel … Kintsugi) in NeuDonuts.tsx.
  * Antippen spielt die Animation nochmal ab; `replay` (z. B. beim Hinwischen) ebenso.
  */
 export default function Donut({
@@ -80,12 +88,28 @@ export default function Donut({
       }}
       aria-label="Speicher-Diagramm – antippen spielt die Animation nochmal ab"
     >
-      <Stage key={`${theme}-${taps}-${replay}`} theme={theme} segments={segments} total={total} size={size} />
+      <Stage
+        key={`${theme}-${taps}-${replay}`}
+        theme={theme}
+        segments={segments}
+        total={total}
+        size={size}
+      />
     </button>
   );
 }
 
-function Stage({ theme, segments, total, size }: { theme: ThemeId; segments: Segment[]; total: number; size: number }) {
+function Stage({
+  theme,
+  segments,
+  total,
+  size,
+}: {
+  theme: ThemeId;
+  segments: Segment[];
+  total: number;
+  size: number;
+}) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     // zwei Frames warten, damit der Startzustand sicher gezeichnet ist (sonst springt die Animation)
@@ -99,7 +123,13 @@ function Stage({ theme, segments, total, size }: { theme: ThemeId; segments: Seg
   const used = segments.reduce((s, x) => s + x.value, 0);
   const pct = total > 0 ? (used / total) * 100 : 0;
   const animatedPct = useCountUp(pct);
-  const shape: Shape = { ranges: toRanges(segments, total), usedFrac: total > 0 ? Math.min(1, used / total) : 0, shown, uid, size };
+  const shape: Shape = {
+    ranges: toRanges(segments, total),
+    usedFrac: total > 0 ? Math.min(1, used / total) : 0,
+    shown,
+    uid,
+    size,
+  };
   const Shape = SHAPES[theme] ?? PlainRing;
 
   return (
@@ -107,7 +137,11 @@ function Stage({ theme, segments, total, size }: { theme: ThemeId; segments: Seg
       <Shape {...shape} />
       <span className="donut-center">
         {/* Kleines Extra: bei genau 69 % leuchtet die Zahl golden */}
-        <strong className={levelClass(Math.round(pct), Math.round(animatedPct))}>{Math.round(animatedPct)}%</strong>
+        <strong
+          className={levelClass(Math.round(pct), Math.round(animatedPct))}
+        >
+          {Math.round(animatedPct)}%
+        </strong>
         <span>{formatBytes(used)}</span>
       </span>
     </span>
@@ -135,7 +169,14 @@ function PlainRing({ ranges, usedFrac, shown, size, uid }: Shape) {
   return (
     <svg viewBox="-10 -10 140 140" width={size} height={size}>
       <defs>
-        <mask id={`${uid}-m`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200">
+        <mask
+          id={`${uid}-m`}
+          maskUnits="userSpaceOnUse"
+          x="-40"
+          y="-40"
+          width="200"
+          height="200"
+        >
           <circle
             className="donut-reveal"
             cx="60"
@@ -153,7 +194,15 @@ function PlainRing({ ranges, usedFrac, shown, size, uid }: Shape) {
           <path
             key={i}
             className="donut-seg"
-            d={arcPath(60, 60, r, TOP + s.from * TAU, TOP + s.from * TAU + Math.max(0.001, (s.to - s.from) * TAU - gap / r))}
+            d={arcPath(
+              60,
+              60,
+              r,
+              TOP + s.from * TAU,
+              TOP +
+                s.from * TAU +
+                Math.max(0.001, (s.to - s.from) * TAU - gap / r),
+            )}
             stroke={s.color}
           />
         ))}
@@ -180,14 +229,28 @@ function SunGauge({ ranges, usedFrac, shown, size, uid }: Shape) {
         <mask id={`${uid}-stripes`}>
           <rect x="0" y="0" width="140" height="140" fill="#fff" />
           {[68, 76, 83, 89].map((y, i) => (
-            <rect key={y} x="0" y={y} width="140" height={1.4 + i * 0.7} fill="#000" />
+            <rect
+              key={y}
+              x="0"
+              y={y}
+              width="140"
+              height={1.4 + i * 0.7}
+              fill="#000"
+            />
           ))}
         </mask>
         {/* Alles über dem Horizont – runde Enden ragen nicht ins Wasser */}
         <clipPath id={`${uid}-sky`}>
           <rect x="-10" y="-10" width="160" height={cy + 10} />
         </clipPath>
-        <mask id={`${uid}-m`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="180" height="180">
+        <mask
+          id={`${uid}-m`}
+          maskUnits="userSpaceOnUse"
+          x="-20"
+          y="-20"
+          width="180"
+          height="180"
+        >
           <path
             className="donut-reveal sun-reveal"
             d={arcPath(cx, cy, r, Math.PI - 0.2, TAU)}
@@ -197,7 +260,11 @@ function SunGauge({ ranges, usedFrac, shown, size, uid }: Shape) {
       </defs>
       <g clipPath={`url(#${uid}-sky)`}>
         <g mask={`url(#${uid}-stripes)`}>
-          <path className="sun-disc" d={`${arcPath(cx, cy, r - 13, Math.PI, TAU)} Z`} fill={`url(#${uid}-sun)`} />
+          <path
+            className="sun-disc"
+            d={`${arcPath(cx, cy, r - 13, Math.PI, TAU)} Z`}
+            fill={`url(#${uid}-sun)`}
+          />
         </g>
         <path className="donut-track" d={arcPath(cx, cy, r, Math.PI, TAU)} />
         <g mask={`url(#${uid}-m)`}>
@@ -205,13 +272,27 @@ function SunGauge({ ranges, usedFrac, shown, size, uid }: Shape) {
             <path
               key={i}
               className="donut-seg"
-              d={arcPath(cx, cy, r, Math.PI + s.from * Math.PI, Math.PI + s.from * Math.PI + Math.max(0.001, (s.to - s.from) * Math.PI - gap / r))}
+              d={arcPath(
+                cx,
+                cy,
+                r,
+                Math.PI + s.from * Math.PI,
+                Math.PI +
+                  s.from * Math.PI +
+                  Math.max(0.001, (s.to - s.from) * Math.PI - gap / r),
+              )}
               stroke={s.color}
             />
           ))}
         </g>
       </g>
-      <line className="sun-horizon" x1="0" y1={cy + 0.6} x2="140" y2={cy + 0.6} />
+      <line
+        className="sun-horizon"
+        x1="0"
+        y1={cy + 0.6}
+        x2="140"
+        y2={cy + 0.6}
+      />
       {/* Spiegelung */}
       {[
         [70, 103, 0.55],
@@ -219,7 +300,16 @@ function SunGauge({ ranges, usedFrac, shown, size, uid }: Shape) {
         [28, 120, 0.24],
         [12, 127, 0.14],
       ].map(([w, y, o]) => (
-        <line key={y} className="sun-reflection" x1={cx - w / 2} x2={cx + w / 2} y1={y} y2={y} stroke={`url(#${uid}-sun)`} opacity={o} />
+        <line
+          key={y}
+          className="sun-reflection"
+          x1={cx - w / 2}
+          x2={cx + w / 2}
+          y1={y}
+          y2={y}
+          stroke={`url(#${uid}-sun)`}
+          opacity={o}
+        />
       ))}
     </svg>
   );
@@ -236,10 +326,22 @@ function Compass({ ranges, usedFrac, shown, size, uid }: Shape) {
           <stop offset="1" stopColor="#dbeafb" />
         </radialGradient>
       </defs>
-      <circle className="compass-inner" cx="60" cy="60" r="40" fill={`url(#${uid}-ice)`} />
+      <circle
+        className="compass-inner"
+        cx="60"
+        cy="60"
+        r="40"
+        fill={`url(#${uid}-ice)`}
+      />
       {/* Windrose: vier Spitzen, je eine Hälfte etwas dunkler (wie geschliffen) */}
-      <path className="compass-rose" d="M60 23 L64.5 55.5 L97 60 L64.5 64.5 L60 97 L55.5 64.5 L23 60 L55.5 55.5 Z" />
-      <path className="compass-rose shade" d="M60 23 L64.5 55.5 L60 60 Z M97 60 L64.5 64.5 L60 60 Z M60 97 L55.5 64.5 L60 60 Z M23 60 L55.5 55.5 L60 60 Z" />
+      <path
+        className="compass-rose"
+        d="M60 23 L64.5 55.5 L97 60 L64.5 64.5 L60 97 L55.5 64.5 L23 60 L55.5 55.5 Z"
+      />
+      <path
+        className="compass-rose shade"
+        d="M60 23 L64.5 55.5 L60 60 Z M97 60 L64.5 64.5 L60 60 Z M60 97 L55.5 64.5 L60 60 Z M23 60 L55.5 55.5 L60 60 Z"
+      />
       {Array.from({ length: n }, (_, i) => {
         const color = colorAt(ranges, (i + 0.5) / n);
         const a = TOP + (i / n) * TAU;
@@ -259,7 +361,11 @@ function Compass({ ranges, usedFrac, shown, size, uid }: Shape) {
           />
         );
       })}
-      <path className="compass-needle" d="M60 4.5 L65 -7 L60 -4 L55 -7 Z" style={{ ["--to" as string]: `${usedFrac * 360}deg` }} />
+      <path
+        className="compass-needle"
+        d="M60 4.5 L65 -7 L60 -4 L55 -7 Z"
+        style={{ ["--to" as string]: `${usedFrac * 360}deg` }}
+      />
     </svg>
   );
 }
@@ -282,7 +388,10 @@ function LedGauge({ ranges, shown, size }: Shape) {
             className={`led ${color && shown ? "on" : ""}`}
             d={arcPath(60, 60, 52, a0, a0 + step - pad)}
             stroke={color ?? undefined}
-            style={{ color: color ?? undefined, transitionDelay: `${i * 28}ms` }}
+            style={{
+              color: color ?? undefined,
+              transitionDelay: `${i * 28}ms`,
+            }}
           />
         );
       })}
@@ -306,7 +415,14 @@ function DuneMedallion({ ranges, usedFrac, shown, size, uid }: Shape) {
           <stop offset="0" stopColor="#d3efed" />
           <stop offset="1" stopColor="#fbf3df" />
         </linearGradient>
-        <mask id={`${uid}-m`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200">
+        <mask
+          id={`${uid}-m`}
+          maskUnits="userSpaceOnUse"
+          x="-40"
+          y="-40"
+          width="200"
+          height="200"
+        >
           <circle
             className="donut-reveal"
             cx="60"
@@ -318,11 +434,26 @@ function DuneMedallion({ ranges, usedFrac, shown, size, uid }: Shape) {
           />
         </mask>
       </defs>
-      <circle className="dune-disc" cx="60" cy="60" r="46" fill={`url(#${uid}-sky)`} />
+      <circle
+        className="dune-disc"
+        cx="60"
+        cy="60"
+        r="46"
+        fill={`url(#${uid}-sky)`}
+      />
       <g clipPath={`url(#${uid}-disc)`}>
-        <path className="dune-hill far" d="M10 92 Q38 72 62 85 Q84 96 112 79 V112 H10 Z" />
-        <path className="dune-hill mid" d="M10 101 Q42 97 72 86 Q92 100 112 97 V112 H10 Z" />
-        <path className="dune-hill near" d="M10 108 Q60 107 96 95 Q106 101 112 104 V112 H10 Z" />
+        <path
+          className="dune-hill far"
+          d="M10 92 Q38 72 62 85 Q84 96 112 79 V112 H10 Z"
+        />
+        <path
+          className="dune-hill mid"
+          d="M10 101 Q42 97 72 86 Q92 100 112 97 V112 H10 Z"
+        />
+        <path
+          className="dune-hill near"
+          d="M10 108 Q60 107 96 95 Q106 101 112 104 V112 H10 Z"
+        />
       </g>
       <circle className="donut-track" cx="60" cy="60" r={r} />
       <g mask={`url(#${uid}-m)`}>
@@ -330,7 +461,15 @@ function DuneMedallion({ ranges, usedFrac, shown, size, uid }: Shape) {
           <path
             key={i}
             className="donut-seg"
-            d={arcPath(60, 60, r, TOP + s.from * TAU, TOP + s.from * TAU + Math.max(0.001, (s.to - s.from) * TAU - gap / r))}
+            d={arcPath(
+              60,
+              60,
+              r,
+              TOP + s.from * TAU,
+              TOP +
+                s.from * TAU +
+                Math.max(0.001, (s.to - s.from) * TAU - gap / r),
+            )}
             stroke={s.color}
           />
         ))}
@@ -346,8 +485,14 @@ function Bloom({ ranges, shown, size }: Shape) {
   const petal = "M60 33 C 52 26, 52 10, 60 2 C 68 10, 68 26, 60 33 Z";
   return (
     <svg viewBox="-10 -10 140 140" width={size} height={size}>
-      <path className="bloom-leaf" d="M86 96 C 104 92, 118 104, 124 122 C 104 124, 90 114, 86 96 Z" />
-      <path className="bloom-leaf back" d="M34 98 C 18 96, 4 106, -2 122 C 16 124, 30 116, 34 98 Z" />
+      <path
+        className="bloom-leaf"
+        d="M86 96 C 104 92, 118 104, 124 122 C 104 124, 90 114, 86 96 Z"
+      />
+      <path
+        className="bloom-leaf back"
+        d="M34 98 C 18 96, 4 106, -2 122 C 16 124, 30 116, 34 98 Z"
+      />
       {Array.from({ length: n }, (_, i) => {
         const color = colorAt(ranges, (i + 0.5) / n);
         const deg = (i / n) * 360 + 180 / n;
@@ -404,7 +549,10 @@ function Aquarium({ ranges, usedFrac, shown, size, uid }: Shape) {
   const bottom = 114;
   const height = 108; // von y 6 bis 114
   // Schichten von unten nach oben; die oberste zuletzt gezeichnet hat die bewegte Oberfläche
-  const layers = ranges.map((r) => ({ color: r.color, top: bottom - r.to * height }));
+  const layers = ranges.map((r) => ({
+    color: r.color,
+    top: bottom - r.to * height,
+  }));
   return (
     <svg viewBox="-10 -10 140 140" width={size} height={size}>
       <defs>
@@ -418,20 +566,41 @@ function Aquarium({ ranges, usedFrac, shown, size, uid }: Shape) {
       </defs>
       <circle className="tank-glass" cx="60" cy="60" r="55" />
       <g clipPath={`url(#${uid}-tank)`}>
-        <g className="tank-water" style={{ transform: `translateY(${shown ? 0 : usedFrac * height + 8}px)` }}>
+        <g
+          className="tank-water"
+          style={{
+            transform: `translateY(${shown ? 0 : usedFrac * height + 8}px)`,
+          }}
+        >
           {[...layers].reverse().map((l, i) => (
             <g key={i} className={i === 0 ? "surface" : "layer"}>
               <path d={wave(l.top, i === 0 ? 3 : 1.4)} fill={l.color} />
             </g>
           ))}
-          <rect x="-10" y="0" width="140" height="130" fill={`url(#${uid}-deep)`} style={{ mixBlendMode: "soft-light" }} />
+          <rect
+            x="-10"
+            y="0"
+            width="140"
+            height="130"
+            fill={`url(#${uid}-deep)`}
+            style={{ mixBlendMode: "soft-light" }}
+          />
         </g>
         {usedFrac > 0.05 &&
           [
             [38, 0],
             [74, 1.3],
             [56, 2.4],
-          ].map(([x, d]) => <circle key={x} className="tank-bubble" cx={x} cy={bottom - 4} r={x === 56 ? 1.6 : 2.4} style={{ animationDelay: `${d}s` }} />)}
+          ].map(([x, d]) => (
+            <circle
+              key={x}
+              className="tank-bubble"
+              cx={x}
+              cy={bottom - 4}
+              r={x === 56 ? 1.6 : 2.4}
+              style={{ animationDelay: `${d}s` }}
+            />
+          ))}
       </g>
       <path className="tank-shine" d="M 22 38 A 44 44 0 0 1 46 14" />
     </svg>
@@ -475,7 +644,13 @@ export function orbitPieces(ranges: Range[], gap = 0.006): OrbitPiece[] {
         const [x, y] = orbitPoint(a + ((z - a) * k) / steps);
         d += `${k ? " L" : "M"} ${x.toFixed(2)} ${y.toFixed(2)}`;
       }
-      out.push({ from: a, to: z, color: r.color, back: isBack((a + z) / 2), d });
+      out.push({
+        from: a,
+        to: z,
+        color: r.color,
+        back: isBack((a + z) / 2),
+        d,
+      });
     }
   }
   return out;
@@ -494,7 +669,10 @@ function Orbit({ ranges, shown, size, uid }: Shape) {
       stroke={p.color}
       strokeDasharray="1 1"
       strokeDashoffset={shown ? 0 : 1}
-      style={{ transitionDuration: `${(p.to - p.from) * SWEEP}s`, transitionDelay: `${p.from * SWEEP}s` }}
+      style={{
+        transitionDuration: `${(p.to - p.from) * SWEEP}s`,
+        transitionDelay: `${p.from * SWEEP}s`,
+      }}
     />
   );
   const moons = (back: boolean) =>
@@ -526,7 +704,10 @@ function Orbit({ ranges, shown, size, uid }: Shape) {
       </defs>
       {/* hinten: Bahn, Bögen und Monde – der Planet verdeckt sie */}
       <g transform={rot}>
-        <path className="orbit-track" d={`M ${ORBIT.cx + ORBIT.rx} ${ORBIT.cy} A ${ORBIT.rx} ${ORBIT.ry} 0 0 0 ${ORBIT.cx - ORBIT.rx} ${ORBIT.cy}`} />
+        <path
+          className="orbit-track"
+          d={`M ${ORBIT.cx + ORBIT.rx} ${ORBIT.cy} A ${ORBIT.rx} ${ORBIT.ry} 0 0 0 ${ORBIT.cx - ORBIT.rx} ${ORBIT.cy}`}
+        />
         {pieces.filter((p) => p.back).map(piece)}
         {moons(true)}
       </g>
@@ -537,7 +718,10 @@ function Orbit({ ranges, shown, size, uid }: Shape) {
       </g>
       {/* vorne: liegt über dem Planeten */}
       <g transform={rot}>
-        <path className="orbit-track" d={`M ${ORBIT.cx + ORBIT.rx} ${ORBIT.cy} A ${ORBIT.rx} ${ORBIT.ry} 0 0 1 ${ORBIT.cx - ORBIT.rx} ${ORBIT.cy}`} />
+        <path
+          className="orbit-track"
+          d={`M ${ORBIT.cx + ORBIT.rx} ${ORBIT.cy} A ${ORBIT.rx} ${ORBIT.ry} 0 0 1 ${ORBIT.cx - ORBIT.rx} ${ORBIT.cy}`}
+        />
         {pieces.filter((p) => !p.back).map(piece)}
         {moons(false)}
       </g>
@@ -569,4 +753,9 @@ const SHAPES: Partial<Record<ThemeId, (s: Shape) => React.JSX.Element>> = {
   regen: RippleRing,
   espresso: CoffeeCup,
   kupfer: Manometer,
+  lavendel: LavenderWreath,
+  zitrone: CitrusRing,
+  marmor: MarbleMedallion,
+  tropen: LeafWreath,
+  kintsugi: ShardRing,
 };
