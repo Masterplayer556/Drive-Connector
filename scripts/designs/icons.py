@@ -170,6 +170,9 @@ ICONS["gluehwurm"] = icon(["#13224a", "#0b1328", "#03060f"], "#d8f27a", "#cfe0ff
                           back=stars(9, 40, (0, 0, 1024, 480)) + '<circle cx="800" cy="190" r="70" fill="#fbf6dc"/><circle cx="830" cy="170" r="62" fill="#13224a"/>',
                           front=fireflies(4))
 
+# Pool (Konzept): das App-Symbol selbst
+ICONS["pool"] = (ROOT / "public/icons/icon.svg").read_text()
+
 # Jahreszeiten: je Jahreszeit ein eigenes Logo (für beide Varianten)
 SEASON = {
     "fruehling": (["#e8f7ff", "#c8ecc0", "#8cc76f"], "#f49ac0", petals(200, 220, 90, "#ffc0d6") + petals(820, 300, 70, "#ffffff", center="#f7c531")),

@@ -678,3 +678,66 @@ def sz_preview(kind):
 SZ_PREVIEW_ORT = sz_preview("ort")
 SZ_PREVIEW_VIER = sz_preview("vier")
 SZ_PREVIEW_NACHT = sz_preview("nacht")
+
+
+# ====================================================================== Pool (Konzept nach dem App-Symbol)
+def pool_rings():
+    """Der Pool von schräg oben: leuchtendes Wasser, Wellenringe, goldener Innenring (wie im App-Symbol)."""
+    return (
+        f"<svg {NS} viewBox='0 0 1000 400' preserveAspectRatio='xMidYMid meet'><defs>"
+        "<radialGradient id='p' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#4dffd2' stop-opacity='.5'/><stop offset='.55' stop-color='#1fd6a8' stop-opacity='.2'/><stop offset='1' stop-color='#1fd6a8' stop-opacity='0'/></radialGradient>"
+        "<linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#d8fff1' stop-opacity='.2'/><stop offset='.55' stop-color='#d8fff1' stop-opacity='.65'/><stop offset='1' stop-color='#fff'/></linearGradient>"
+        "<linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#e0901c'/><stop offset='.5' stop-color='#ffc840'/><stop offset='1' stop-color='#fff0b0'/></linearGradient>"
+        "<radialGradient id='s' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6cf' stop-opacity='.95'/><stop offset='.5' stop-color='#ffd36b' stop-opacity='.4'/><stop offset='1' stop-color='#ffd36b' stop-opacity='0'/></radialGradient>"
+        "<filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='14'/></filter></defs>"
+        "<ellipse cx='500' cy='200' rx='500' ry='190' fill='url(#p)'/>"
+        "<ellipse cx='500' cy='200' rx='450' ry='158' fill='none' stroke='url(#r)' stroke-width='6' opacity='.35'/>"
+        "<ellipse cx='500' cy='200' rx='340' ry='118' fill='none' stroke='url(#r)' stroke-width='12' opacity='.55'/>"
+        "<ellipse cx='500' cy='200' rx='236' ry='80' fill='none' stroke='url(#r)' stroke-width='16' opacity='.85'/>"
+        "<ellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='#ffc840' stroke-width='34' opacity='.5' filter='url(#b)'/>"
+        "<ellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='url(#g)' stroke-width='22'/>"
+        "<ellipse cx='500' cy='200' rx='96' ry='26' fill='url(#s)'/></svg>"
+    )
+
+
+POOL_RINGS = pool_rings()
+
+POOL_DROP = (
+    f"<svg {NS} viewBox='370 140 290 460'><defs>"
+    "<linearGradient id='d' x1='.3' y1='0' x2='.6' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='.5' stop-color='#fff5e0'/><stop offset='1' stop-color='#f1d29a'/></linearGradient>"
+    "<radialGradient id='c' cx='.56' cy='.8' r='.32'><stop offset='0' stop-color='#fffbe6' stop-opacity='.95'/><stop offset='1' stop-color='#fffbe6' stop-opacity='0'/></radialGradient>"
+    "<linearGradient id='e' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff3d6'/><stop offset='1' stop-color='#d9a24a'/></linearGradient></defs>"
+    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(#d)'/>"
+    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(#c)'/>"
+    "<path d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='none' stroke='url(#e)' stroke-width='6'/>"
+    "<path d='M446 436C446 392 468 348 490 314' fill='none' stroke='#fff' stroke-width='20' stroke-linecap='round'/>"
+    "<circle cx='586' cy='500' r='11' fill='#fff' opacity='.85'/></svg>"
+)
+
+
+def pool_caustics():
+    """Lichtnetz auf dem Wasser (Kachel)."""
+    r = rnd(71)
+    d = ""
+    for _ in range(14):
+        x, y = r.uniform(0, 300), r.uniform(0, 300)
+        d += f"M{x:.0f} {y:.0f}q{r.uniform(10, 30):.0f} {r.uniform(-14, 14):.0f} {r.uniform(30, 60):.0f} {r.uniform(-6, 6):.0f}"
+    return f"<svg {NS} width='300' height='300'><path d='{d}' fill='none' stroke='#bffff0' stroke-width='2.4' stroke-linecap='round' opacity='.5'/></svg>"
+
+
+POOL_CAUSTIC = pool_caustics()
+
+
+def pool_motes():
+    r = rnd(73)
+    dots = "".join(f"<circle cx='{r.uniform(0, 300):.0f}' cy='{r.uniform(0, 300):.0f}' r='{r.uniform(1, 2.6):.1f}' fill='{r.choice(['#bffff0', '#ffe9a8'])}' opacity='{r.uniform(.35, .85):.2f}'/>" for _ in range(18))
+    return f"<svg {NS} width='300' height='300'>{dots}</svg>"
+
+
+POOL_MOTES = pool_motes()
+POOL_MARK = (f"<svg {NS} viewBox='0 0 24 32'><path d='M12 2C12 2 3 14 3 21a9 9 0 0 0 18 0C21 14 12 2 12 2Z' fill='#ffc840'/>"
+             "<path d='M8 21c0-3 1.4-6 3-8' fill='none' stroke='#fff6cf' stroke-width='1.8' stroke-linecap='round'/></svg>")
+POOL_CARD = (f"<svg {NS} viewBox='0 0 120 90' fill='none' stroke='#ffffff'>"
+             "<ellipse cx='60' cy='70' rx='56' ry='16' stroke-width='2.4' opacity='.45'/><ellipse cx='60' cy='70' rx='36' ry='10' stroke-width='3' opacity='.75'/>"
+             "<ellipse cx='60' cy='70' rx='17' ry='5' stroke-width='3.4'/>"
+             "<path d='M60 6C60 6 46 26 46 37a14 14 0 0 0 28 0C74 26 60 6 60 6Z' fill='#ffffff' stroke='none' opacity='.9'/></svg>")

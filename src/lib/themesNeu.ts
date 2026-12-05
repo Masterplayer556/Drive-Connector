@@ -1,7 +1,7 @@
 // Neuere Designs (Lavendel, Zitrone, Marmor, Tropen, Kintsugi) – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).
 import type { ThemeInfo } from "./theme";
 
-export type NeuThemeId = "lavendel" | "zitrone" | "marmor" | "tropen" | "kintsugi" | "jahreszeit" | "jahreszeiten" | "gluehwurm";
+export type NeuThemeId = "lavendel" | "zitrone" | "marmor" | "tropen" | "kintsugi" | "jahreszeit" | "jahreszeiten" | "gluehwurm" | "pool";
 
 /** Speicher-Ring der Vorschau (gleich wie in theme.ts) */
 const ring = (track: string) =>
@@ -174,6 +174,27 @@ export const THEMES_NEU: ThemeInfo[] = [
       areas: ["linear-gradient(150deg,#2f4f8f,#22396b 55%,#172a52)", "linear-gradient(150deg,#2f6b5a,#1f5246 55%,#153a32)"],
       areaShadow: "inset 0 0 0 1px rgba(200,220,255,.12), 0 4px 10px rgba(0,0,0,.4)",
       radius: 10,
+    },
+  },
+  {
+    id: "pool",
+    pair: "polar",
+    name: "Pool",
+    description: "Konzept nach dem App-Symbol: ein goldener Tropfen fällt in den Pool",
+    light: false,
+    themeColor: "#06433a",
+    preview: {
+      bg: "radial-gradient(75% 45% at 10% 0%,rgba(200,255,236,.3),rgba(200,255,236,0) 70%),linear-gradient(160deg,#12967a,#0a7a64 30%,#065446 60%,#03302b)",
+      blobs: ["transparent", "transparent", "transparent"],
+      overlay: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400' preserveAspectRatio='xMidYMid meet'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%234dffd2' stop-opacity='.5'/%3E%3Cstop offset='.55' stop-color='%231fd6a8' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%231fd6a8' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d8fff1' stop-opacity='.2'/%3E%3Cstop offset='.55' stop-color='%23d8fff1' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e0901c'/%3E%3Cstop offset='.5' stop-color='%23ffc840'/%3E%3Cstop offset='1' stop-color='%23fff0b0'/%3E%3C/linearGradient%3E%3CradialGradient id='s' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%23fff6cf' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23ffd36b' stop-opacity='.4'/%3E%3Cstop offset='1' stop-color='%23ffd36b' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='b' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='14'/%3E%3C/filter%3E%3C/defs%3E%3Cellipse cx='500' cy='200' rx='500' ry='190' fill='url(%23p)'/%3E%3Cellipse cx='500' cy='200' rx='450' ry='158' fill='none' stroke='url(%23r)' stroke-width='6' opacity='.35'/%3E%3Cellipse cx='500' cy='200' rx='340' ry='118' fill='none' stroke='url(%23r)' stroke-width='12' opacity='.55'/%3E%3Cellipse cx='500' cy='200' rx='236' ry='80' fill='none' stroke='url(%23r)' stroke-width='16' opacity='.85'/%3E%3Cellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='%23ffc840' stroke-width='34' opacity='.5' filter='url(%23b)'/%3E%3Cellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='url(%23g)' stroke-width='22'/%3E%3Cellipse cx='500' cy='200' rx='96' ry='26' fill='url(%23s)'/%3E%3C/svg%3E\") center 112% / 140% 56% no-repeat",
+      title: "linear-gradient(100deg,#ecfff8,#ffd36b)",
+      card: "rgba(8,62,54,.78)",
+      cardShadow: "inset 0 0 0 1px rgba(200,255,236,.16), 0 4px 12px rgba(0,18,14,.5)",
+      ring: ring("rgba(210,255,240,.12)"),
+      line: "rgba(210,255,240,.25)",
+      areas: ["linear-gradient(150deg,#22c79c,#0b8a70 55%,#05584a)", "linear-gradient(150deg,#2aa3c4,#0e6c8c 55%,#073f58)"],
+      areaShadow: "inset 0 0 0 1px rgba(200,255,236,.14), 0 4px 10px rgba(0,0,0,.4)",
+      radius: 12,
     },
   },
 ];

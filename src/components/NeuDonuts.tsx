@@ -518,3 +518,68 @@ export function ShardRing({ ranges, usedFrac, shown, size, uid }: ShapeProps) {
     </svg>
   );
 }
+
+/* ---------- Pool (Konzept): Wasserring mit goldenem Innenring, Wellen laufen nach aussen ---------- */
+export function PoolRing({ ranges, usedFrac, shown, size, uid }: ShapeProps) {
+  const r = 52;
+  return (
+    <svg viewBox="-10 -10 140 140" width={size} height={size}>
+      <defs>
+        <linearGradient
+          id={`${uid}-gold`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="120"
+        >
+          <stop offset="0" stopColor="#e0901c" />
+          <stop offset="0.5" stopColor="#ffc840" />
+          <stop offset="1" stopColor="#fff0b0" />
+        </linearGradient>
+        <filter id={`${uid}-glow`} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+        <RevealMask id={`${uid}-m`} usedFrac={usedFrac} shown={shown} />
+      </defs>
+      {[0, 1].map((k) => (
+        <circle
+          key={k}
+          className="pool-ripple"
+          cx="60"
+          cy="60"
+          r={r}
+          style={{ animationDelay: `${k * 1.8}s` }}
+        />
+      ))}
+      <circle className="pool-water" cx="60" cy="60" r={r} />
+      <g mask={`url(#${uid}-m)`}>
+        {ranges.map((s, i) => (
+          <path
+            key={i}
+            className="pool-seg"
+            d={arcPath(60, 60, r, TOP + s.from * TAU, TOP + s.to * TAU)}
+            stroke={s.color}
+          />
+        ))}
+      </g>
+      <circle
+        cx="60"
+        cy="60"
+        r="43.5"
+        fill="none"
+        stroke="#ffc840"
+        strokeWidth="4"
+        opacity="0.45"
+        filter={`url(#${uid}-glow)`}
+      />
+      <circle
+        className="pool-gold"
+        cx="60"
+        cy="60"
+        r="43.5"
+        stroke={`url(#${uid}-gold)`}
+      />
+    </svg>
+  );
+}

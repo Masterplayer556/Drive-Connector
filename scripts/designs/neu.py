@@ -499,6 +499,48 @@ css.append(
   opacity: 0;
   transition-delay: 0s;
 }
+
+/* Pool (Konzept): Wasserring mit goldenem Innenring, Wellen laufen nach aussen */
+.pool-water,
+.pool-seg,
+.pool-ripple,
+.pool-gold {
+  fill: none;
+}
+
+.pool-water {
+  stroke: rgba(77, 255, 210, 0.16);
+  stroke-width: 12;
+}
+
+.pool-seg {
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.pool-gold {
+  stroke-width: 2.4;
+}
+
+.pool-ripple {
+  stroke: rgba(216, 255, 241, 0.7);
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: poolDonutRipple 3.6s ease-out infinite;
+}
+
+@keyframes poolDonutRipple {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
 """
 )
 

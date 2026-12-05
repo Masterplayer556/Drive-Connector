@@ -1203,3 +1203,235 @@ $R .fab {
         track="rgba(220,232,255,.1)", line="rgba(220,232,255,.25)", areas=["linear-gradient(150deg,#2f4f8f,#22396b 55%,#172a52)", "linear-gradient(150deg,#2f6b5a,#1f5246 55%,#153a32)"],
         areaShadow="inset 0 0 0 1px rgba(200,220,255,.12), 0 4px 10px rgba(0,0,0,.4)", radius=10),
 )
+
+
+# ============================================================================================ KONZEPT
+theme(
+    id="pool", name="Pool", desc="Konzept nach dem App-Symbol: ein goldener Tropfen fällt in den Pool", light=False, color="#06433a",
+    font=dict(display='ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif', weight=700, spacing="-0.01em", label='ui-rounded, "SF Pro Rounded", system-ui, sans-serif', label_spacing="0.12em"),
+    pal=dict(bg="#06433a", surface="8, 62, 54", scrim="1, 20, 17", tint="210, 255, 240", shadow="0, 18, 14", text="#ecfff8", muted="#a6dccb", faint="#6fa898",
+             accent="#ffc840", accent2="#4dffd2", accent3="#1fd6a8", grad="linear-gradient(135deg, #fff0b0 0%, #ffc840 45%, #e0901c 100%)",
+             gradtext="linear-gradient(100deg, #ecfff8 0%, #ffd36b 100%)", onaccent="#2a1a00", tabactive="#ffd36b",
+             archiv="linear-gradient(150deg, #22c79c 0%, #0b8a70 55%, #05584a 100%)", privat="linear-gradient(150deg, #2aa3c4 0%, #0e6c8c 55%, #073f58 100%)",
+             claude="linear-gradient(110deg, #c98a24 0%, #e0a632 50%, #8a5a12 100%)", radius="18px",
+             **glass_dark("8, 62, 54", "200, 255, 236", "0, 18, 14")),
+    dark_glass=True,
+    css="""
+/* Wie das App-Symbol: Smaragd → Petrol mit Lichtschein oben links, dunkler Rand */
+$R .aurora {
+  background:
+    radial-gradient(75% 45% at 10% 0%, rgba(200, 255, 236, 0.26), rgba(200, 255, 236, 0) 70%),
+    linear-gradient(160deg, #12967a 0%, #0a7a64 30%, #065446 60%, #03302b 100%);
+}
+
+$R .aurora::before {
+  inset: 0;
+  background: radial-gradient(120% 85% at 50% 40%, rgba(1, 26, 22, 0) 55%, rgba(1, 26, 22, 0.55) 100%);
+}
+
+/* Unten der Pool mit Wellenringen und goldenem Innenring – darüber ein Lichtnetz */
+$R .aurora b {
+  display: block;
+  left: 50%;
+  right: auto;
+  bottom: calc(17vh - 24vw);
+  width: 120vw;
+  height: 48vw;
+  margin-left: -60vw;
+  background: {{POOL_RINGS}} center / 100% 100% no-repeat;
+}
+
+$R .aurora b::before {
+  content: "";
+  position: absolute;
+  inset: 12% 14%;
+  background: {{POOL_CAUSTIC}} 0 0 / 150px 150px;
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  opacity: 0.6;
+  animation: poolCaustic 22s linear infinite;
+}
+
+/* Lichtpünktchen steigen aus dem Wasser */
+$R .aurora b::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 45%;
+  height: 90vw;
+  background: {{POOL_MOTES}} 0 0 / 220px 220px;
+  -webkit-mask: linear-gradient(transparent, #000 60%, transparent);
+  mask: linear-gradient(transparent, #000 60%, transparent);
+  animation: poolMotes 30s linear infinite;
+}
+
+/* Der Tropfen fällt alle 7 Sekunden – im Moment des Aufpralls laufen Wellen aus und das Gold leuchtet auf */
+$R .aurora i:nth-child(1) {
+  display: block;
+  left: 50%;
+  bottom: calc(17vh - 6px);
+  width: 44px;
+  height: 70px;
+  margin-left: -22px;
+  background: {{POOL_DROP}} center / contain no-repeat;
+  filter: drop-shadow(0 0 14px rgba(255, 220, 140, 0.55));
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: poolFall 7s infinite;
+}
+
+$R .aurora i:nth-child(2),
+$R .aurora i:nth-child(3) {
+  display: block;
+  left: 50%;
+  bottom: 17vh;
+  width: 74vw;
+  height: 25vw;
+  margin: 0 0 -12.5vw -37vw;
+  border-radius: 50%;
+  border: 2px solid rgba(216, 255, 241, 0.9);
+  opacity: 0;
+  animation: poolRipple 7s ease-out infinite;
+}
+
+$R .aurora i:nth-child(3) {
+  border: 3px solid rgba(255, 200, 64, 0.95);
+  animation-delay: 0.4s;
+}
+
+$R .aurora::after {
+  left: 50%;
+  bottom: 17vh;
+  width: 44vw;
+  height: 15vw;
+  margin: 0 0 -7.5vw -22vw;
+  background: radial-gradient(closest-side, rgba(255, 246, 207, 0.95), rgba(255, 211, 107, 0.4) 50%, rgba(255, 211, 107, 0));
+  opacity: 0;
+  animation: poolSplash 7s ease-out infinite;
+}
+
+$R.still-bg .aurora::after {
+  animation: none;
+}
+
+@keyframes poolFall {
+  0% {
+    transform: translateY(-62vh) scale(0.85);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  8% {
+    opacity: 1;
+  }
+  64% {
+    transform: translateY(0) scale(0.95, 1.1);
+    opacity: 1;
+  }
+  68% {
+    transform: translateY(0) scale(1.5, 0.15);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes poolRipple {
+  0%,
+  64% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  67% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes poolSplash {
+  0%,
+  63% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  67% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes poolCaustic {
+  to {
+    background-position: 150px 75px;
+  }
+}
+
+@keyframes poolMotes {
+  to {
+    background-position: 0 -220px;
+  }
+}
+
+$R .section-title > span:first-child::before {
+  width: 10px;
+  height: 14px;
+  vertical-align: -2px;
+  background-image: {{POOL_MARK}};
+}
+
+/* Bereiche: kleiner Tropfen über seinen Wellenringen, die Ringe atmen */
+$R .area-card::after {
+  right: 12px;
+  top: 10px;
+  width: 64px;
+  height: 48px;
+  background: {{POOL_CARD}} center / contain no-repeat;
+  opacity: 0.4;
+  animation: poolBreathe 4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -1.3s);
+}
+
+$R .area-card.claude::after {
+  top: 50%;
+  margin-top: -24px;
+}
+
+@keyframes poolBreathe {
+  from {
+    opacity: 0.28;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 0.5;
+    transform: scale(1.04);
+  }
+}
+
+$R .btn.primary,
+$R .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 24px rgba(255, 200, 64, 0.3);
+}
+
+$R .tab-indicator {
+  background: rgba(255, 200, 64, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 64, 0.32);
+}
+""",
+    preview=dict(
+        bg="radial-gradient(75% 45% at 10% 0%,rgba(200,255,236,.3),rgba(200,255,236,0) 70%),linear-gradient(160deg,#12967a,#0a7a64 30%,#065446 60%,#03302b)",
+        overlay="{{POOL_RINGS}} center 112% / 140% 56% no-repeat",
+        title="linear-gradient(100deg,#ecfff8,#ffd36b)", card="rgba(8,62,54,.78)", cardShadow="inset 0 0 0 1px rgba(200,255,236,.16), 0 4px 12px rgba(0,18,14,.5)",
+        track="rgba(210,255,240,.12)", line="rgba(210,255,240,.25)", areas=["linear-gradient(150deg,#22c79c,#0b8a70 55%,#05584a)", "linear-gradient(150deg,#2aa3c4,#0e6c8c 55%,#073f58)"],
+        areaShadow="inset 0 0 0 1px rgba(200,255,236,.14), 0 4px 10px rgba(0,0,0,.4)", radius=12),
+)

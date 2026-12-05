@@ -23,7 +23,9 @@
 :root[data-theme="jahreszeiten"] .aurora::before,
 :root[data-theme="jahreszeiten"] .aurora::after,
 :root[data-theme="gluehwurm"] .aurora::before,
-:root[data-theme="gluehwurm"] .aurora::after {
+:root[data-theme="gluehwurm"] .aurora::after,
+:root[data-theme="pool"] .aurora::before,
+:root[data-theme="pool"] .aurora::after {
 content: "";
   position: absolute;
   inset: auto;
@@ -49,7 +51,8 @@ content: "";
 :root[data-theme="kintsugi"] .aurora i,
 :root[data-theme="jahreszeit"] .aurora i,
 :root[data-theme="jahreszeiten"] .aurora i,
-:root[data-theme="gluehwurm"] .aurora i {
+:root[data-theme="gluehwurm"] .aurora i,
+:root[data-theme="pool"] .aurora i {
 display: none;
   inset: auto;
   width: auto;
@@ -68,7 +71,8 @@ display: none;
 :root[data-theme="kintsugi"] .aurora b,
 :root[data-theme="jahreszeit"] .aurora b,
 :root[data-theme="jahreszeiten"] .aurora b,
-:root[data-theme="gluehwurm"] .aurora b {
+:root[data-theme="gluehwurm"] .aurora b,
+:root[data-theme="pool"] .aurora b {
 display: none;
   overflow: visible;
   -webkit-mask: none;
@@ -82,7 +86,8 @@ display: none;
 :root[data-theme="kintsugi"] .area-card,
 :root[data-theme="jahreszeit"] .area-card,
 :root[data-theme="jahreszeiten"] .area-card,
-:root[data-theme="gluehwurm"] .area-card {
+:root[data-theme="gluehwurm"] .area-card,
+:root[data-theme="pool"] .area-card {
 isolation: isolate;
 }
 
@@ -93,7 +98,8 @@ isolation: isolate;
 :root[data-theme="kintsugi"] .area-card::after,
 :root[data-theme="jahreszeit"] .area-card::after,
 :root[data-theme="jahreszeiten"] .area-card::after,
-:root[data-theme="gluehwurm"] .area-card::after {
+:root[data-theme="gluehwurm"] .area-card::after,
+:root[data-theme="pool"] .area-card::after {
 z-index: -1;
   inset: auto;
   width: auto;
@@ -211,7 +217,8 @@ box-shadow:
 /* ---------- Gemeinsam: dunkle Glas-Designs – Ordner-Kacheln dichter ---------- */
 
 :root[data-theme="kintsugi"] .folder,
-:root[data-theme="gluehwurm"] .folder {
+:root[data-theme="gluehwurm"] .folder,
+:root[data-theme="pool"] .folder {
 background:
     var(--lg-fill),
     rgba(var(--surface-rgb), 0.78);
@@ -283,7 +290,15 @@ background:
 :root[data-theme="gluehwurm"] .area-card strong,
 :root[data-theme="gluehwurm"] .modal h3,
 :root[data-theme="gluehwurm"] .theme-meta strong,
-:root[data-theme="gluehwurm"] .design-tile-text strong {
+:root[data-theme="gluehwurm"] .design-tile-text strong,
+:root[data-theme="pool"] .topbar-title h1,
+:root[data-theme="pool"] .auth-card h1,
+:root[data-theme="pool"] .splash h1,
+:root[data-theme="pool"] .hero-big,
+:root[data-theme="pool"] .area-card strong,
+:root[data-theme="pool"] .modal h3,
+:root[data-theme="pool"] .theme-meta strong,
+:root[data-theme="pool"] .design-tile-text strong {
 font-family: var(--display, inherit);
   font-weight: var(--display-weight, 700);
   font-style: var(--display-style, normal);
@@ -306,7 +321,9 @@ font-family: var(--display, inherit);
 :root[data-theme="jahreszeiten"] .section-title,
 :root[data-theme="jahreszeiten"] .topbar-title .eyebrow,
 :root[data-theme="gluehwurm"] .section-title,
-:root[data-theme="gluehwurm"] .topbar-title .eyebrow {
+:root[data-theme="gluehwurm"] .topbar-title .eyebrow,
+:root[data-theme="pool"] .section-title,
+:root[data-theme="pool"] .topbar-title .eyebrow {
 font-family: var(--label, inherit);
   letter-spacing: var(--label-spacing, 0.08em);
 }
@@ -321,7 +338,8 @@ font-family: var(--label, inherit);
 :root[data-theme="kintsugi"] .section-title > span:first-child::before,
 :root[data-theme="jahreszeit"] .section-title > span:first-child::before,
 :root[data-theme="jahreszeiten"] .section-title > span:first-child::before,
-:root[data-theme="gluehwurm"] .section-title > span:first-child::before {
+:root[data-theme="gluehwurm"] .section-title > span:first-child::before,
+:root[data-theme="pool"] .section-title > span:first-child::before {
 content: "";
   display: inline-block;
   width: 11px;
@@ -1955,6 +1973,274 @@ content: "";
 
 
 /* =========================================================================
+   Pool (dunkel): Konzept nach dem App-Symbol: ein goldener Tropfen fällt in den Pool
+   ========================================================================= */
+
+:root[data-theme="pool"] {
+  color-scheme: dark;
+  --bg: #06433a;
+  --bg-rgb: 6, 67, 58;
+  --surface-rgb: 8, 62, 54;
+  --scrim-rgb: 1, 20, 17;
+  --tint-rgb: 210, 255, 240;
+  --shadow-rgb: 0, 18, 14;
+  --shadow-k: 1;
+  --text: #ecfff8;
+  --muted: #a6dccb;
+  --faint: #6fa898;
+  --glow-rgb: 255, 200, 64;
+  --accent-rgb: 255, 200, 64;
+  --accent2-rgb: 77, 255, 210;
+  --accent3-rgb: 31, 214, 168;
+  --violet: #ffc840;
+  --blue: #ffc840;
+  --cyan: #4dffd2;
+  --pink: #ff9ec4;
+  --green: #7ee0a0;
+  --red: #ff8a8a;
+  --amber: #ffd27a;
+  --grad: linear-gradient(135deg, #fff0b0 0%, #ffc840 45%, #e0901c 100%);
+  --grad-text: linear-gradient(100deg, #ecfff8 0%, #ffd36b 100%);
+  --on-accent: #2a1a00;
+  --tab-active: #ffd36b;
+  --inset-bg: rgba(210, 255, 240, 0.08);
+  --glass-border: rgba(210, 255, 240, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --aurora-top: #06433a;
+  --blob-opacity: 0;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --area-archiv: linear-gradient(150deg, #22c79c 0%, #0b8a70 55%, #05584a 100%);
+  --area-privat: linear-gradient(150deg, #2aa3c4 0%, #0e6c8c 55%, #073f58 100%);
+  --area-claude: linear-gradient(110deg, #c98a24 0%, #e0a632 50%, #8a5a12 100%);
+  --lg-fill: linear-gradient(168deg, rgba(8, 62, 54, 0.62) 0%, rgba(8, 62, 54, 0.48) 60%, rgba(8, 62, 54, 0.56) 100%);
+  --lg-blur: blur(22px) saturate(150%);
+  --lg-shadow: inset 0 1px 0 rgba(200, 255, 236, 0.16), inset 0 0 0 0.5px rgba(200, 255, 236, 0.14), 0 12px 30px rgba(0, 18, 14, 0.45), 0 2px 6px rgba(0, 18, 14, 0.3);
+  --lg-rim: linear-gradient(140deg, rgba(200, 255, 236, 0.5) 0%, rgba(200, 255, 236, 0.08) 30%, rgba(200, 255, 236, 0) 55%, rgba(200, 255, 236, 0.06) 75%, rgba(200, 255, 236, 0.32) 100%);
+  --display: ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-style: normal;
+  --display-spacing: -0.01em;
+  --display-case: none;
+  --label: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --label-spacing: 0.12em;
+}
+
+/* Wie das App-Symbol: Smaragd → Petrol mit Lichtschein oben links, dunkler Rand */
+:root[data-theme="pool"] .aurora {
+  background:
+    radial-gradient(75% 45% at 10% 0%, rgba(200, 255, 236, 0.26), rgba(200, 255, 236, 0) 70%),
+    linear-gradient(160deg, #12967a 0%, #0a7a64 30%, #065446 60%, #03302b 100%);
+}
+
+:root[data-theme="pool"] .aurora::before {
+  inset: 0;
+  background: radial-gradient(120% 85% at 50% 40%, rgba(1, 26, 22, 0) 55%, rgba(1, 26, 22, 0.55) 100%);
+}
+
+/* Unten der Pool mit Wellenringen und goldenem Innenring – darüber ein Lichtnetz */
+:root[data-theme="pool"] .aurora b {
+  display: block;
+  left: 50%;
+  right: auto;
+  bottom: calc(17vh - 24vw);
+  width: 120vw;
+  height: 48vw;
+  margin-left: -60vw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400' preserveAspectRatio='xMidYMid meet'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%234dffd2' stop-opacity='.5'/%3E%3Cstop offset='.55' stop-color='%231fd6a8' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%231fd6a8' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d8fff1' stop-opacity='.2'/%3E%3Cstop offset='.55' stop-color='%23d8fff1' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e0901c'/%3E%3Cstop offset='.5' stop-color='%23ffc840'/%3E%3Cstop offset='1' stop-color='%23fff0b0'/%3E%3C/linearGradient%3E%3CradialGradient id='s' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%23fff6cf' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23ffd36b' stop-opacity='.4'/%3E%3Cstop offset='1' stop-color='%23ffd36b' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='b' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='14'/%3E%3C/filter%3E%3C/defs%3E%3Cellipse cx='500' cy='200' rx='500' ry='190' fill='url(%23p)'/%3E%3Cellipse cx='500' cy='200' rx='450' ry='158' fill='none' stroke='url(%23r)' stroke-width='6' opacity='.35'/%3E%3Cellipse cx='500' cy='200' rx='340' ry='118' fill='none' stroke='url(%23r)' stroke-width='12' opacity='.55'/%3E%3Cellipse cx='500' cy='200' rx='236' ry='80' fill='none' stroke='url(%23r)' stroke-width='16' opacity='.85'/%3E%3Cellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='%23ffc840' stroke-width='34' opacity='.5' filter='url(%23b)'/%3E%3Cellipse cx='500' cy='200' rx='134' ry='44' fill='none' stroke='url(%23g)' stroke-width='22'/%3E%3Cellipse cx='500' cy='200' rx='96' ry='26' fill='url(%23s)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+:root[data-theme="pool"] .aurora b::before {
+  content: "";
+  position: absolute;
+  inset: 12% 14%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cpath d='M97 186q10 14 55 6M79 60q11 -9 31 2M110 245q25 -4 35 -2M9 194q14 -10 57 -1M284 294q23 -7 34 -3M221 154q16 -14 41 -1M21 75q16 -2 45 1M255 88q12 -6 36 1M143 96q12 7 49 1M211 256q11 -9 44 2M151 152q16 -7 56 6M150 140q13 3 36 2M84 140q27 -5 46 -2M146 260q20 13 42 -1' fill='none' stroke='%23bffff0' stroke-width='2.4' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") 0 0 / 150px 150px;
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  opacity: 0.6;
+  animation: poolCaustic 22s linear infinite;
+}
+
+/* Lichtpünktchen steigen aus dem Wasser */
+:root[data-theme="pool"] .aurora b::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 45%;
+  height: 90vw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Ccircle cx='84' cy='151' r='1.9' fill='%23ffe9a8' opacity='0.50'/%3E%3Ccircle cx='22' cy='121' r='1.8' fill='%23ffe9a8' opacity='0.41'/%3E%3Ccircle cx='77' cy='234' r='1.0' fill='%23ffe9a8' opacity='0.63'/%3E%3Ccircle cx='149' cy='297' r='1.3' fill='%23bffff0' opacity='0.82'/%3E%3Ccircle cx='171' cy='61' r='2.4' fill='%23bffff0' opacity='0.58'/%3E%3Ccircle cx='239' cy='265' r='2.5' fill='%23bffff0' opacity='0.36'/%3E%3Ccircle cx='260' cy='241' r='2.5' fill='%23bffff0' opacity='0.81'/%3E%3Ccircle cx='256' cy='151' r='2.5' fill='%23ffe9a8' opacity='0.39'/%3E%3Ccircle cx='235' cy='25' r='2.6' fill='%23bffff0' opacity='0.63'/%3E%3Ccircle cx='132' cy='230' r='2.4' fill='%23bffff0' opacity='0.52'/%3E%3Ccircle cx='91' cy='17' r='1.2' fill='%23ffe9a8' opacity='0.55'/%3E%3Ccircle cx='18' cy='216' r='1.1' fill='%23ffe9a8' opacity='0.43'/%3E%3Ccircle cx='234' cy='28' r='1.4' fill='%23bffff0' opacity='0.76'/%3E%3Ccircle cx='164' cy='90' r='1.6' fill='%23ffe9a8' opacity='0.71'/%3E%3Ccircle cx='24' cy='10' r='2.2' fill='%23bffff0' opacity='0.82'/%3E%3Ccircle cx='269' cy='161' r='1.9' fill='%23bffff0' opacity='0.67'/%3E%3Ccircle cx='97' cy='68' r='1.1' fill='%23ffe9a8' opacity='0.45'/%3E%3Ccircle cx='208' cy='234' r='1.7' fill='%23ffe9a8' opacity='0.65'/%3E%3C/svg%3E") 0 0 / 220px 220px;
+  -webkit-mask: linear-gradient(transparent, #000 60%, transparent);
+  mask: linear-gradient(transparent, #000 60%, transparent);
+  animation: poolMotes 30s linear infinite;
+}
+
+/* Der Tropfen fällt alle 7 Sekunden – im Moment des Aufpralls laufen Wellen aus und das Gold leuchtet auf */
+:root[data-theme="pool"] .aurora i:nth-child(1) {
+  display: block;
+  left: 50%;
+  bottom: calc(17vh - 6px);
+  width: 44px;
+  height: 70px;
+  margin-left: -22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='370 140 290 460'%3E%3Cdefs%3E%3ClinearGradient id='d' x1='.3' y1='0' x2='.6' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23fff5e0'/%3E%3Cstop offset='1' stop-color='%23f1d29a'/%3E%3C/linearGradient%3E%3CradialGradient id='c' cx='.56' cy='.8' r='.32'%3E%3Cstop offset='0' stop-color='%23fffbe6' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%23fffbe6' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='e' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3d6'/%3E%3Cstop offset='1' stop-color='%23d9a24a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(%23d)'/%3E%3Cpath d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='url(%23c)'/%3E%3Cpath d='M512 150C512 150 378 334 378 452A134 134 0 0 0 646 452C646 334 512 150 512 150Z' fill='none' stroke='url(%23e)' stroke-width='6'/%3E%3Cpath d='M446 436C446 392 468 348 490 314' fill='none' stroke='%23fff' stroke-width='20' stroke-linecap='round'/%3E%3Ccircle cx='586' cy='500' r='11' fill='%23fff' opacity='.85'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 14px rgba(255, 220, 140, 0.55));
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: poolFall 7s infinite;
+}
+
+:root[data-theme="pool"] .aurora i:nth-child(2),
+:root[data-theme="pool"] .aurora i:nth-child(3) {
+  display: block;
+  left: 50%;
+  bottom: 17vh;
+  width: 74vw;
+  height: 25vw;
+  margin: 0 0 -12.5vw -37vw;
+  border-radius: 50%;
+  border: 2px solid rgba(216, 255, 241, 0.9);
+  opacity: 0;
+  animation: poolRipple 7s ease-out infinite;
+}
+
+:root[data-theme="pool"] .aurora i:nth-child(3) {
+  border: 3px solid rgba(255, 200, 64, 0.95);
+  animation-delay: 0.4s;
+}
+
+:root[data-theme="pool"] .aurora::after {
+  left: 50%;
+  bottom: 17vh;
+  width: 44vw;
+  height: 15vw;
+  margin: 0 0 -7.5vw -22vw;
+  background: radial-gradient(closest-side, rgba(255, 246, 207, 0.95), rgba(255, 211, 107, 0.4) 50%, rgba(255, 211, 107, 0));
+  opacity: 0;
+  animation: poolSplash 7s ease-out infinite;
+}
+
+:root[data-theme="pool"].still-bg .aurora::after {
+  animation: none;
+}
+
+@keyframes poolFall {
+  0% {
+    transform: translateY(-62vh) scale(0.85);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  8% {
+    opacity: 1;
+  }
+  64% {
+    transform: translateY(0) scale(0.95, 1.1);
+    opacity: 1;
+  }
+  68% {
+    transform: translateY(0) scale(1.5, 0.15);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes poolRipple {
+  0%,
+  64% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  67% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes poolSplash {
+  0%,
+  63% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  67% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes poolCaustic {
+  to {
+    background-position: 150px 75px;
+  }
+}
+
+@keyframes poolMotes {
+  to {
+    background-position: 0 -220px;
+  }
+}
+
+:root[data-theme="pool"] .section-title > span:first-child::before {
+  width: 10px;
+  height: 14px;
+  vertical-align: -2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 2C12 2 3 14 3 21a9 9 0 0 0 18 0C21 14 12 2 12 2Z' fill='%23ffc840'/%3E%3Cpath d='M8 21c0-3 1.4-6 3-8' fill='none' stroke='%23fff6cf' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Bereiche: kleiner Tropfen über seinen Wellenringen, die Ringe atmen */
+:root[data-theme="pool"] .area-card::after {
+  right: 12px;
+  top: 10px;
+  width: 64px;
+  height: 48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90' fill='none' stroke='%23ffffff'%3E%3Cellipse cx='60' cy='70' rx='56' ry='16' stroke-width='2.4' opacity='.45'/%3E%3Cellipse cx='60' cy='70' rx='36' ry='10' stroke-width='3' opacity='.75'/%3E%3Cellipse cx='60' cy='70' rx='17' ry='5' stroke-width='3.4'/%3E%3Cpath d='M60 6C60 6 46 26 46 37a14 14 0 0 0 28 0C74 26 60 6 60 6Z' fill='%23ffffff' stroke='none' opacity='.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.4;
+  animation: poolBreathe 4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -1.3s);
+}
+
+:root[data-theme="pool"] .area-card.claude::after {
+  top: 50%;
+  margin-top: -24px;
+}
+
+@keyframes poolBreathe {
+  from {
+    opacity: 0.28;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 0.5;
+    transform: scale(1.04);
+  }
+}
+
+:root[data-theme="pool"] .btn.primary,
+:root[data-theme="pool"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 24px rgba(255, 200, 64, 0.3);
+}
+
+:root[data-theme="pool"] .tab-indicator {
+  background: rgba(255, 200, 64, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 64, 0.32);
+}
+
+
+/* =========================================================================
    Speicher-Diagramme der neueren Designs (Formen in src/components/NeuDonuts.tsx)
    ========================================================================= */
 
@@ -2221,6 +2507,48 @@ content: "";
   transition-delay: 0s;
 }
 
+/* Pool (Konzept): Wasserring mit goldenem Innenring, Wellen laufen nach aussen */
+.pool-water,
+.pool-seg,
+.pool-ripple,
+.pool-gold {
+  fill: none;
+}
+
+.pool-water {
+  stroke: rgba(77, 255, 210, 0.16);
+  stroke-width: 12;
+}
+
+.pool-seg {
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.pool-gold {
+  stroke-width: 2.4;
+}
+
+.pool-ripple {
+  stroke: rgba(216, 255, 241, 0.7);
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: poolDonutRipple 3.6s ease-out infinite;
+}
+
+@keyframes poolDonutRipple {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
 
 /* =========================================================================
    „Hintergrund bewegen“ aus: auch diese Szenen stehen still, Auftritte auf den Karten werden übersprungen
@@ -2249,7 +2577,10 @@ content: "";
 :root.still-bg[data-theme="jahreszeiten"] .section-title > span:first-child::before,
 :root.still-bg[data-theme="gluehwurm"] .area-card::after,
 :root.still-bg[data-theme="gluehwurm"] .area-card::before,
-:root.still-bg[data-theme="gluehwurm"] .section-title > span:first-child::before {
+:root.still-bg[data-theme="gluehwurm"] .section-title > span:first-child::before,
+:root.still-bg[data-theme="pool"] .area-card::after,
+:root.still-bg[data-theme="pool"] .area-card::before,
+:root.still-bg[data-theme="pool"] .section-title > span:first-child::before {
 animation: none;
 }
 
@@ -2300,6 +2631,12 @@ animation: none;
 :root.still-bg[data-theme="gluehwurm"] .aurora b::before,
 :root.still-bg[data-theme="gluehwurm"] .aurora b::after,
 :root.still-bg[data-theme="gluehwurm"] .aurora i::before,
-:root.still-bg[data-theme="gluehwurm"] .aurora i::after {
+:root.still-bg[data-theme="gluehwurm"] .aurora i::after,
+:root.still-bg[data-theme="pool"] .aurora i,
+:root.still-bg[data-theme="pool"] .aurora b,
+:root.still-bg[data-theme="pool"] .aurora b::before,
+:root.still-bg[data-theme="pool"] .aurora b::after,
+:root.still-bg[data-theme="pool"] .aurora i::before,
+:root.still-bg[data-theme="pool"] .aurora i::after {
 animation-play-state: paused;
 }
