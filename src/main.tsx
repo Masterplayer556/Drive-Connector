@@ -6,11 +6,13 @@ import { answerVideoTokenRequests } from "./lib/google";
 import { reloadOnce } from "./lib/reload";
 import { initScrollLock } from "./lib/scrollLock";
 import { initTheme } from "./lib/theme";
+import { initWeather } from "./lib/weather";
 import "./styles.css";
 import "./designs.css";
 import "./designs-neu.css";
 
 initTheme();
+initWeather();
 initScrollLock();
 answerVideoTokenRequests();
 

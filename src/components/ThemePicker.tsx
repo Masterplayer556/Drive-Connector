@@ -17,6 +17,14 @@ import {
   type ThemeInfo,
   type ThemePrefs,
 } from "../lib/theme";
+import {
+  setWeatherOn,
+  storedWeather,
+  WEATHER_EVENT,
+  WEATHER_THEMES,
+  weatherOn,
+  type WeatherKind,
+} from "../lib/weather";
 import Icon from "./Icon";
 
 const nameOf = (id: ThemeId) => THEMES.find((t) => t.id === id)?.name ?? id;
@@ -356,7 +364,7 @@ export default function ThemePicker() {
       </p>
 
       <div className="section-title">
-        <span>Bewegung</span>
+        <span>Bewegung & Wetter</span>
       </div>
       <label className="switch-row glass" style={{ margin: "4px 18px 0" }}>
         <span>
@@ -377,6 +385,73 @@ export default function ThemePicker() {
           <span />
         </span>
       </label>
+      <WeatherRow />
     </>
+  );
+}
+
+const WEATHER_LABEL: Record<WeatherKind, string> = {
+  klar: "klar",
+  wolkig: "leicht bewölkt",
+  bedeckt: "bedeckt",
+  nebel: "Nebel",
+  regen: "Regen",
+  schnee: "Schnee",
+  gewitter: "Gewitter",
+};
+
+const listNames = (ids: string[]) => {
+  const n = ids.map((id) => THEMES.find((t) => t.id === id)?.name ?? id);
+  return n.length > 1 ? `${n.slice(0, -1).join(", ")} und ${n.at(-1)}` : n[0];
+};
+
+/** Live-Wetter: Regen, Schnee, Nebel, Gewitter und Sturm vom Standort in die Szenen holen */
+function WeatherRow() {
+  const [on, setOn] = useState(weatherOn);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const again = () => setTick((n) => n + 1);
+    window.addEventListener(WEATHER_EVENT, again);
+    return () => window.removeEventListener(WEATHER_EVENT, again);
+  }, []);
+  const toggle = async (next: boolean) => {
+    setBusy(true);
+    setNote("");
+    const r = await setWeatherOn(next);
+    setBusy(false);
+    setOn(weatherOn());
+    if (r === "denied")
+      setNote(
+        "Standort nicht erlaubt – in den Einstellungen des iPhones für die App freigeben.",
+      );
+    else if (r === "error")
+      setNote("Wetter gerade nicht erreichbar – später nochmal versuchen.");
+  };
+  const w = on ? storedWeather() : null;
+  return (
+    <label className="switch-row glass" style={{ margin: "10px 18px 0" }}>
+      <span>
+        <strong>Live-Wetter</strong>
+        <div className="muted small">
+          {note ||
+            (busy
+              ? "Standort und Wetter werden abgefragt …"
+              : w
+                ? `Jetzt draussen: ${WEATHER_LABEL[w.kind]}, ${w.temp}°, Wind ${w.wind} km/h`
+                : `Regen, Schnee, Nebel, Gewitter und Sturm vom Standort in ${listNames(WEATHER_THEMES)} (auf etwa 10 km gerundet, über Open-Meteo)`)}
+        </div>
+      </span>
+      <span className="switch">
+        <input
+          type="checkbox"
+          checked={on}
+          disabled={busy}
+          onChange={(e) => void toggle(e.target.checked)}
+        />
+        <span />
+      </span>
+    </label>
   );
 }

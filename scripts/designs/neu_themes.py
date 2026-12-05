@@ -517,6 +517,40 @@ $R .area-card::before {
   opacity: 0.18;
   pointer-events: none;
 }
+
+/* ---------- Live-Wetter: wir schauen von oben auf den Tisch ---------- */
+/* Keine Wolken, kein Nebelband, keine Schneewehe – grauer Tag und Nebel nur als Schleier */
+$R[data-weather="wolkig"] .wx s:nth-child(2),
+$R[data-weather="bedeckt"] .wx s:nth-child(2),
+$R[data-weather="regen"] .wx s:nth-child(2),
+$R[data-weather="schnee"] .wx s:nth-child(2),
+$R[data-weather="gewitter"] .wx s:nth-child(2),
+$R[data-weather="nebel"] .wx s:nth-child(5),
+$R[data-weather="schnee"] .wx s:nth-child(5) {
+  display: none;
+}
+
+/* Regen fällt nicht als Striche, sondern landet als Tropfen auf der Decke und bleibt glänzend liegen */
+$R[data-weather="regen"] .wx s:nth-child(3),
+$R[data-weather="gewitter"] .wx s:nth-child(3) {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: {{WX_BEADS}} 0 0 / 220px 220px;
+  transform: none;
+  animation: none;
+}
+
+$R[data-weather="regen"] .wx s:nth-child(4),
+$R[data-weather="gewitter"] .wx s:nth-child(4) {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: {{WX_BEADS}} 110px 70px / 160px 160px;
+  opacity: 0.7;
+  transform: none;
+  animation: none;
+}
 """,
     preview=dict(
         bg="linear-gradient(rgba(255,206,40,.18) 50%,transparent 50%) 0 0/16px 16px,linear-gradient(90deg,rgba(255,206,40,.18) 50%,transparent 50%) 0 0/16px 16px,#fffbea",
@@ -1263,6 +1297,103 @@ $R .area-card::before {
   opacity: 0.16;
   pointer-events: none;
 }
+
+/* ---------- Live-Wetter ---------- */
+/* Grauer Tag: keine Sonne, keine Strahlen, gedämpfte Farben */
+$R[data-weather="bedeckt"] .aurora,
+$R[data-weather="regen"] .aurora,
+$R[data-weather="schnee"] .aurora,
+$R[data-weather="nebel"] .aurora,
+$R[data-weather="gewitter"] .aurora {
+  background: linear-gradient(180deg, #d6cdc1 0%, #e9e0d3 40%, #e8dac6 62%, #dcc5a6 100%);
+}
+
+/* Wolken ziehen unter dem Ast durch, nicht davor */
+$R[data-weather="wolkig"] .wx s:nth-child(2) {
+  top: 17vh;
+}
+
+/* Bei Regen, Schnee, Nebel und Gewitter ziehen keine Gänse */
+$R[data-weather="regen"] .aurora::after,
+$R[data-weather="schnee"] .aurora::after,
+$R[data-weather="nebel"] .aurora::after,
+$R[data-weather="gewitter"] .aurora::after {
+  display: none;
+}
+
+/* Bei Regen und Gewitter sucht das Eichhörnchen Schutz */
+$R[data-weather="regen"] .aurora b::after,
+$R[data-weather="gewitter"] .aurora b::after {
+  display: none;
+}
+
+/* Nasses Laub fällt schneller und gerader */
+$R[data-weather="regen"] .aurora i,
+$R[data-weather="gewitter"] .aurora i {
+  animation-duration: 10s;
+}
+
+/* Im Schnee hängen nur noch wenige Blätter */
+$R[data-weather="schnee"] .aurora i::before,
+$R[data-weather="schnee"] .aurora i::after,
+$R[data-weather="schnee"] .aurora i:nth-child(2) {
+  display: none;
+}
+
+/* Nebel: die Schwaden zwischen den Bäumen werden dicht */
+$R[data-weather="nebel"] .aurora b::before {
+  bottom: 28%;
+  height: 40%;
+  opacity: 1;
+}
+
+/* Sturm: der Ast schwankt heftig, das Laub fliegt quer durchs Bild */
+$R[data-wind] .aurora::before {
+  animation: autSwayWind 1.6s ease-in-out infinite alternate;
+}
+
+$R[data-wind] .aurora i {
+  animation-name: autFallWind;
+  animation-duration: 8s;
+}
+
+$R[data-wind] .aurora i:nth-child(2) {
+  animation-duration: 10s;
+}
+
+$R[data-wind] .aurora i:nth-child(3) {
+  animation-duration: 9s;
+}
+
+@keyframes autSwayWind {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes autFallWind {
+  0% {
+    transform: translate(-30vw, 0) rotate(0deg);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(10vw, 24vh) rotate(260deg);
+  }
+  65% {
+    transform: translate(50vw, 44vh) rotate(540deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(100vw, 70vh) rotate(860deg);
+    opacity: 0;
+  }
+}
 """,
     preview=dict(
         bg="radial-gradient(62% 36% at 88% 0%,rgba(255,214,140,.9),rgba(255,214,140,0) 70%),linear-gradient(180deg,#f3d6aa,#f9ead2 38%,#f6e2c4 62%,#eecb9c)",
@@ -1757,6 +1888,105 @@ $R .area-card::before {
   opacity: 0.4;
   pointer-events: none;
 }
+
+/* ---------- Live-Wetter und Sternschnuppe ---------- */
+/* Die Wetter-Ebene ist hier immer da: ab und zu fällt eine Sternschnuppe */
+$R .wx {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+$R .wx s:nth-child(6) {
+  display: block;
+  left: 78vw;
+  top: 27vh;
+  width: 140px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff 0%, rgba(214, 228, 255, 0.85) 12%, rgba(214, 228, 255, 0) 100%);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: gwShoot 23s linear infinite;
+}
+
+@keyframes gwShoot {
+  0%,
+  88% {
+    transform: translate(0, 0) rotate(-28deg) scaleX(0.2);
+    opacity: 0;
+  }
+  88.6% {
+    opacity: 1;
+  }
+  91.5% {
+    transform: translate(-42vw, 22vw) rotate(-28deg) scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-42vw, 22vw) rotate(-28deg) scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Wolken, Regen, Schnee und Nebel: keine Sternschnuppe */
+$R[data-weather="bedeckt"] .wx s:nth-child(6),
+$R[data-weather="regen"] .wx s:nth-child(6),
+$R[data-weather="schnee"] .wx s:nth-child(6),
+$R[data-weather="nebel"] .wx s:nth-child(6) {
+  display: none;
+}
+
+/* Mond und Sterne verschwinden hinter der Wolkendecke, im Nebel nur noch ein heller Fleck */
+$R[data-weather="bedeckt"] .aurora::before,
+$R[data-weather="regen"] .aurora::before,
+$R[data-weather="schnee"] .aurora::before,
+$R[data-weather="gewitter"] .aurora::before {
+  opacity: 0.14;
+  animation: none;
+}
+
+$R[data-weather="nebel"] .aurora::before {
+  opacity: 0.5;
+  animation: none;
+}
+
+$R[data-weather="bedeckt"] .aurora::after,
+$R[data-weather="regen"] .aurora::after,
+$R[data-weather="schnee"] .aurora::after,
+$R[data-weather="gewitter"] .aurora::after,
+$R[data-weather="bedeckt"] .aurora b::before,
+$R[data-weather="regen"] .aurora b::before,
+$R[data-weather="schnee"] .aurora b::before,
+$R[data-weather="gewitter"] .aurora b::before {
+  display: none;
+}
+
+/* Bei Regen, Schnee und Gewitter fliegen keine Glühwürmchen */
+$R[data-weather="regen"] .aurora i,
+$R[data-weather="schnee"] .aurora i,
+$R[data-weather="gewitter"] .aurora i,
+$R[data-weather="regen"] .aurora b::after,
+$R[data-weather="schnee"] .aurora b::after,
+$R[data-weather="gewitter"] .aurora b::after {
+  display: none;
+}
+
+/* Regentropfen ziehen Ringe auf dem Weiher */
+$R[data-weather="regen"] .wx s:nth-child(5),
+$R[data-weather="gewitter"] .wx s:nth-child(5) {
+  display: block;
+  left: calc(50% + 4.6vh - 27vh);
+  bottom: 16.9vh;
+  width: 54vh;
+  height: 9.2vh;
+  background: {{WX_RINGS_NIGHT}} 0 0 / 130px 54px;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
+  mask: radial-gradient(closest-side, #000 72%, transparent);
+}
 """,
     preview=dict(
         bg="{{GW_STARS_A}} 0 0/150px 150px,linear-gradient(180deg,#050a1a,#0b1530 40%,#15284a 70%,#1d3352)",
@@ -1768,7 +1998,7 @@ $R .area-card::before {
 
 # ============================================================================================ KONZEPT
 theme(
-    id="pool", name="Pool", desc="Konzept nach dem App-Symbol: ein goldener Tropfen fällt in den Pool", light=False, color="#06433a",
+    id="pool", name="Pool", desc="Nach dem App-Symbol: ein Tropfen fällt in ein echtes Becken", light=False, color="#06433a",
     font=dict(display='ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif', weight=700, spacing="-0.01em", label='ui-rounded, "SF Pro Rounded", system-ui, sans-serif', label_spacing="0.12em"),
     pal=dict(bg="#06433a", surface="8, 62, 54", scrim="1, 20, 17", tint="210, 255, 240", shadow="0, 18, 14", text="#ecfff8", muted="#a6dccb", faint="#6fa898",
              accent="#ffc840", accent2="#4dffd2", accent3="#1fd6a8", grad="linear-gradient(135deg, #fff0b0 0%, #ffc840 45%, #e0901c 100%)",
@@ -1778,198 +2008,307 @@ theme(
              **glass_dark("8, 62, 54", "200, 255, 236", "0, 18, 14")),
     dark_glass=True,
     css="""
-/* Wie das App-Symbol: Smaragd → Petrol mit Lichtschein oben links, dunkler Rand */
+/* Ein echtes Becken von schräg oben: Fliesenboden in Perspektive mit Bahnlinien (darüber Lichtnetz, Tiefe und Spiegelung) */
+/* Lichtnetz nur einmal in der Datei – Boden und Bereichskarten holen es von hier */
+$R {
+  --pool-caustic: {{POOL_CAUSTIC_PNG}};
+}
+
 $R .aurora {
-  background:
-    radial-gradient(120% 85% at 50% 40%, rgba(1, 26, 22, 0) 55%, rgba(1, 26, 22, 0.55) 100%),
-    {{POOL_CAUSTIC_FAINT}} 0 0 / 260px 260px,
-    radial-gradient(75% 45% at 10% 0%, rgba(200, 255, 236, 0.26), rgba(200, 255, 236, 0) 70%),
-    linear-gradient(160deg, #12967a 0%, #0a7a64 30%, #065446 60%, #03302b 100%);
+  --pool-y: 16vh;
+  background: {{POOL_FLOOR}} center bottom / 100% 100% no-repeat, #0a6f5c;
 }
 
-/* Lichtstrahlen fallen schräg ins Wasser und wandern leicht */
-$R .aurora::before {
-  left: -10vw;
-  top: 0;
-  width: 120vw;
-  height: 90vh;
-  background: {{POOL_RAYS}} center / 100% 100% no-repeat;
-  transform-origin: 0 0;
-  animation: poolRays 12s ease-in-out infinite alternate;
-}
-
-@keyframes poolRays {
-  from {
-    transform: skewX(-3deg);
-    opacity: 0.55;
-  }
-  to {
-    transform: skewX(4deg);
-    opacity: 1;
-  }
-}
-
-/* Unten der Pool mit Wellenringen und goldenem Innenring – darüber ein Lichtnetz */
+/* Lichtnetz auf dem Boden: physikalisch berechnet, zwei Lagen ziehen gegeneinander – so wabert es wie echt.
+   Flach gedrückt wie aus der Schräge gesehen, nach hinten ausgeblendet. */
 $R .aurora b {
   display: block;
-  left: 50%;
-  right: auto;
-  bottom: calc(17vh - 24vw);
-  width: 120vw;
-  height: 48vw;
-  margin-left: -60vw;
-  background: {{POOL_RINGS}} center / 100% 100% no-repeat;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(0deg, #000 30%, rgba(0, 0, 0, 0.55) 62%, transparent 88%);
+  mask: linear-gradient(0deg, #000 30%, rgba(0, 0, 0, 0.55) 62%, transparent 88%);
 }
 
-$R .aurora b::before {
-  content: "";
-  position: absolute;
-  inset: 12% 14%;
-  background: {{POOL_CAUSTIC}} 0 0 / 150px 150px;
-  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
-  mask: radial-gradient(closest-side, #000 30%, transparent);
-  opacity: 0.6;
-  animation: poolCaustic 22s linear infinite;
-}
-
-/* Lichtpünktchen steigen aus dem Wasser */
+$R .aurora b::before,
 $R .aurora b::after {
   content: "";
   position: absolute;
-  left: 20%;
-  right: 20%;
-  bottom: 45%;
-  height: 90vw;
-  background: {{POOL_MOTES}} 0 0 / 220px 220px;
-  -webkit-mask: linear-gradient(transparent, #000 60%, transparent);
-  mask: linear-gradient(transparent, #000 60%, transparent);
-  animation: poolMotes 30s linear infinite;
+  left: 0;
+  top: 0;
+  width: calc(100% + 300px);
+  height: calc(100% + 126px);
+  background: var(--pool-caustic) 0 0 / 300px 126px;
+  opacity: 0.5;
+  will-change: transform;
+  animation: poolCausticA 30s linear infinite;
 }
 
-/* Der Tropfen fällt alle 7 Sekunden – im Moment des Aufpralls laufen Wellen aus und das Gold leuchtet auf */
+$R .aurora b::after {
+  width: calc(100% + 236px);
+  height: calc(100% + 100px);
+  background-size: 236px 100px;
+  opacity: 0.36;
+  animation-name: poolCausticB;
+  animation-duration: 21s;
+}
+
+@keyframes poolCausticA {
+  from {
+    transform: translate(0, -126px);
+  }
+  to {
+    transform: translate(-300px, 0);
+  }
+}
+
+@keyframes poolCausticB {
+  from {
+    transform: translate(-236px, 0);
+  }
+  to {
+    transform: translate(0, -100px);
+  }
+}
+
+/* Wasser über dem Boden: hinten tief und dunkel, dort spiegelt sich auch der helle Himmel; oben links das warme Licht.
+   Darüber feine Wellen auf der Oberfläche und ein dunkler Rand wie im App-Symbol. */
+$R .aurora::after {
+  inset: 0;
+  z-index: 2;
+  background:
+    {{POOL_SURFACE}} 0 0 / 240px 96px,
+    radial-gradient(55% 24% at 22% 5%, rgba(255, 236, 190, 0.34), rgba(255, 236, 190, 0) 70%),
+    linear-gradient(180deg, rgba(200, 255, 236, 0.22) 0%, rgba(160, 240, 215, 0.08) 18%, rgba(160, 240, 215, 0) 34%),
+    linear-gradient(180deg, rgba(3, 40, 35, 0.9) 0%, rgba(4, 58, 50, 0.66) 22%, rgba(6, 84, 70, 0.3) 52%, rgba(6, 84, 70, 0.06) 80%, rgba(6, 84, 70, 0) 100%),
+    radial-gradient(140% 95% at 50% 72%, rgba(1, 26, 22, 0) 55%, rgba(1, 26, 22, 0.55) 100%);
+}
+
+/* Drei Ebenen über dem Wasser – die Behälter selbst stehen still, nur ihre Inhalte bewegen sich */
+$R .aurora i {
+  display: block;
+  inset: 0;
+  z-index: 3;
+  will-change: auto;
+}
+
+/* Glitzern der Sonne auf dem Wasser, jedes Fünkchen blinkt für sich */
 $R .aurora i:nth-child(1) {
-  display: block;
-  left: 50%;
-  bottom: calc(17vh - 6px);
-  width: 44px;
-  height: 70px;
-  margin-left: -22px;
-  background: {{POOL_DROP}} center / contain no-repeat;
-  filter: drop-shadow(0 0 14px rgba(255, 220, 140, 0.55));
-  transform-origin: 50% 100%;
-  opacity: 0;
-  animation: poolFall 7s infinite;
+  background: {{POOL_GLINT}} left 2vw top 2vh / min(70vw, 320px) auto no-repeat;
 }
 
-$R .aurora i:nth-child(2),
-$R .aurora i:nth-child(3) {
-  display: block;
-  left: 50%;
-  bottom: 17vh;
-  width: 74vw;
-  height: 25vw;
-  margin: 0 0 -12.5vw -37vw;
-  border-radius: 50%;
-  border: 2px solid rgba(216, 255, 241, 0.9);
-  opacity: 0;
-  animation: poolRipple 7s ease-out infinite;
-}
-
-$R .aurora i:nth-child(3) {
-  border: 3px solid rgba(255, 200, 64, 0.95);
-  animation-delay: 0.4s;
-}
-
-/* Beim Aufprall spritzen Tropfen hoch (laufen mit der ersten Welle nach aussen) */
-$R .aurora i:nth-child(2)::before {
+/* Der Tropfen: fällt von oben ins Bild, wird schneller und streckt sich, beim Aufprall staucht er sich ins Wasser */
+$R .aurora i:nth-child(1)::before,
+$R .aurora i:nth-child(1)::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 30vw;
-  height: 12.5vw;
-  margin: -14vw 0 0 -15vw;
-  background: {{POOL_SPLASH}} center / contain no-repeat;
+  bottom: calc(var(--pool-y) - 9px);
+  width: 46px;
+  height: 62px;
+  margin-left: -23px;
+  background: {{POOL_DROP_REAL}} center / contain no-repeat;
+  transform-origin: 50% 86%;
+  will-change: transform;
+  animation: poolDrop 8s infinite;
 }
 
-$R .aurora::after {
-  left: 50%;
-  bottom: 17vh;
-  width: 44vw;
-  height: 15vw;
-  margin: 0 0 -7.5vw -22vw;
-  background: radial-gradient(closest-side, rgba(255, 246, 207, 0.95), rgba(255, 211, 107, 0.4) 50%, rgba(255, 211, 107, 0));
-  opacity: 0;
-  animation: poolSplash 7s ease-out infinite;
+/* sein Spiegelbild auf dem Wasser kommt ihm entgegen und ist nur kurz vor dem Aufprall zu sehen */
+$R .aurora i:nth-child(1)::after {
+  bottom: calc(var(--pool-y) - 53px);
+  background-image: {{POOL_DROP_REFL}};
+  transform-origin: 50% 14%;
+  animation:
+    poolRefl 8s infinite,
+    poolReflFade 8s linear infinite;
 }
 
-$R.still-bg .aurora::after {
-  animation: none;
-}
-
-@keyframes poolFall {
+@keyframes poolDrop {
   0% {
-    transform: translateY(-62vh) scale(0.85);
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
-  }
-  8% {
+    transform: translateY(-85vh) scale(0.92, 1.06);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55);
   }
-  64% {
-    transform: translateY(0) scale(0.95, 1.1);
+  25% {
+    transform: translateY(0) scale(0.94, 1.12);
     opacity: 1;
+    animation-timing-function: ease-out;
   }
-  68% {
-    transform: translateY(0) scale(1.5, 0.15);
-    opacity: 0;
+  26.6% {
+    transform: translateY(5px) scale(1.6, 0.22);
+    opacity: 0.45;
   }
+  28%,
   100% {
-    transform: translateY(0) scale(0.2);
+    transform: translateY(6px) scale(0.3, 0.08);
     opacity: 0;
   }
+}
+
+@keyframes poolRefl {
+  0% {
+    transform: translateY(40vh) scale(0.92, 0.7);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55);
+  }
+  25%,
+  100% {
+    transform: translateY(0) scale(0.94, 0.72);
+  }
+}
+
+@keyframes poolReflFade {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  24.6% {
+    opacity: 0.42;
+  }
+  25.4%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Wellen: ein grosses Paket vom Aufprall, ein kleines, wenn das Rückstoss-Tröpfchen zurückfällt */
+$R .aurora i:nth-child(2)::before,
+$R .aurora i:nth-child(2)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: var(--pool-y);
+  width: 104vw;
+  height: 39.5vw;
+  margin: 0 0 -19.75vw -52vw;
+  background: {{POOL_RIPPLE}} center / 100% 100% no-repeat;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: poolRipple 8s infinite;
+}
+
+$R .aurora i:nth-child(2)::after {
+  width: 70vw;
+  height: 26.6vw;
+  margin: 0 0 -13.3vw -35vw;
+  background-image: {{POOL_RIPPLE_SMALL}};
+  animation-name: poolRipple2;
 }
 
 @keyframes poolRipple {
   0%,
-  64% {
-    transform: scale(0.1);
+  25% {
+    transform: scale(0.03);
     opacity: 0;
+    animation-timing-function: cubic-bezier(0.12, 0.6, 0.3, 1);
   }
-  67% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: scale(1.55);
-    opacity: 0;
-  }
-}
-
-@keyframes poolSplash {
-  0%,
-  63% {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  67% {
-    transform: scale(1);
+  25.8% {
     opacity: 1;
   }
+  88%,
   100% {
-    transform: scale(1.5);
+    transform: scale(1.3);
     opacity: 0;
   }
 }
 
-@keyframes poolCaustic {
-  to {
-    background-position: 150px 75px;
+@keyframes poolRipple2 {
+  0%,
+  42% {
+    transform: scale(0.04);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.12, 0.6, 0.3, 1);
+  }
+  42.8% {
+    opacity: 0.9;
+  }
+  92%,
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
   }
 }
 
-@keyframes poolMotes {
-  to {
-    background-position: 0 -220px;
+/* Spritzkrone: steigt im Moment des Aufpralls hoch, die Finger werfen Tröpfchen ab, dann sinkt sie zusammen */
+$R .aurora i:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pool-y) - 12px);
+  width: 190px;
+  height: 107px;
+  margin-left: -95px;
+  background: {{POOL_CROWN}} center / contain no-repeat;
+  transform-origin: 50% 89%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: poolCrown 8s infinite;
+}
+
+@keyframes poolCrown {
+  0%,
+  25% {
+    transform: scale(0.35, 0.05);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  25.4% {
+    opacity: 1;
+  }
+  29.5% {
+    transform: scale(1, 1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  33.5% {
+    transform: scale(1.18, 0.45);
+    opacity: 0.5;
+  }
+  35%,
+  100% {
+    transform: scale(1.22, 0.08);
+    opacity: 0;
+  }
+}
+
+/* Rückstoss: aus der Mitte schiesst ein Tröpfchen hoch und fällt zurück */
+$R .aurora i:nth-child(3)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pool-y) - 3px);
+  width: 14px;
+  height: 21px;
+  margin-left: -7px;
+  background: {{POOL_BEAD}} center / contain no-repeat;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: poolBead 8s infinite;
+}
+
+@keyframes poolBead {
+  0%,
+  29.5% {
+    transform: translateY(0) scale(0.4, 0.2);
+    opacity: 0;
+  }
+  30.5% {
+    transform: translateY(-6px) scale(0.7, 1.4);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  36.5% {
+    transform: translateY(-58px) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  42% {
+    transform: translateY(0) scale(0.9, 1.2);
+    opacity: 1;
+  }
+  43%,
+  100% {
+    transform: translateY(2px) scale(1.4, 0.15);
+    opacity: 0;
   }
 }
 
@@ -1986,7 +2325,7 @@ $R .area-card::after {
   top: 10px;
   width: 64px;
   height: 48px;
-  background: {{POOL_CARD}} center / contain no-repeat;
+  background: {{POOL_CARD_REAL}} center / contain no-repeat;
   opacity: 0.4;
   animation: poolBreathe 4s ease-in-out infinite alternate;
   animation-delay: calc(var(--i, 0) * -1.3s);
@@ -2024,30 +2363,90 @@ $R .pool-card::after {
   display: block;
   z-index: -1;
   inset: auto;
-  right: -6px;
-  bottom: -6px;
-  width: 120px;
-  height: 86px;
+  right: -4px;
+  bottom: -8px;
+  width: 100px;
+  height: 75px;
   border-radius: 0;
-  background: {{POOL_CARD_GOLD}} center / contain no-repeat;
+  background: {{POOL_CARD_REAL_GOLD}} center / contain no-repeat;
   mix-blend-mode: normal;
-  opacity: 0.4;
+  opacity: 0.42;
 }
 
-/* Bereichskarten: Lichtnetz wie auf Wasser */
+/* Bereichskarten: dasselbe Lichtnetz wie am Boden des Beckens */
 $R .area-card::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: {{POOL_CAUSTIC_WHITE}} 0 0 / 150px 150px;
-  opacity: 0.12;
+  background: var(--pool-caustic) 0 0 / 190px 110px;
+  opacity: 0.2;
   pointer-events: none;
+}
+
+/* ---------- Live-Wetter ---------- */
+/* Grauer Himmel: kein Glitzern, der Schleier bleibt grünlich statt blau */
+$R[data-weather="bedeckt"] .aurora i:nth-child(1),
+$R[data-weather="regen"] .aurora i:nth-child(1),
+$R[data-weather="schnee"] .aurora i:nth-child(1),
+$R[data-weather="nebel"] .aurora i:nth-child(1),
+$R[data-weather="gewitter"] .aurora i:nth-child(1) {
+  background: none;
+}
+
+$R[data-weather] {
+  --wx-veil: linear-gradient(180deg, rgba(2, 24, 20, 0.6) 0%, rgba(2, 24, 20, 0.3) 45%, rgba(2, 24, 20, 0.08) 100%);
+}
+
+$R[data-weather="gewitter"] {
+  --wx-veil: linear-gradient(180deg, rgba(1, 12, 10, 0.78) 0%, rgba(1, 14, 12, 0.46) 50%, rgba(1, 14, 12, 0.2) 100%);
+}
+
+$R[data-weather="nebel"] {
+  --wx-veil: linear-gradient(180deg, rgba(190, 220, 210, 0.3) 0%, rgba(170, 205, 195, 0.18) 60%, rgba(170, 205, 195, 0.1) 100%);
+}
+
+/* Ziehende Wolken spiegeln sich nur blass im Wasser; bei grauem Himmel reicht der Schleier */
+$R[data-weather="wolkig"] .wx s:nth-child(2) {
+  background-image: {{WX_CLOUDS_SOFT}};
+  opacity: 0.16;
+  -webkit-mask: linear-gradient(180deg, #000 30%, transparent);
+  mask: linear-gradient(180deg, #000 30%, transparent);
+}
+
+$R[data-weather="bedeckt"] .wx s:nth-child(2),
+$R[data-weather="regen"] .wx s:nth-child(2),
+$R[data-weather="schnee"] .wx s:nth-child(2),
+$R[data-weather="gewitter"] .wx s:nth-child(2) {
+  display: none;
+}
+
+/* Regen: überall gehen kleine Ringe auf dem Wasser auf */
+$R[data-weather="regen"] .wx s:nth-child(5),
+$R[data-weather="gewitter"] .wx s:nth-child(5) {
+  display: block;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78vh;
+  background: {{WX_RINGS_POOL}} 0 0 / 210px 88px;
+  -webkit-mask: linear-gradient(0deg, #000 45%, transparent);
+  mask: linear-gradient(0deg, #000 45%, transparent);
+}
+
+/* Schnee schmilzt im Wasser: keine Schneedecke */
+$R[data-weather="schnee"] .wx s:nth-child(5) {
+  display: none;
+}
+
+/* Nebel liegt flach über dem Wasser */
+$R[data-weather="nebel"] .wx s:nth-child(5) {
+  opacity: 0.35;
 }
 """,
     preview=dict(
-        bg="radial-gradient(75% 45% at 10% 0%,rgba(200,255,236,.3),rgba(200,255,236,0) 70%),linear-gradient(160deg,#12967a,#0a7a64 30%,#065446 60%,#03302b)",
-        overlay="{{POOL_RINGS}} center 112% / 140% 56% no-repeat",
+        bg="linear-gradient(180deg,rgba(3,40,35,.85),rgba(4,58,50,.5) 30%,rgba(6,84,70,.1) 75%,rgba(6,84,70,0)),{{POOL_FLOOR_MINI}} center bottom / 100% 100% no-repeat,#0a6f5c",
+        overlay="{{POOL_RIPPLE}} center 88% / 120% auto no-repeat",
         title="linear-gradient(100deg,#ecfff8,#ffd36b)", card="rgba(8,62,54,.78)", cardShadow="inset 0 0 0 1px rgba(200,255,236,.16), 0 4px 12px rgba(0,18,14,.5)",
         track="rgba(210,255,240,.12)", line="rgba(210,255,240,.25)", areas=["linear-gradient(150deg,#22c79c,#0b8a70 55%,#05584a)", "linear-gradient(150deg,#2aa3c4,#0e6c8c 55%,#073f58)"],
         areaShadow="inset 0 0 0 1px rgba(200,255,236,.14), 0 4px 10px rgba(0,0,0,.4)", radius=12),

@@ -23,7 +23,9 @@ LABEL = [".section-title", ".topbar-title .eyebrow"]
 
 def art(text: str) -> str:
     def repl(m):
-        return svgs_neu.uri(getattr(svgs_neu, m.group(1)))
+        v = getattr(svgs_neu, m.group(1))
+        # Rastergrafik (z. B. das Lichtnetz des Pools) kommt schon als data:-Adresse
+        return f'url("{v}")' if v.startswith("data:") else svgs_neu.uri(v)
 
     out = re.sub(r"\{\{([A-Z0-9_]+)\}\}", repl, text)
     assert "{{" not in out, re.findall(r"\{\{[^}]*\}\}", out)
@@ -224,6 +226,197 @@ def shared_art(text, tid):
     body = "\n".join(f"  --art-{n.lower().replace('_', '-')}: {{{{{n}}}}};" for n in twice)
     return f"{R(tid)} {{\n{body}\n}}\n", text
 
+
+# ---------------------------------------------------------------- Live-Wetter (gemeinsam)
+# Designs mit Landschaft reagieren auf data-weather an <html> (src/lib/weather.ts): Wolken, Regen, Schnee, Nebel, Blitze.
+# Ebenen in <span class="wx"> (sechs <s>): 1 Grauschleier, 2 Wolken, 3/4 Niederschlag nah/fern, 5 Nebel oder Schneedecke, 6 Blitz.
+# Steht vor den Designs, damit jedes Design einzelne Ebenen danach umbauen kann.
+WEATHER = ["herbst", "gluehwurm", "lavendel", "zitrone", "tropen", "pool"]
+W_LIGHT = [i for i in WEATHER if i in LIGHT]
+W_DARK = [i for i in WEATHER if i in DARK]
+
+
+def wx(ids, kinds, part):
+    """Selektor für Wetterlagen: kinds=None heisst bei jedem Wetter."""
+    if kinds is None:
+        return ",\n".join(f"{R(i)}[data-weather] .wx{part}" for i in ids)
+    return ",\n".join(f'{R(i)}[data-weather="{k}"] .wx{part}' for i in ids for k in kinds)
+
+
+GREY = ["bedeckt", "regen", "schnee", "nebel", "gewitter"]
+WET = ["regen", "gewitter"]
+css.append("\n/* ---------- Live-Wetter: Ebenen über der Szene ---------- */\n")
+css.append(block(wx(WEATHER, None, ""), "  display: block;\n  position: absolute;\n  inset: 0;\n  z-index: 4;\n  overflow: hidden;\n  pointer-events: none;"))
+css.append(block(sel(WEATHER, [".wx s"]), "  display: none;\n  position: absolute;\n  text-decoration: none;"))
+# 1 Schleier: grauer Himmel, dunkler bei Gewitter, milchig bei Nebel, kühl bei Schnee
+css.append(block(wx(WEATHER, GREY, " s:nth-child(1)"), "  display: block;\n  inset: 0;\n  background: var(--wx-veil);"))
+for ids, v in ((W_LIGHT, {
+        "bedeckt": "linear-gradient(180deg, rgba(104, 114, 130, 0.5) 0%, rgba(128, 136, 150, 0.3) 45%, rgba(140, 146, 158, 0.12) 100%)",
+        "regen": "linear-gradient(180deg, rgba(90, 100, 118, 0.58) 0%, rgba(112, 120, 136, 0.36) 45%, rgba(120, 128, 142, 0.18) 100%)",
+        "gewitter": "linear-gradient(180deg, rgba(46, 52, 68, 0.7) 0%, rgba(66, 74, 90, 0.44) 50%, rgba(76, 82, 96, 0.24) 100%)",
+        "nebel": "linear-gradient(180deg, rgba(232, 234, 236, 0.4) 0%, rgba(238, 239, 240, 0.55) 55%, rgba(244, 245, 246, 0.72) 100%)",
+        "schnee": "linear-gradient(180deg, rgba(176, 188, 206, 0.55) 0%, rgba(208, 216, 230, 0.3) 55%, rgba(228, 234, 244, 0.2) 100%)"}),
+        (W_DARK, {
+        "bedeckt": "linear-gradient(180deg, rgba(6, 10, 20, 0.84) 0%, rgba(8, 12, 24, 0.62) 40%, rgba(8, 12, 24, 0.16) 72%, rgba(8, 12, 24, 0) 100%)",
+        "regen": "linear-gradient(180deg, rgba(6, 10, 20, 0.88) 0%, rgba(8, 12, 24, 0.66) 40%, rgba(8, 12, 24, 0.24) 75%, rgba(8, 12, 24, 0.1) 100%)",
+        "gewitter": "linear-gradient(180deg, rgba(3, 5, 12, 0.92) 0%, rgba(5, 8, 16, 0.72) 45%, rgba(5, 8, 16, 0.3) 80%, rgba(5, 8, 16, 0.14) 100%)",
+        "nebel": "linear-gradient(180deg, rgba(8, 12, 24, 0.45) 0%, rgba(110, 126, 152, 0.16) 55%, rgba(140, 156, 184, 0.3) 100%)",
+        "schnee": "linear-gradient(180deg, rgba(36, 46, 68, 0.78) 0%, rgba(40, 52, 76, 0.5) 45%, rgba(60, 72, 98, 0.16) 80%, rgba(60, 72, 98, 0) 100%)"})):
+    for k, val in v.items():
+        css.append(block(",\n".join(f'{R(i)}[data-weather="{k}"]' for i in ids), f"  --wx-veil: {val};"))
+# 2 Wolken ziehen: leicht bewölkt weisse Haufen, sonst eine graue Decke
+css.append(block(wx(WEATHER, ["wolkig"] + [k for k in GREY if k != "nebel"], " s:nth-child(2)"),
+                 # Kachel 600×170 unverzerrt: bei 30vh Höhe ist sie 105.88vh breit – genau so weit zieht die Ebene
+                 "  display: block;\n  left: 0;\n  top: 0;\n  width: calc(100vw + 106vh);\n  height: 30vh;\n  background: var(--wx-clouds) 0 0 / auto 100% repeat-x;\n"
+                 "  will-change: transform;\n  animation: wxClouds 160s linear infinite;"))
+css.append(block(wx(WEATHER, ["wolkig"], " s:nth-child(2)"), "  top: 3vh;\n  width: calc(100vw + 78vh);\n  height: 22vh;\n  background-image: var(--wx-clouds-few);\n  animation-name: wxCloudsFew;\n  animation-duration: 120s;"))
+for ids, few, many in ((W_LIGHT, "WX_CLOUDS", "WX_CLOUDS_GREY"), (W_DARK, "WX_CLOUDS_NIGHT", "WX_CLOUDS_NIGHT_DENSE")):
+    css.append(block(",\n".join(f"{R(i)}[data-weather]" for i in ids), f"  --wx-clouds-few: {{{{{few}}}}};\n  --wx-clouds: {{{{{many}}}}};"))
+# 3/4 Niederschlag: grosse, schräg gedrehte Ebenen, die um genau eine Kachel fallen (nahtlos, nur transform)
+precip = "  display: block;\n  left: -20vw;\n  top: -10vh;\n  width: 140vw;\n  height: calc(120vh + 260px);\n  will-change: transform;"
+css.append(block(wx(WEATHER, WET + ["schnee"], " s:nth-child(3)") + ",\n" + wx(WEATHER, WET + ["schnee"], " s:nth-child(4)"), precip))
+for ids, near, far in ((W_LIGHT, "WX_RAIN_LIGHT", "WX_RAIN_LIGHT_FAR"), (W_DARK, "WX_RAIN_DARK", "WX_RAIN_DARK_FAR")):
+    css.append(block(wx(ids, WET, " s:nth-child(3)"), f"  background: {{{{{near}}}}} 0 0 / 240px 240px;\n  animation: wxRain 0.5s linear infinite;"))
+    css.append(block(wx(ids, WET, " s:nth-child(4)"), f"  background: {{{{{far}}}}} 0 0 / 180px 180px;\n  opacity: 0.8;\n  animation: wxRainFar 0.75s linear infinite;"))
+for ids, near, far in ((W_LIGHT, "WX_SNOW_LIGHT", "WX_SNOW_LIGHT_FAR"), (W_DARK, "WX_SNOW_DARK", "WX_SNOW_DARK_FAR")):
+    css.append(block(wx(ids, ["schnee"], " s:nth-child(3)"), f"  background: {{{{{near}}}}} 0 0 / 260px 260px;\n  animation: wxSnow 11s linear infinite;"))
+    css.append(block(wx(ids, ["schnee"], " s:nth-child(4)"), f"  background: {{{{{far}}}}} 0 0 / 180px 180px;\n  opacity: 0.75;\n  animation: wxSnowFar 17s linear infinite;"))
+# Sturm: Regen fällt schräger, Schnee treibt
+windy = ",\n".join(f'{R(i)}[data-wind][data-weather="{k}"] .wx s:nth-child({n})' for i in WEATHER for k in WET for n in (3, 4))
+css.append(block(windy, "  left: -40vw;\n  width: 180vw;\n  animation-name: wxRainWind;"))
+css.append(block(",\n".join(f'{R(i)}[data-wind][data-weather="{k}"] .wx s:nth-child(4)' for i in WEATHER for k in WET), "  animation-name: wxRainWindFar;"))
+css.append(block(",\n".join(f'{R(i)}[data-wind][data-weather="schnee"] .wx s:nth-child({n})' for i in WEATHER for n in (3, 4)),
+                 "  left: -40vw;\n  width: 180vw;\n  animation: wxSnowWind 5s linear infinite;"))
+css.append(block(",\n".join(f'{R(i)}[data-wind][data-weather="schnee"] .wx s:nth-child(4)' for i in WEATHER), "  animation-name: wxSnowWindFar;\n  animation-duration: 8s;"))
+# 5 Nebelbank (Nebel) bzw. Schneedecke (Schnee)
+for ids, fog, bank in ((W_LIGHT, "WX_FOG_LIGHT", "WX_SNOWBANK"), (W_DARK, "WX_FOG_DARK", "WX_SNOWBANK_NIGHT")):
+    css.append(block(wx(ids, ["nebel"], " s:nth-child(5)"), f"  display: block;\n  left: 0;\n  bottom: 4vh;\n  width: calc(100vw + 120vh);\n  height: 40vh;\n"
+                     f"  background: {{{{{fog}}}}} 0 0 / auto 100% repeat-x;\n  will-change: transform;\n  animation: wxFog 110s linear infinite;"))
+    css.append(block(wx(ids, ["schnee"], " s:nth-child(5)"), f"  display: block;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 15vh;\n"
+                     f"  background: {{{{{bank}}}}} center bottom / 100% 100% no-repeat;"))
+# 6 Blitz (überschreibt auch die Sternschnuppe der Nacht)
+for ids, col in ((W_LIGHT, "rgba(255, 255, 255, 0.9)"), (W_DARK, "rgba(205, 220, 255, 0.75)")):
+    css.append(block(wx(ids, ["gewitter"], " s:nth-child(6)"), f"  display: block;\n  inset: 0;\n  width: auto;\n  height: auto;\n  border-radius: 0;\n"
+                     f"  background: {col};\n  transform: none;\n  opacity: 0;\n  animation: wxFlash 9s linear infinite;"))
+css.append("""
+@keyframes wxClouds {
+  to {
+    transform: translateX(-105.88vh);
+  }
+}
+
+@keyframes wxCloudsFew {
+  to {
+    transform: translateX(-77.65vh);
+  }
+}
+
+@keyframes wxFog {
+  to {
+    transform: translateX(-120vh);
+  }
+}
+
+@keyframes wxRain {
+  from {
+    transform: rotate(10deg) translateY(-240px);
+  }
+  to {
+    transform: rotate(10deg) translateY(0);
+  }
+}
+
+@keyframes wxRainFar {
+  from {
+    transform: rotate(10deg) translateY(-180px);
+  }
+  to {
+    transform: rotate(10deg) translateY(0);
+  }
+}
+
+@keyframes wxRainWind {
+  from {
+    transform: rotate(26deg) translateY(-240px);
+  }
+  to {
+    transform: rotate(26deg) translateY(0);
+  }
+}
+
+@keyframes wxRainWindFar {
+  from {
+    transform: rotate(26deg) translateY(-180px);
+  }
+  to {
+    transform: rotate(26deg) translateY(0);
+  }
+}
+
+@keyframes wxSnow {
+  0% {
+    transform: translate(0, -260px);
+  }
+  25% {
+    transform: translate(14px, -195px);
+  }
+  50% {
+    transform: translate(0, -130px);
+  }
+  75% {
+    transform: translate(-14px, -65px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes wxSnowFar {
+  0% {
+    transform: translate(0, -180px);
+  }
+  50% {
+    transform: translate(9px, -90px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes wxSnowWind {
+  from {
+    transform: rotate(-40deg) translateY(-260px);
+  }
+  to {
+    transform: rotate(-40deg) translateY(0);
+  }
+}
+
+@keyframes wxSnowWindFar {
+  from {
+    transform: rotate(-40deg) translateY(-180px);
+  }
+  to {
+    transform: rotate(-40deg) translateY(0);
+  }
+}
+
+@keyframes wxFlash {
+  0%,
+  84%,
+  86.5%,
+  89%,
+  100% {
+    opacity: 0;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  88% {
+    opacity: 0.4;
+  }
+}
+""")
 
 for t in THEMES:
     css.append(f"\n/* =========================================================================\n   {t['name']} ({'hell' if t['light'] else 'dunkel'}): {t['desc']}\n   ========================================================================= */\n")
@@ -650,9 +843,9 @@ css.append(
 """
 )
 css.append(block(",\n".join(f":root.still-bg[data-theme=\"{i}\"] {p}" for i in IDS for p in [".area-card::after", ".area-card::before", ".pool-card::after", ".section-title > span:first-child::before"]), "  animation: none;"))
-css.append(block(",\n".join(f":root.still-bg[data-theme=\"{i}\"] {p}" for i in IDS for p in [".aurora i", ".aurora b", ".aurora b::before", ".aurora b::after", ".aurora i::before", ".aurora i::after"]), "  animation-play-state: paused;"))
+css.append(block(",\n".join(f":root.still-bg[data-theme=\"{i}\"] {p}" for i in IDS for p in [".aurora i", ".aurora b", ".aurora b::before", ".aurora b::after", ".aurora i::before", ".aurora i::after", ".wx s"]), "  animation-play-state: paused;"))
 
-out_css = "\n".join(css)
+out_css = art("\n".join(css))  # Grafiken auch in den gemeinsamen Teilen (Live-Wetter) einsetzen
 (ROOT / "src/designs-neu.css").write_text(out_css)
 
 # ---------------------------------------------------------------- TypeScript: Liste der neuen Designs

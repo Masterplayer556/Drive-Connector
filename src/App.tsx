@@ -66,6 +66,15 @@ function Aurora() {
       <i />
       {/* Horizont – Bergkamm (Aurora) bzw. Eisberge (Polar) */}
       <b />
+      {/* Live-Wetter und Extras (Wolken, Regen/Schnee, Nebel, Blitz, Sternschnuppe) – nur Designs, die es nutzen */}
+      <span className="wx">
+        <s />
+        <s />
+        <s />
+        <s />
+        <s />
+        <s />
+      </span>
     </div>
   );
 }
