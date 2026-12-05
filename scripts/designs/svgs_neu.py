@@ -1566,7 +1566,6 @@ def wx_deck(band, shade, light, seed, n=18, rim=None, blur=7, w=600, h=170, few=
 
 _FEW = ((110, 92, 150), (330, 62, 104), (492, 104, 128))
 WX_CLOUDS = wx_clouds("#c9d2df", "#ffffff", "#fffdf7", 521, _FEW)
-WX_CLOUDS_SOFT = wx_deck("#ffffff", "#dff5ee", "#ffffff", 525, n=5, few=True, blur=9)  # Wolken, wie sie sich im Pool spiegeln
 WX_CLOUDS_GREY = wx_deck("#9aa2b0", "#848c9b", "#c3c9d2", 531)
 WX_CLOUDS_NIGHT = wx_deck("#1a2438", "#1b2640", "#2f3e5e", 541, n=6, rim="#7184ab", few=True, blur=4)
 WX_CLOUDS_NIGHT_DENSE = wx_deck("#182236", "#141d30", "#27344f", 551, rim="#3e4f73", blur=10)
@@ -1622,28 +1621,5 @@ def wx_rings(col, seed, w=240, h=100, n=11, dur=1.3):
     return f"<svg {NS} viewBox='0 0 {w} {h}'>{out}</svg>"
 
 
-WX_RINGS_POOL = wx_rings("#e6fff7", 581)
 WX_RINGS_NIGHT = wx_rings("#c4d6f2", 583, n=9)
 
-
-def wx_beads(seed=591, w=220, h=220, n=16, dur=5.0):
-    """Regen von oben auf den Tisch: Wassertropfen landen (kurz ein Spritzring), bleiben als glänzende Perle liegen und trocknen."""
-    r = rnd(seed)
-    defs = ("<defs><radialGradient id='p' cx='.38' cy='.34' r='.7'><stop offset='0' stop-color='#fff'/><stop offset='.35' stop-color='#fff' stop-opacity='.35'/>"
-            "<stop offset='.8' stop-color='#9fb4c8' stop-opacity='.25'/><stop offset='1' stop-color='#5d7186' stop-opacity='.55'/></radialGradient></defs>")
-    out = ""
-    for _ in range(n):
-        x, y = r.uniform(10, w - 10), r.uniform(10, h - 10)
-        rad = r.uniform(2.4, 5)
-        b = f"{r.uniform(0, dur):.2f}s"
-        d = f"{dur:.1f}s"
-        out += (f"<g opacity='0'><animate attributeName='opacity' values='0;1;1;0' keyTimes='0;.04;.7;1' dur='{d}' begin='{b}' repeatCount='indefinite'/>"
-                f"<ellipse cx='{f(x)}' cy='{f(y)}' rx='{f(rad)}' ry='{f(rad * .9)}' fill='url(#p)'/>"
-                f"<ellipse cx='{f(x + rad * .25)}' cy='{f(y + rad * .55)}' rx='{f(rad * .7)}' ry='{f(rad * .3)}' fill='#5d7186' fill-opacity='.18'/></g>"
-                f"<circle cx='{f(x)}' cy='{f(y)}' r='0' fill='none' stroke='#fff' stroke-width='.8'>"
-                f"<animate attributeName='r' values='0;{f(rad * 2.6)}' keyTimes='0;1' dur='.35s' begin='{b}' repeatCount='1' fill='freeze'/>"
-                f"<animate attributeName='stroke-opacity' values='.9;0' dur='.35s' begin='{b}' fill='freeze'/></circle>")
-    return f"<svg {NS} viewBox='0 0 {w} {h}'>{defs}{out}</svg>"
-
-
-WX_BEADS = wx_beads()

@@ -517,40 +517,6 @@ $R .area-card::before {
   opacity: 0.18;
   pointer-events: none;
 }
-
-/* ---------- Live-Wetter: wir schauen von oben auf den Tisch ---------- */
-/* Keine Wolken, kein Nebelband, keine Schneewehe – grauer Tag und Nebel nur als Schleier */
-$R[data-weather="wolkig"] .wx s:nth-child(2),
-$R[data-weather="bedeckt"] .wx s:nth-child(2),
-$R[data-weather="regen"] .wx s:nth-child(2),
-$R[data-weather="schnee"] .wx s:nth-child(2),
-$R[data-weather="gewitter"] .wx s:nth-child(2),
-$R[data-weather="nebel"] .wx s:nth-child(5),
-$R[data-weather="schnee"] .wx s:nth-child(5) {
-  display: none;
-}
-
-/* Regen fällt nicht als Striche, sondern landet als Tropfen auf der Decke und bleibt glänzend liegen */
-$R[data-weather="regen"] .wx s:nth-child(3),
-$R[data-weather="gewitter"] .wx s:nth-child(3) {
-  inset: 0;
-  width: auto;
-  height: auto;
-  background: {{WX_BEADS}} 0 0 / 220px 220px;
-  transform: none;
-  animation: none;
-}
-
-$R[data-weather="regen"] .wx s:nth-child(4),
-$R[data-weather="gewitter"] .wx s:nth-child(4) {
-  inset: 0;
-  width: auto;
-  height: auto;
-  background: {{WX_BEADS}} 110px 70px / 160px 160px;
-  opacity: 0.7;
-  transform: none;
-  animation: none;
-}
 """,
     preview=dict(
         bg="linear-gradient(rgba(255,206,40,.18) 50%,transparent 50%) 0 0/16px 16px,linear-gradient(90deg,rgba(255,206,40,.18) 50%,transparent 50%) 0 0/16px 16px,#fffbea",
@@ -2382,66 +2348,6 @@ $R .area-card::before {
   background: var(--pool-caustic) 0 0 / 190px 110px;
   opacity: 0.2;
   pointer-events: none;
-}
-
-/* ---------- Live-Wetter ---------- */
-/* Grauer Himmel: kein Glitzern, der Schleier bleibt grünlich statt blau */
-$R[data-weather="bedeckt"] .aurora i:nth-child(1),
-$R[data-weather="regen"] .aurora i:nth-child(1),
-$R[data-weather="schnee"] .aurora i:nth-child(1),
-$R[data-weather="nebel"] .aurora i:nth-child(1),
-$R[data-weather="gewitter"] .aurora i:nth-child(1) {
-  background: none;
-}
-
-$R[data-weather] {
-  --wx-veil: linear-gradient(180deg, rgba(2, 24, 20, 0.6) 0%, rgba(2, 24, 20, 0.3) 45%, rgba(2, 24, 20, 0.08) 100%);
-}
-
-$R[data-weather="gewitter"] {
-  --wx-veil: linear-gradient(180deg, rgba(1, 12, 10, 0.78) 0%, rgba(1, 14, 12, 0.46) 50%, rgba(1, 14, 12, 0.2) 100%);
-}
-
-$R[data-weather="nebel"] {
-  --wx-veil: linear-gradient(180deg, rgba(190, 220, 210, 0.3) 0%, rgba(170, 205, 195, 0.18) 60%, rgba(170, 205, 195, 0.1) 100%);
-}
-
-/* Ziehende Wolken spiegeln sich nur blass im Wasser; bei grauem Himmel reicht der Schleier */
-$R[data-weather="wolkig"] .wx s:nth-child(2) {
-  background-image: {{WX_CLOUDS_SOFT}};
-  opacity: 0.16;
-  -webkit-mask: linear-gradient(180deg, #000 30%, transparent);
-  mask: linear-gradient(180deg, #000 30%, transparent);
-}
-
-$R[data-weather="bedeckt"] .wx s:nth-child(2),
-$R[data-weather="regen"] .wx s:nth-child(2),
-$R[data-weather="schnee"] .wx s:nth-child(2),
-$R[data-weather="gewitter"] .wx s:nth-child(2) {
-  display: none;
-}
-
-/* Regen: überall gehen kleine Ringe auf dem Wasser auf */
-$R[data-weather="regen"] .wx s:nth-child(5),
-$R[data-weather="gewitter"] .wx s:nth-child(5) {
-  display: block;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 78vh;
-  background: {{WX_RINGS_POOL}} 0 0 / 210px 88px;
-  -webkit-mask: linear-gradient(0deg, #000 45%, transparent);
-  mask: linear-gradient(0deg, #000 45%, transparent);
-}
-
-/* Schnee schmilzt im Wasser: keine Schneedecke */
-$R[data-weather="schnee"] .wx s:nth-child(5) {
-  display: none;
-}
-
-/* Nebel liegt flach über dem Wasser */
-$R[data-weather="nebel"] .wx s:nth-child(5) {
-  opacity: 0.35;
 }
 """,
     preview=dict(

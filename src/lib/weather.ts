@@ -1,4 +1,4 @@
-// Live-Wetter für die Designs mit Landschaft (Herbst, Glühwürmchen, Lavendel, Zitrone, Tropen, Pool):
+// Live-Wetter für Herbst und Glühwürmchen (seine Nacht-Version):
 // Regen, Schnee, Nebel, Gewitter, Wolken und starker Wind vom Standort. Nur wenn in der Design-Wahl eingeschaltet.
 // Der Standort wird auf etwa 10 km gerundet und nur an Open-Meteo geschickt (ohne Schlüssel, ohne Konto).
 // Ergebnis: data-weather (und data-wind="stark") an <html>, die Szenen reagieren per CSS darauf.
@@ -33,14 +33,7 @@ export interface Weather {
 }
 
 /** Designs, deren Szene auf das Wetter reagiert */
-export const WEATHER_THEMES = [
-  "herbst",
-  "gluehwurm",
-  "lavendel",
-  "zitrone",
-  "tropen",
-  "pool",
-];
+export const WEATHER_THEMES = ["herbst", "gluehwurm"];
 
 /** Ab dieser Windstärke (km/h) gilt es als stürmisch: Laub fliegt waagrechter, Halme biegen sich */
 export const WINDY_KMH = 30;
