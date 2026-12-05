@@ -1,4 +1,4 @@
-# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neuen Designs zur Auswahl.
+# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neueren Designs Lavendel, Zitrone, Marmor, Tropen und Kintsugi.
 # Aufruf im Projektordner: python3 scripts/designs/neu.py
 # Grafiken: svgs_neu.py, Farben/Szenen/Vorschau: neu_themes.py
 import json
@@ -103,8 +103,7 @@ def vars_block(t):
 
 css = [
     """/* =========================================================================
-   Neue Designs ZUR AUSWAHL (16 hell, 5 dunkel) – im Design-Picker unter „Neu – zur Auswahl“.
-   Gewählt werden 5 helle und 1 dunkles; die übrigen fliegen danach wieder raus.
+   Neuere Designs: Lavendel, Zitrone, Marmor, Tropen (hell) und Kintsugi (dunkel) – aus 21 Vorschlägen ausgewählt.
    Jedes Design: Farben, Schrift, eine eigene Szene im Hintergrund (.aurora mit ::before/::after, i, b),
    Merkzeichen vor Überschriften, Karten/Knöpfe/Leiste im eigenen Stil und ein Motiv auf den Bereichskarten.
    Bewegung nur über transform/opacity; „Hintergrund bewegen“ aus hält alles an (unten).
@@ -235,8 +234,7 @@ def ts_str(s):
 
 
 lines = [
-    "// Neue Designs ZUR AUSWAHL – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).",
-    "// Gewählt werden 5 helle und 1 dunkles; die übrigen fliegen danach wieder raus.",
+    "// Neuere Designs (Lavendel, Zitrone, Marmor, Tropen, Kintsugi) – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).",
     'import type { ThemeInfo } from "./theme";',
     "",
     "export type NeuThemeId = " + " | ".join(json.dumps(i) for i in IDS) + ";",
@@ -252,11 +250,10 @@ for t in THEMES:
     lines += [
         "  {",
         f"    id: {json.dumps(t['id'])},",
-        f"    pair: {json.dumps('aurora' if t['light'] else 'polar')},",
+        f"    pair: {json.dumps(t.get('pair', 'aurora' if t['light'] else 'polar'))},",
         f"    name: {json.dumps(t['name'], ensure_ascii=False)},",
         f"    description: {json.dumps(t['desc'], ensure_ascii=False)},",
         f"    light: {'true' if t['light'] else 'false'},",
-        "    candidate: true,",
         f"    themeColor: {json.dumps(t['color'])},",
         "    preview: {",
         f"      bg: {ts_str(pv['bg'])},",

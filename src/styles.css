@@ -1779,8 +1779,6 @@ p {
   animation: fadeIn 0.2s ease both;
 }
 
-
-
 @keyframes zoomIn {
   from {
     opacity: 0;
@@ -4471,314 +4469,14 @@ p {
 }
 
 /* =========================================================================
-   Tinte: Tusche auf schwarzem Grund, Serifen, ein roter Stempel als einzige Farbe
-   ========================================================================= */
-:root[data-theme="tinte"] {
-  --sumi: #0c0b0a;
-  --washi: #f2efe8;
-  --shu: #e63b2e;
-  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --bg: #0c0b0a;
-  --bg-rgb: 12, 11, 10;
-  --surface-rgb: 22, 21, 19;
-  --scrim-rgb: 0, 0, 0;
-  --tint-rgb: 242, 239, 232;
-  --shadow-rgb: 0, 0, 0;
-  --shadow-k: 0.6;
-  --text: #f2efe8;
-  --muted: #a29d93;
-  --faint: #6d6961;
-  --glow-rgb: 230, 59, 46;
-  --accent-rgb: 230, 59, 46;
-  --accent2-rgb: 242, 239, 232;
-  --accent3-rgb: 200, 48, 38;
-  --violet: #e63b2e;
-  --blue: #f2efe8;
-  --cyan: #ff7a6b;
-  --pink: #ff7a6b;
-  --red: #ff5a4a;
-  --grad: linear-gradient(#e63b2e, #e63b2e);
-  --grad-text: linear-gradient(#f2efe8, #f2efe8);
-  --on-accent: #fff7f0;
-  --tab-active: #f2efe8;
-  --inset-bg: rgba(242, 239, 232, 0.05);
-  --glass-border: rgba(242, 239, 232, 0.12);
-  --aurora-top: #0c0b0a;
-  --blob-opacity: 0;
-  --grain-opacity: 0.35;
-  --seg-glow: none;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --area-archiv: #f2efe8;
-  --area-privat: #e63b2e;
-  --area-claude: #1d1b19;
-  --lg-fill: linear-gradient(#141311, #141311);
-  --lg-blur: none;
-  --lg-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.12);
-  --lg-rim: none;
-}
-
-:root[data-theme="tinte"] .aurora {
-  background: var(--bg);
-}
-
-/* Grosser Pinselkreis (Ensō), kaum sichtbar, dreht sich ganz langsam */
-:root[data-theme="tinte"] .aurora::before {
-  left: auto;
-  right: -38vmin;
-  top: -30vmin;
-  width: 120vmin;
-  height: 120vmin;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cfilter id='b' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .45' numOctaves='2' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='16'/%3E%3C/filter%3E%3Cpath d='M318 132 A150 150 0 1 1 222 54' fill='none' stroke='%23f2efe8' stroke-width='30' stroke-linecap='round' filter='url(%23b)'/%3E%3C/svg%3E") center / contain no-repeat;
-  -webkit-mask: none;
-  mask: none;
-  filter: none;
-  mix-blend-mode: normal;
-  opacity: 0.07;
-  transform-origin: 50% 50%;
-  animation: spin 160s linear infinite;
-}
-
-:root[data-theme="tinte"] .glass::after,
-:root[data-theme="tinte"] .icon-btn::after,
-:root[data-theme="tinte"] .area-card::after {
-  display: none;
-}
-
-:root[data-theme="tinte"] .topbar-title h1,
-:root[data-theme="tinte"] .auth-card h1,
-:root[data-theme="tinte"] .splash h1,
-:root[data-theme="tinte"] .hero-big,
-:root[data-theme="tinte"] .area-card strong,
-:root[data-theme="tinte"] .modal h3,
-:root[data-theme="tinte"] .theme-meta strong,
-:root[data-theme="tinte"] .design-tile-text strong {
-  font-family: var(--serif);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-:root[data-theme="tinte"] .grad-text {
-  background: none;
-  color: var(--washi);
-}
-
-:root[data-theme="tinte"] .topbar-title h1 .grad-text {
-  font-style: italic;
-}
-
-:root[data-theme="tinte"] .topbar-title .eyebrow,
-:root[data-theme="tinte"] .section-title {
-  letter-spacing: 0.18em;
-}
-
-/* Roter Pinselstrich vor jeder Überschrift */
-:root[data-theme="tinte"] .section-title > span:first-child::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 2px;
-  margin-right: 8px;
-  vertical-align: middle;
-  background: var(--shu);
-}
-
-:root[data-theme="tinte"] .area-card {
-  border: 0;
-  box-shadow: none;
-}
-
-:root[data-theme="tinte"] .area-card.archiv {
-  color: var(--sumi);
-}
-
-:root[data-theme="tinte"] .area-card.privat {
-  color: #fff7f0;
-}
-
-:root[data-theme="tinte"] .area-card .area-icon {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-
-:root[data-theme="tinte"] .folder-icon {
-  color: hsl(var(--h) 80% 74%);
-  background: linear-gradient(135deg, hsl(var(--h) 45% 24%), hsl(calc(var(--h) + var(--folder-blend, 45)) 45% 16%));
-  box-shadow: inset 0 0 0 1px hsl(var(--h) 60% 62% / 0.35);
-}
-
-:root[data-theme="tinte"] .dot {
-  box-shadow: none;
-}
-
-:root[data-theme="tinte"] .btn.primary,
-:root[data-theme="tinte"] .fab {
-  background: var(--shu);
-  color: #fff7f0;
-  box-shadow: 0 8px 22px rgba(230, 59, 46, 0.28);
-  animation: none;
-}
-
-:root[data-theme="tinte"] .fab {
-  animation: popIn 0.5s var(--spring) both;
-}
-
-:root[data-theme="tinte"] .tabbar {
-  background: #141311;
-  box-shadow:
-    inset 0 0 0 1px rgba(242, 239, 232, 0.12),
-    0 14px 34px rgba(0, 0, 0, 0.6);
-}
-
-:root[data-theme="tinte"] .tab-indicator {
-  background: rgba(242, 239, 232, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.16);
-}
-
-:root[data-theme="tinte"] .tab.active .icon {
-  color: var(--shu);
-}
-
-:root[data-theme="tinte"] .segmented .seg-thumb {
-  background: var(--washi);
-  box-shadow: none;
-}
-
-:root[data-theme="tinte"] .segmented button.on,
-:root[data-theme="tinte"] .chip.on,
-:root[data-theme="tinte"] .stat-chip.on {
-  color: var(--sumi);
-}
-
-:root[data-theme="tinte"] .chip.on,
-:root[data-theme="tinte"] .stat-chip.on {
-  background: var(--washi);
-}
-
-:root[data-theme="tinte"] .switch input:checked + span {
-  background: var(--shu);
-}
-
-:root[data-theme="tinte"] .banner {
-  border: 1px solid rgba(242, 239, 232, 0.12);
-  border-left: 3px solid var(--shu);
-  background: rgba(242, 239, 232, 0.04);
-}
-
-:root[data-theme="tinte"] .modal,
-:root[data-theme="tinte"] .menu,
-:root[data-theme="tinte"] .toast,
-:root[data-theme="tinte"] .actionbar {
-  background: #161513;
-  box-shadow:
-    inset 0 0 0 1px rgba(242, 239, 232, 0.12),
-    0 20px 50px rgba(0, 0, 0, 0.6);
-}
-
-:root[data-theme="tinte"] .sheet {
-  background: #121110;
-}
-
-:root[data-theme="tinte"] .input:focus {
-  border-color: var(--shu);
-  box-shadow: 0 0 0 3px rgba(230, 59, 46, 0.2);
-}
-
-:root[data-theme="tinte"] .theme-card.on {
-  box-shadow: inset 0 0 0 2px var(--shu);
-}
-
-/* ---------- Tinte: kleine Details – Berge in Tuschelavierung, ein Tropfen Tusche, Pinselstrich unter dem Titel, Siegel auf den Bereichen ---------- */
-/* Bergketten im Dunst, wie mit verdünnter Tusche gemalt */
-:root[data-theme="tinte"] .aurora b {
-  display: block;
-  height: 27%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200'%3E%3ClinearGradient id='m0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2efe8' stop-opacity='0.1'/%3E%3Cstop offset='.75' stop-color='%23f2efe8' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 79.1Q25 40.3 50 48.3Q75 45.3 100 41.3Q125 39.7 150 47.7Q175 56.1 200 52.1Q225 50.9 250 58.9Q275 73.9 300 69.9Q325 65.5 350 73.5Q375 75.6 400 71.6Q425 75.4 450 83.4Q475 110 500 106Q525 100.2 550 108.2Q575 83.1 600 79.1V200H0Z' fill='url%28%23m0%29'/%3E%3ClinearGradient id='m1' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2efe8' stop-opacity='0.14'/%3E%3Cstop offset='.75' stop-color='%23f2efe8' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 116.4Q25 88.1 50 96.1Q75 83.3 100 79.3Q125 78.7 150 86.7Q175 112 200 108Q225 113.5 250 121.5Q275 129.2 300 125.2Q325 119.7 350 127.7Q375 130.9 400 126.9Q425 111.8 450 119.8Q475 120.2 500 116.2Q525 112.3 550 120.3Q575 120.4 600 116.4V200H0Z' fill='url%28%23m1%29'/%3E%3ClinearGradient id='m2' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2efe8' stop-opacity='0.2'/%3E%3Cstop offset='.75' stop-color='%23f2efe8' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 156.4Q25 155.7 50 163.7Q75 167.5 100 163.5Q125 151.4 150 159.4Q175 156.9 200 152.9Q225 133.3 250 141.3Q275 135.2 300 131.2Q325 126.3 350 134.3Q375 150.8 400 146.8Q425 144.9 450 152.9Q475 153.2 500 149.2Q525 140.5 550 148.5Q575 160.4 600 156.4V200H0Z' fill='url%28%23m2%29'/%3E%3C/svg%3E") bottom center / auto 100% repeat-x;
-}
-
-/* Ein Tropfen Tusche breitet sich aus und verläuft */
-:root[data-theme="tinte"] .aurora i:nth-child(1) {
-  left: 14%;
-  top: 44%;
-  width: 48vmin;
-  height: 48vmin;
-  background: radial-gradient(circle, rgba(242, 239, 232, 0.11) 0%, rgba(242, 239, 232, 0.05) 34%, rgba(242, 239, 232, 0.02) 54%, rgba(242, 239, 232, 0) 68%);
-  opacity: 0;
-  animation: inkDrop 15s ease-out infinite;
-}
-
-@keyframes inkDrop {
-  0% {
-    transform: scale(0.05);
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1.25);
-    opacity: 0;
-  }
-}
-
-/* Roter Pinselstrich unter dem Seitentitel */
-:root[data-theme="tinte"] .topbar-title h1 {
-  padding-bottom: 6px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C18 1 62 1.5 99 3.5C96 5 72 6.5 40 7C22 7.6 6 7 1 5Z' fill='%23e63b2e'/%3E%3C/svg%3E") left bottom / 58px 5px no-repeat;
-}
-
-/* Siegel (Hanko) auf den Bereichen: 蔵 Speicher · 秘 geheim · 智 Wissen – wird beim Öffnen aufgestempelt */
-:root[data-theme="tinte"] .area-card::after {
-  content: "蔵";
-  display: block;
-  right: 12px;
-  top: 12px;
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
-  background: var(--shu);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 247, 240, 0.6);
-  color: #fff7f0;
-  font: 600 17px/30px var(--serif);
-  text-align: center;
-  filter: none;
-  transform: rotate(-5deg);
-  animation: stamp 0.5s 0.35s var(--spring) both;
-}
-
-:root[data-theme="tinte"] .area-card.privat::after {
-  content: "秘";
-  background: #fff7f0;
-  box-shadow: inset 0 0 0 1.5px rgba(230, 59, 46, 0.6);
-  color: var(--shu);
-}
-
-:root[data-theme="tinte"] .area-card.claude::after {
-  content: "智";
-  top: 50%;
-  right: 16px;
-  margin-top: -15px;
-}
-
-/* =========================================================================
    Speicher-Diagramm: eine Form pro Design
    ========================================================================= */
-.donut-seg,
-.enso-seg {
+.donut-seg {
   fill: none;
   stroke-linecap: round;
   transition:
     stroke-dasharray 1.1s var(--ease),
     opacity 0.15s;
-}
-
-.donut-stage:not(.shown) .enso-seg {
-  opacity: 0;
 }
 
 /* Kleine Auftritte pro Design – laufen bei jedem Antippen bzw. Hinwischen erneut */
@@ -4837,13 +4535,6 @@ p {
   52%,
   100% {
     opacity: 1;
-  }
-}
-
-@keyframes stamp {
-  from {
-    transform: scale(1.5) rotate(-8deg);
-    opacity: 0;
   }
 }
 
@@ -5036,37 +4727,6 @@ p {
   from {
     transform: translateY(30px);
   }
-}
-
-/* Tinte: Pinselkreis mit rotem Stempel */
-.enso-track {
-  fill: none;
-  stroke: rgba(var(--tint-rgb), 0.1);
-  stroke-width: 1.2;
-}
-
-.enso-seg {
-  stroke-width: 13;
-  transition:
-    stroke-dasharray 1.3s cubic-bezier(0.6, 0, 0.2, 1),
-    opacity 0.15s;
-}
-
-.donut-tinte .donut-center strong {
-  font-family: var(--serif, Georgia, serif);
-  font-weight: 600;
-  font-size: 1.7rem;
-}
-
-.donut-tinte .donut-center span {
-  margin-top: 4px;
-  padding: 1px 6px;
-  border-radius: 3px;
-  background: #e63b2e;
-  color: #fff7f0;
-  font-size: 0.64rem;
-  font-weight: 700;
-  transform: rotate(-4deg);
 }
 
 /* ---------- Kachel „Design“ unter „Mehr“ ---------- */
@@ -6588,11 +6248,6 @@ p {
     inset 0 0 30px rgba(251, 146, 60, 0.07);
 }
 
-:root[data-theme="tinte"] .area-card.claude {
-  color: var(--washi);
-  box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.16);
-}
-
 /* ---------- Dunkle Designs: Titel leuchtet leicht (Aurora regelt das selbst; helle Designs, Kreide und Bauplan leuchten nicht) ---------- */
 :root:not([data-theme="aurora"]):not([data-theme="polar"]):not([data-theme="duene"]):not([data-theme="neon"]):not([data-theme="aquarell"]):not([data-theme="origami"]):not([data-theme="kirschbluete"]):not([data-theme="sepia"]):not([data-theme="morgenrot"]):not([data-theme="nebel"]):not([data-theme="zen"]):not([data-theme="blaupause"]):not([data-theme="kreide"]) .topbar-title h1 .grad-text {
   filter: drop-shadow(0 0 16px rgba(var(--glow-rgb), 0.35));
@@ -7982,10 +7637,6 @@ label.btn.disabled {
   box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7);
 }
 
-:root[data-theme="tinte"] .pool-dot.on.dot-claude {
-  background: var(--muted);
-}
-
 /* ---------- Konto-Gesundheit (Ampel) ---------- */
 .health-light {
   position: relative;
@@ -8485,26 +8136,7 @@ html[data-overlay="sheet"] body {
   background: rgb(var(--surface-rgb));
 }
 
-
-/* ---------- Neue Designs zur Auswahl ---------- */
-.theme-new {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #fff;
-  background: rgba(18, 18, 26, 0.6);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  pointer-events: none;
-}
-
-.design-hint.new-hint {
-  display: block;
-  margin-bottom: 6px;
+/* Anmelde-Seiten genau so hoch wie der Hintergrund (sonst kann unten ein Streifen frei bleiben) */
+.auth {
+  min-height: var(--full-h);
 }

@@ -52,7 +52,7 @@ const TOP = -Math.PI / 2;
 /**
  * Speicher-Diagramm: ein Teil pro Konto. Jedes Design hat seine eigene Form –
  * Aurora Ring mit Nordlicht und Strahlenkranz, Sunset Sonne am Horizont, Polar Kompass auf Eis, Neon Arcade-Anzeige,
- * Düne Medaillon mit Dünen, Tinte Pinselkreis mit Stempel, Botanik Blüte, Terminal Zeichen-Ring,
+ * Düne Medaillon mit Dünen, Botanik Blüte, Terminal Zeichen-Ring,
  * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Die weiteren Designs (Aquarell … Kupfer) in DesignDonuts.tsx.
  * Antippen spielt die Animation nochmal ab; `replay` (z. B. beim Hinwischen) ebenso.
  */
@@ -113,9 +113,6 @@ function Stage({ theme, segments, total, size }: { theme: ThemeId; segments: Seg
     </span>
   );
 }
-
-/** Verzögerung, damit sich die Teile nacheinander füllen. */
-const delay = (from: number, total = 1.1) => ({ transitionDelay: `${Math.round(from * total * 1000)}ms` });
 
 /* ---------- Aurora: Ring, ein Bogen füllt von 0° bis zum Verbrauch, dahinter wandert Nordlicht, aussen ein Strahlenkranz ---------- */
 function AuroraRing(shape: Shape) {
@@ -342,41 +339,6 @@ function DuneMedallion({ ranges, usedFrac, shown, size, uid }: Shape) {
   );
 }
 
-/* ---------- Tinte: Ensō – ein Pinselkreis, der nie ganz geschlossen ist ---------- */
-function Enso({ ranges, shown, size, uid }: Shape) {
-  const r = 50;
-  const gap = ranges.length > 1 ? 4 : 0;
-  return (
-    <svg viewBox="-10 -10 140 140" width={size} height={size}>
-      <defs>
-        <filter id={`${uid}-brush`} x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035 0.6" numOctaves="2" seed="4" result="streak" />
-          <feDisplacementMap in="SourceGraphic" in2="streak" scale="5" xChannelSelector="R" yChannelSelector="G" result="moved" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="grain" />
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.65" result="holes" />
-          <feComposite in="moved" in2="holes" operator="in" />
-        </filter>
-      </defs>
-      <circle className="enso-track" cx="60" cy="60" r={r} />
-      <g filter={`url(#${uid}-brush)`}>
-        {ranges.map((s, i) => {
-          const len = Math.max(0.01, (s.to - s.from) * TAU * r - gap);
-          return (
-            <path
-              key={i}
-              className="enso-seg"
-              d={arcPath(60, 60, r, TOP + s.from * TAU, TOP + s.to * TAU)}
-              stroke={s.color}
-              strokeDasharray={`${shown ? len : 0} 999`}
-              style={delay(s.from, 1.4)}
-            />
-          );
-        })}
-      </g>
-    </svg>
-  );
-}
-
 /* ---------- Botanik: eine Blüte – belegte Blätter sind gefärbt, die freien noch Knospe ---------- */
 function Bloom({ ranges, shown, size }: Shape) {
   const n = 16;
@@ -589,7 +551,6 @@ const SHAPES: Partial<Record<ThemeId, (s: Shape) => React.JSX.Element>> = {
   polar: Compass,
   neon: LedGauge,
   duene: DuneMedallion,
-  tinte: Enso,
   botanik: Bloom,
   terminal: GlyphRing,
   tiefsee: Aquarium,

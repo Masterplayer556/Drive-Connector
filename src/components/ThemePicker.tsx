@@ -48,11 +48,8 @@ export function ThemePreview({ t }: { t: ThemeInfo }) {
   );
 }
 
-const LIGHT = THEMES.filter((t) => t.light && !t.candidate);
-const DARK = THEMES.filter((t) => !t.light && !t.candidate);
-/** Neue Designs zur Auswahl – zum Ausprobieren; die Favoriten bleiben, der Rest fliegt wieder raus */
-const NEW_LIGHT = THEMES.filter((t) => t.light && t.candidate);
-const NEW_DARK = THEMES.filter((t) => !t.light && t.candidate);
+const LIGHT = THEMES.filter((t) => t.light);
+const DARK = THEMES.filter((t) => !t.light);
 
 /** Designs einer Art (hell oder dunkel); ein früher gewähltes Design der anderen Art bleibt vorne sichtbar. */
 const withSelected = (list: ThemeInfo[], selected: ThemeId) =>
@@ -97,7 +94,6 @@ function ThemeStrip({
         return (
           <button key={t.id} role="option" aria-selected={on} className={`theme-card ${on ? "on" : ""}`} onClick={() => onPick(t.id)}>
             <ThemePreview t={t} />
-            {t.candidate && <span className="theme-new">Neu</span>}
             <div className="theme-meta">
               <strong>{t.name}</strong>
               <span>{t.description}</span>
@@ -198,7 +194,7 @@ export default function ThemePicker() {
             <span className="faint">{nameOf(prefs.light)}</span>
           </div>
           <ThemeStrip
-            themes={withSelected([...LIGHT, ...NEW_LIGHT], prefs.light)}
+            themes={withSelected(LIGHT, prefs.light)}
             rolled={rolled}
             label="Design bei hellem iPhone"
             selected={prefs.light}
@@ -209,7 +205,7 @@ export default function ThemePicker() {
             <span className="faint">{nameOf(prefs.dark)}</span>
           </div>
           <ThemeStrip
-            themes={withSelected([...DARK, ...NEW_DARK], prefs.dark)}
+            themes={withSelected(DARK, prefs.dark)}
             rolled={rolled}
             label="Design bei dunklem iPhone"
             selected={prefs.dark}
@@ -218,19 +214,6 @@ export default function ThemePicker() {
         </>
       ) : (
         <>
-          {NEW_LIGHT.length + NEW_DARK.length > 0 && (
-            <>
-              <div className="section-title">
-                <span>Neu zur Auswahl</span>
-                <span className="faint">{NEW_LIGHT.length + NEW_DARK.length}</span>
-              </div>
-              <p className="faint small design-hint new-hint">
-                Oben {NEW_LIGHT.length} helle, darunter {NEW_DARK.length} dunkle. Ausprobieren und Favoriten merken – nur die gewählten bleiben.
-              </p>
-              <ThemeStrip themes={NEW_LIGHT} rolled={rolled} label="Neue helle Designs" selected={prefs.theme} onPick={(theme) => update({ ...prefs, theme })} />
-              <ThemeStrip themes={NEW_DARK} rolled={rolled} label="Neue dunkle Designs" selected={prefs.theme} onPick={(theme) => update({ ...prefs, theme })} />
-            </>
-          )}
           <div className="section-title">
             <span>☀︎ Helle Designs</span>
             <span className="faint">{LIGHT.length}</span>

@@ -1,7 +1,7 @@
 import * as art from "./previewArt";
 import { THEMES_NEU, type NeuThemeId } from "./themesNeu";
 
-// Designs: Aurora (Standard, Polarnacht), Sunset, Polar (hell, Polartag), Neon, Düne (hell), Tinte, Botanik (hell), Terminal, Tiefsee, Kosmos.
+// Designs: Aurora (Standard, Polarnacht), Sunset, Polar (hell, Polartag), Neon, Düne (hell), Botanik (hell), Terminal, Tiefsee, Kosmos.
 // Farben stehen in styles.css unter [data-theme]. Dazu die weiteren Designs aus designs.css:
 // Aquarell, Origami, Kirschblüte, Sepia, Morgenrot, Nebel, Zen (hell) – Blaupause, Kreidetafel, Kerze, Glut, Regen, Espresso, Kupfer (dunkel).
 
@@ -11,7 +11,6 @@ export type ThemeId =
   | "polar"
   | "neon"
   | "duene"
-  | "tinte"
   | "botanik"
   | "terminal"
   | "tiefsee"
@@ -61,8 +60,6 @@ export interface ThemeInfo {
   pair: ThemeId;
   themeColor: string;
   preview: ThemePreview;
-  /** Neues Design zur Auswahl (themesNeu.ts) – erscheint im Picker unter „Neu“, nicht beim Würfeln */
-  candidate?: boolean;
 }
 
 export const THEMES: ThemeInfo[] = [
@@ -185,28 +182,6 @@ export const THEMES: ThemeInfo[] = [
     },
   },
   {
-    id: "tinte",
-    pair: "polar",
-    name: "Tinte",
-    description: "Tusche, Serifen, ein roter Stempel",
-    light: false,
-    themeColor: "#0c0b0a",
-    preview: {
-      bg: "#0c0b0a",
-      blobs: ["transparent", "transparent", "transparent"],
-      overlay:
-        "radial-gradient(circle at 88% 30%, transparent 25px, rgba(242,239,232,.14) 26px, rgba(242,239,232,.1) 31px, transparent 32px)",
-      title: "linear-gradient(#f2efe8,#f2efe8)",
-      card: "#161513",
-      cardShadow: "inset 0 0 0 1px rgba(242,239,232,.16)",
-      ring: "conic-gradient(#f2efe8 0 18%,transparent 0 20%,#a29d93 0 32%,transparent 0 34%,#e63b2e 0 42%,rgba(242,239,232,.1) 0)",
-      line: "rgba(242,239,232,.3)",
-      areas: ["#f2efe8", "#e63b2e"],
-      areaShadow: "none",
-      radius: 4,
-    },
-  },
-  {
     id: "botanik",
     pair: "aurora",
     name: "Botanik",
@@ -316,7 +291,7 @@ export const THEMES: ThemeInfo[] = [
   },
   {
     id: "origami",
-    pair: "tinte",
+    pair: "kintsugi",
     name: "Origami",
     description: "Mintgrüner Faltbogen, Papierkraniche",
     light: true,
@@ -607,8 +582,8 @@ export interface ThemePrefs {
 const KEY = "drivepool.theme";
 const DEFAULT: ThemePrefs = { theme: "aurora", auto: false, light: "polar", dark: "aurora", daily: false, day: "" };
 const known = (id: unknown): id is ThemeId => THEMES.some((t) => t.id === id);
-/** Früheres Design „Riso“ wurde durch „Düne“ ersetzt – gespeicherte Einstellungen wandern mit. */
-const renamed = (id: unknown): unknown => (id === "riso" ? "duene" : id);
+/** Frühere Designs: „Riso“ wurde durch „Düne“ ersetzt, „Tinte“ durch Kintsugi – gespeicherte Einstellungen wandern mit. */
+const renamed = (id: unknown): unknown => (id === "riso" ? "duene" : id === "tinte" ? "kintsugi" : id);
 
 export function readPrefs(): ThemePrefs {
   try {
@@ -666,11 +641,10 @@ function another(pool: ThemeId[], current: ThemeId, rnd: () => number): ThemeId 
  * Neu würfeln – immer etwas anderes als bisher.
  * Mit „Automatisch hell/dunkel“: ein helles Design fürs helle und ein dunkles fürs dunkle iPhone.
  * Ohne: irgendein Design aus allen.
- * Die neuen Designs zur Auswahl sind nicht dabei.
  */
 export function rollThemes(prefs: ThemePrefs, rnd: () => number = Math.random): ThemePrefs {
   const ids = (light?: boolean) =>
-    THEMES.filter((t) => !t.candidate && (light === undefined || t.light === light)).map((t) => t.id);
+    THEMES.filter((t) => light === undefined || t.light === light).map((t) => t.id);
   if (prefs.auto) return { ...prefs, light: another(ids(true), prefs.light, rnd), dark: another(ids(false), prefs.dark, rnd) };
   return { ...prefs, theme: another(ids(), prefs.theme, rnd) };
 }

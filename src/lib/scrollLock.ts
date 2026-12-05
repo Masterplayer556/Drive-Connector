@@ -88,4 +88,14 @@ export function initScrollLock() {
     queued = true;
     requestAnimationFrame(check);
   }).observe(document.body, { childList: true, subtree: true });
+  // Anmelden, Code, Entsperren: die Seite passt genau auf den Bildschirm. iOS lässt sie nach dem Zuklappen
+  // der Tastatur manchmal hochgeschoben stehen – unten bleibt dann ein Streifen frei. → zurück an den Anfang
+  const settle = () => {
+    if (!document.querySelector(".auth")) return;
+    const a = document.activeElement;
+    if (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement) return;
+    if (window.scrollY !== 0 || (window.visualViewport?.offsetTop ?? 0) !== 0) nativeScrollTo(0, 0);
+  };
+  document.addEventListener("focusout", () => setTimeout(settle, 80));
+  window.visualViewport?.addEventListener("resize", () => setTimeout(settle, 80));
 }

@@ -21,8 +21,6 @@ import { formatBytes } from "../lib/format";
 const AiSettings = lazy(() => import("../ai/AiSettings")); // KI-SUCHE
 const AiWipeSheet = lazy(() => import("../ai/AiWipeSheet")); // KI-SUCHE
 const OfflineList = lazy(() => import("../components/OfflineSheet").then((m) => ({ default: m.OfflineList })));
-const newCount = THEMES.filter((t) => t.candidate).length;
-const fixedCount = THEMES.length - newCount;
 
 interface Enroll {
   factorId: string;
@@ -72,9 +70,7 @@ function DesignTile() {
       </span>
       <span className="design-tile-text">
         <strong>{t.name}</strong>
-        <small>
-          {fixedCount} Designs{newCount > 0 ? ` + ${newCount} neue zur Auswahl` : ""} · Hell & Dunkel · Ordnerfarben · Bewegung
-        </small>
+        <small>{THEMES.length} Designs · Hell & Dunkel · Ordnerfarben · Bewegung</small>
       </span>
       <Icon name="chevronRight" size={18} className="faint" />
     </button>
