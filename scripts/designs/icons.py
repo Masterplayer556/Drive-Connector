@@ -173,15 +173,19 @@ ICONS["gluehwurm"] = icon(["#13224a", "#0b1328", "#03060f"], "#d8f27a", "#cfe0ff
 # Pool (Konzept): das App-Symbol selbst
 ICONS["pool"] = (ROOT / "public/icons/icon.svg").read_text()
 
-# Jahreszeiten: je Jahreszeit ein eigenes Logo (für beide Varianten)
-SEASON = {
-    "fruehling": (["#e8f7ff", "#c8ecc0", "#8cc76f"], "#f49ac0", petals(200, 220, 90, "#ffc0d6") + petals(820, 300, 70, "#ffffff", center="#f7c531")),
-    "sommer": (["#bfe0f7", "#8fd0f0", "#3a8ccc"], "#f5b82a", '<circle cx="820" cy="210" r="110" fill="#ffd84a"/>' + "".join(f'<path d="M820 210L{820 + 190 * math.cos(math.radians(a)):.0f} {210 + 190 * math.sin(math.radians(a)):.0f}" stroke="#ffd84a" stroke-width="14" stroke-linecap="round" opacity=".7"/>' for a in range(0, 360, 30))),
-    "herbst": (["#f8ead4", "#e8b878", "#c2602a"], "#d8572a", leaf(180, 330, .9, -40, "#d8572a", "#ffe0b0") + leaf(850, 260, .8, 30, "#e9a13a", "#fff0c0") + leaf(780, 560, .6, 80, "#b8401a", "#ffe0b0")),
-    "winter": (["#f4f8fc", "#d8e6f4", "#9fbcdc"], "#5a8ac6", stars(6, 46, (0, 0, 1024, 1024), "#ffffff", 9)),
-}
-for k, (bg, inner, motif) in SEASON.items():
-    ICONS[f"jahreszeit-{k}"] = icon(bg, "#ffffff", "#ffffff", inner, ["#ffffff", "#f2f8ff", "#c8dcf0"], "#7f98b4", back=motif)
+# Herbst: Ahornblätter fallen um den Tropfen, das Wasser glänzt golden
+def maple(x, y, s, rot, col, vein="#7a1d12"):
+    pts = []
+    for a, rr in [(-90, 30), (-62, 14), (-45, 26), (-20, 12), (0, 22), (20, 10), (40, 8), (90, 4), (140, 8), (160, 10), (180, 22), (200, 12), (225, 26), (242, 14)]:
+        ra = math.radians(a)
+        pts.append(f"{rr * math.cos(ra):.1f},{rr * math.sin(ra):.1f}")
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><polygon points="{" ".join(pts)}" fill="{col}" stroke-linejoin="round"/>'
+            f'<path d="M0 4V-26M0 2-20-10M0 2 20-10M0 4-14 18M0 4 14 18M0 4V28" stroke="{vein}" stroke-width="1.2" opacity=".6" fill="none"/></g>')
+
+
+ICONS["herbst"] = icon(["#f8e4c4", "#eab27a", "#c2602a"], "#ffb84a", "#fff4e0", "#c4531f", ["#ffffff", "#fff0d8", "#f2b56a"], "#b8401a",
+                       back=maple(180, 230, 3.4, -24, "#d8572a") + maple(860, 200, 2.8, 30, "#f0b23a", "#a8641a") + maple(150, 560, 2.2, 60, "#b8401a")
+                       + maple(880, 520, 2.4, -50, "#e07a2a", "#9a3f12"))
 
 OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob("*.svg"):

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { dayKey, isLight, rollIfNewDay, rollThemes, THEMES, type ThemePrefs } from "./theme";
+import { dayKey, isLight, readPrefs, rollIfNewDay, rollThemes, THEMES, type ThemePrefs } from "./theme";
 
 // Vitest lädt CSS-Dateien als leeren Text → direkt von der Platte lesen
 const readCss = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
@@ -23,6 +23,27 @@ describe("Designs", () => {
       const block = css.match(new RegExp(`:root\\[data-theme="${t.id}"\\] \\{([^}]*)\\}`));
       expect(block, t.id).not.toBeNull();
       expect(block![1].includes("color-scheme: light"), t.id).toBe(t.light);
+    }
+  });
+});
+
+describe("Ersetzte Designs", () => {
+  it("Jahreszeit und Jahreszeiten werden zu Herbst, Tinte zu Kintsugi", () => {
+    const store = new Map<string, string>();
+    const prev = globalThis.localStorage;
+    globalThis.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    } as Storage;
+    try {
+      store.set(
+        "drivepool.theme",
+        JSON.stringify({ theme: "jahreszeit", auto: true, light: "jahreszeiten", dark: "tinte", daily: false, day: "" }),
+      );
+      expect(readPrefs()).toMatchObject({ theme: "herbst", light: "herbst", dark: "kintsugi" });
+    } finally {
+      globalThis.localStorage = prev;
     }
   });
 });

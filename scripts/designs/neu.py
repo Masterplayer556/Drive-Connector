@@ -1,4 +1,4 @@
-# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neueren Designs (Lavendel … Kintsugi, Jahreszeiten, Glühwürmchen).
+# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neueren Designs (Lavendel … Kintsugi, Herbst, Glühwürmchen, Pool).
 # Aufruf im Projektordner: python3 scripts/designs/neu.py
 # Grafiken: svgs_neu.py, Farben/Szenen/Vorschau: neu_themes.py
 import json
@@ -106,7 +106,7 @@ def vars_block(t):
 
 css = [
     """/* =========================================================================
-   Neuere Designs: Lavendel, Zitrone, Marmor, Tropen (hell) und Kintsugi (dunkel) – aus 21 Vorschlägen ausgewählt.
+   Neuere Designs: Lavendel, Zitrone, Marmor, Tropen, Herbst (hell) und Kintsugi, Glühwürmchen, Pool (dunkel).
    Jedes Design: Farben, Schrift, eine eigene Szene im Hintergrund (.aurora mit ::before/::after, i, b),
    Merkzeichen vor Überschriften, Karten/Knöpfe/Leiste im eigenen Stil und ein Motiv auf den Bereichskarten.
    Bewegung nur über transform/opacity; „Hintergrund bewegen“ aus hält alles an (unten).
@@ -440,6 +440,104 @@ css.append(
   opacity: 0;
 }
 
+/* Herbst: Zweigkranz mit Ahornblättern – sie wachsen nacheinander heraus, unten drei Eicheln */
+.aut-twig {
+  fill: none;
+  stroke: #7a5232;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.aut-twig.thin {
+  stroke-width: 1.2;
+}
+
+.aut-leaf .off {
+  fill: #ead9bd;
+  stroke: #cdb48c;
+  stroke-width: 0.5;
+}
+
+.aut-veins {
+  fill: none;
+  stroke: rgba(60, 20, 0, 0.35);
+  stroke-width: 0.6;
+}
+
+.aut-leaf {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.6s var(--spring),
+    opacity 0.3s;
+}
+
+.donut-stage:not(.shown) .aut-leaf {
+  transform: scale(0.15) rotate(50deg);
+  opacity: 0;
+}
+
+.aut-nut {
+  fill: #b9822e;
+}
+
+.aut-cap {
+  fill: #6b4420;
+}
+
+.aut-acorns {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.5s var(--spring) 0.7s,
+    opacity 0.3s 0.7s;
+}
+
+.donut-stage:not(.shown) .aut-acorns {
+  transform: scale(0.2);
+  opacity: 0;
+}
+
+/* Glühwürmchen: Kreis aus Glühwürmchen – die belegten leuchten auf und blinken versetzt */
+.gw-track {
+  fill: none;
+  stroke: rgba(200, 220, 255, 0.12);
+  stroke-width: 7;
+}
+
+.gw-dim {
+  fill: rgba(200, 220, 255, 0.28);
+}
+
+.gw-core {
+  fill: #fbffe0;
+}
+
+.gw-fly {
+  animation: gwDonut 3s ease-in-out infinite;
+  transition: opacity 0.5s;
+}
+
+.donut-stage:not(.shown) .gw-fly {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes gwDonut {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.still-bg .gw-fly {
+  animation: none;
+}
+
 /* Kintsugi: Keramikring aus Scherben – fügt sich zusammen, dann laufen die Goldnähte ein */
 .ks-clay {
   fill: #2c2825;
@@ -551,7 +649,7 @@ css.append(
    ========================================================================= */
 """
 )
-css.append(block(",\n".join(f":root.still-bg[data-theme=\"{i}\"] {p}" for i in IDS for p in [".area-card::after", ".area-card::before", ".section-title > span:first-child::before"]), "  animation: none;"))
+css.append(block(",\n".join(f":root.still-bg[data-theme=\"{i}\"] {p}" for i in IDS for p in [".area-card::after", ".area-card::before", ".pool-card::after", ".section-title > span:first-child::before"]), "  animation: none;"))
 css.append(block(",\n".join(f":root.still-bg[data-theme=\"{i}\"] {p}" for i in IDS for p in [".aurora i", ".aurora b", ".aurora b::before", ".aurora b::after", ".aurora i::before", ".aurora i::after"]), "  animation-play-state: paused;"))
 
 out_css = "\n".join(css)
@@ -563,7 +661,7 @@ def ts_str(s):
 
 
 lines = [
-    "// Neuere Designs (Lavendel, Zitrone, Marmor, Tropen, Kintsugi) – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).",
+    "// Neuere Designs (Lavendel, Zitrone, Marmor, Tropen, Herbst, Kintsugi, Glühwürmchen, Pool) – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).",
     'import type { ThemeInfo } from "./theme";',
     "",
     "export type NeuThemeId = " + " | ".join(json.dumps(i) for i in IDS) + ";",

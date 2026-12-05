@@ -1,4 +1,4 @@
-// Speicher-Diagramm der neueren Designs (Lavendel … Kintsugi): je eine eigene Form. Aussehen in designs-neu.css.
+// Speicher-Diagramm der neueren Designs (Lavendel … Kintsugi, Herbst, Glühwürmchen, Pool): je eine eigene Form. Aussehen in designs-neu.css.
 import { arcPath, colorAt, wedgePath, type Range } from "../lib/donutGeometry";
 import type { ShapeProps } from "./DesignDonuts";
 
@@ -580,6 +580,124 @@ export function PoolRing({ ranges, usedFrac, shown, size, uid }: ShapeProps) {
         r="43.5"
         stroke={`url(#${uid}-gold)`}
       />
+    </svg>
+  );
+}
+
+/* ---------- Herbst: Zweigkranz mit Ahornblättern – belegte leuchten in der Kontofarbe, die übrigen sind welk ---------- */
+const AUT_LEAF =
+  "M0 -10.8 L2.4 -4.5 L6.6 -6.6 L4.1 -1.5 L7.9 0 L3.4 1.2 L2.2 1.9 L0 1.4 L-2.2 1.9 L-3.4 1.2 L-7.9 0 L-4.1 -1.5 L-6.6 -6.6 L-2.4 -4.5 Z";
+const AUT_VEINS = "M0 9 V-9 M0 0 L-6 -5 M0 0 L6 -5 M0 1 L-6 0 M0 1 L6 0";
+const AUT_TWIGS = (() => {
+  const rnd = seeded(29);
+  return Array.from({ length: 9 }, (_, i) => {
+    const a = TOP + ((i + 0.3 + rnd() * 0.4) / 9) * TAU;
+    const out = rnd() > 0.5 ? 1 : -1;
+    const [x1, y1] = at(50, a);
+    const [x2, y2] = at(50 + out * 7, a + 0.12);
+    return `M${x1} ${y1}L${x2} ${y2}`;
+  }).join("");
+})();
+
+export function AutumnWreath({ ranges, size }: ShapeProps) {
+  const n = 22;
+  const rnd = seeded(31);
+  return (
+    <svg viewBox="-10 -10 140 140" width={size} height={size}>
+      <circle className="aut-twig" cx="60" cy="60" r="50" />
+      <path className="aut-twig thin" d={AUT_TWIGS} />
+      {Array.from({ length: n }, (_, i) => {
+        const t = (i + 0.5) / n;
+        const color = colorAt(ranges, t);
+        const a = TOP + t * TAU;
+        const [x, y] = at(i % 2 ? 47 : 53, a);
+        const tilt = (i % 2 ? -1 : 1) * (26 + rnd() * 14);
+        const s = r2(0.9 + rnd() * 0.25);
+        return (
+          <g
+            key={i}
+            transform={`translate(${x} ${y}) rotate(${r2(deg(a) + 180 + tilt)}) scale(${s})`}
+          >
+            <g className="aut-leaf" style={{ transitionDelay: `${i * 30}ms` }}>
+              <g transform="translate(0 -9)">
+                <path
+                  d={AUT_LEAF}
+                  className={color ? undefined : "off"}
+                  fill={color ?? undefined}
+                  transform="scale(1.2)"
+                />
+                <path d={AUT_VEINS} className="aut-veins" />
+              </g>
+            </g>
+          </g>
+        );
+      })}
+      <g transform="translate(60 111)">
+        <g className="aut-acorns">
+          {[-7, 0, 7].map((x, k) => (
+            <g
+              key={k}
+              transform={`translate(${x} ${k === 1 ? 2 : 0}) rotate(${x * 2})`}
+            >
+              <path
+                className="aut-nut"
+                d="M0 -2 C -4.4 -2, -5 4, -3.6 7 C -2.2 9.6, 2.2 9.6, 3.6 7 C 5 4, 4.4 -2, 0 -2 Z"
+              />
+              <path
+                className="aut-cap"
+                d="M-5 0 C -5 -4.4, 5 -4.4, 5 0 C 3 1.4, -3 1.4, -5 0 Z"
+              />
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/* ---------- Glühwürmchen: ein Kreis aus Glühwürmchen – belegte leuchten in der Kontofarbe und blinken ---------- */
+export function FireflyRing({ ranges, size, uid }: ShapeProps) {
+  const n = 30;
+  const rnd = seeded(37);
+  return (
+    <svg viewBox="-10 -10 140 140" width={size} height={size}>
+      <defs>
+        <filter
+          id={`${uid}-glow`}
+          x="-100%"
+          y="-100%"
+          width="300%"
+          height="300%"
+        >
+          <feGaussianBlur stdDeviation="2.4" />
+        </filter>
+      </defs>
+      <circle className="gw-track" cx="60" cy="60" r="50" />
+      {Array.from({ length: n }, (_, i) => {
+        const t = (i + 0.5) / n;
+        const color = colorAt(ranges, t);
+        const wobble = (rnd() - 0.5) * 6;
+        const [x, y] = at(50 + wobble, TOP + t * TAU);
+        const delay = `${r2(-rnd() * 3)}s`;
+        return color ? (
+          <g
+            key={i}
+            className="gw-fly"
+            style={{ animationDelay: delay, transitionDelay: `${i * 30}ms` }}
+          >
+            <circle
+              cx={x}
+              cy={y}
+              r="4.6"
+              fill={color}
+              filter={`url(#${uid}-glow)`}
+            />
+            <circle cx={x} cy={y} r="1.9" className="gw-core" />
+          </g>
+        ) : (
+          <circle key={i} cx={x} cy={y} r="1.3" className="gw-dim" />
+        );
+      })}
     </svg>
   );
 }

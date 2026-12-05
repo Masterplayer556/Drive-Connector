@@ -22,7 +22,9 @@ import {
   ZenRing,
 } from "./DesignDonuts";
 import {
+  AutumnWreath,
   CitrusRing,
+  FireflyRing,
   LavenderWreath,
   LeafWreath,
   MarbleMedallion,
@@ -62,7 +64,7 @@ const TOP = -Math.PI / 2;
  * Aurora Ring mit Nordlicht und Strahlenkranz, Sunset Sonne am Horizont, Polar Kompass auf Eis, Neon Arcade-Anzeige,
  * Düne Medaillon mit Dünen, Botanik Blüte, Terminal Zeichen-Ring,
  * Tiefsee Aquarium, Kosmos Planet mit Umlaufbahn. Die weiteren Designs (Aquarell … Kupfer) in DesignDonuts.tsx,
- * die neueren (Lavendel … Kintsugi, Pool) in NeuDonuts.tsx.
+ * die neueren (Lavendel … Kintsugi, Herbst, Glühwürmchen, Pool) in NeuDonuts.tsx.
  * Antippen spielt die Animation nochmal ab; `replay` (z. B. beim Hinwischen) ebenso.
  */
 export default function Donut({
@@ -758,6 +760,8 @@ const SHAPES: Partial<Record<ThemeId, (s: Shape) => React.JSX.Element>> = {
   zitrone: CitrusRing,
   marmor: MarbleMedallion,
   tropen: LeafWreath,
+  herbst: AutumnWreath,
+  gluehwurm: FireflyRing,
   kintsugi: ShardRing,
   pool: PoolRing,
 };
