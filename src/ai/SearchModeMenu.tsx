@@ -3,6 +3,7 @@
 import "./ai.css";
 import { useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon";
+import { backupSoon } from "../lib/deviceBackup";
 
 export type SearchMode = "ki" | "name" | "text";
 const MODE_KEY = "drivepool.ai.mode";
@@ -24,6 +25,7 @@ export function useSearchMode(): [SearchMode, (m: SearchMode) => void] {
     } catch {
       /* ignorieren */
     }
+    backupSoon();
   };
   return [mode, set];
 }

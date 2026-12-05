@@ -24,6 +24,7 @@ import {
 } from "./lib/cache";
 import { fetchAccounts } from "./lib/db";
 import { startHousekeeping } from "./lib/housekeeping";
+import { startDeviceBackup } from "./lib/deviceBackup";
 import { clearTokens, loadTokens } from "./lib/google";
 import { navigate, useRoute, type RouteName } from "./lib/route";
 import { supabase } from "./lib/supabase";
@@ -189,8 +190,11 @@ function Shell() {
   }, [userId, start]);
 
   useEffect(() => {
-    if (phase === "ready") startHousekeeping();
-  }, [phase]);
+    if (phase !== "ready") return;
+    startHousekeeping();
+    // Einstellungen dieses Geräts sichern – nach einer Neuinstallation werden sie hier zurückgeholt
+    void startDeviceBackup().then((n) => n > 0 && toast("Einstellungen dieses Geräts wiederhergestellt", "info"));
+  }, [phase, toast]);
 
   // KI-SUCHE: Hintergrund-Index erst nach dem Start – er liest zehntausende Einträge und würde sonst
   // mit dem Laden der Ordner um Netz und Rechenzeit kämpfen (Start dauerte so mehrere Sekunden)

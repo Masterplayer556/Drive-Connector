@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { backupSoon } from "../lib/deviceBackup";
 import {
   BLEND_DEFAULT,
   BLEND_MAX,
@@ -170,6 +171,7 @@ export default function ThemePicker() {
   const changeBlend = (v: number) => {
     setBlend(v);
     saveFolderBlend(v);
+    backupSoon();
   };
 
   const [rolled, setRolled] = useState(0);
@@ -380,6 +382,7 @@ export default function ThemePicker() {
             onChange={(e) => {
               setStill(!e.target.checked);
               saveStillBackground(!e.target.checked);
+              backupSoon();
             }}
           />
           <span />
