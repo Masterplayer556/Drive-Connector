@@ -17,7 +17,13 @@
 :root[data-theme="tropen"] .aurora::before,
 :root[data-theme="tropen"] .aurora::after,
 :root[data-theme="kintsugi"] .aurora::before,
-:root[data-theme="kintsugi"] .aurora::after {
+:root[data-theme="kintsugi"] .aurora::after,
+:root[data-theme="jahreszeit"] .aurora::before,
+:root[data-theme="jahreszeit"] .aurora::after,
+:root[data-theme="jahreszeiten"] .aurora::before,
+:root[data-theme="jahreszeiten"] .aurora::after,
+:root[data-theme="gluehwurm"] .aurora::before,
+:root[data-theme="gluehwurm"] .aurora::after {
 content: "";
   position: absolute;
   inset: auto;
@@ -40,7 +46,10 @@ content: "";
 :root[data-theme="zitrone"] .aurora i,
 :root[data-theme="marmor"] .aurora i,
 :root[data-theme="tropen"] .aurora i,
-:root[data-theme="kintsugi"] .aurora i {
+:root[data-theme="kintsugi"] .aurora i,
+:root[data-theme="jahreszeit"] .aurora i,
+:root[data-theme="jahreszeiten"] .aurora i,
+:root[data-theme="gluehwurm"] .aurora i {
 display: none;
   inset: auto;
   width: auto;
@@ -56,7 +65,10 @@ display: none;
 :root[data-theme="zitrone"] .aurora b,
 :root[data-theme="marmor"] .aurora b,
 :root[data-theme="tropen"] .aurora b,
-:root[data-theme="kintsugi"] .aurora b {
+:root[data-theme="kintsugi"] .aurora b,
+:root[data-theme="jahreszeit"] .aurora b,
+:root[data-theme="jahreszeiten"] .aurora b,
+:root[data-theme="gluehwurm"] .aurora b {
 display: none;
   overflow: visible;
   -webkit-mask: none;
@@ -67,7 +79,10 @@ display: none;
 :root[data-theme="zitrone"] .area-card,
 :root[data-theme="marmor"] .area-card,
 :root[data-theme="tropen"] .area-card,
-:root[data-theme="kintsugi"] .area-card {
+:root[data-theme="kintsugi"] .area-card,
+:root[data-theme="jahreszeit"] .area-card,
+:root[data-theme="jahreszeiten"] .area-card,
+:root[data-theme="gluehwurm"] .area-card {
 isolation: isolate;
 }
 
@@ -75,7 +90,10 @@ isolation: isolate;
 :root[data-theme="zitrone"] .area-card::after,
 :root[data-theme="marmor"] .area-card::after,
 :root[data-theme="tropen"] .area-card::after,
-:root[data-theme="kintsugi"] .area-card::after {
+:root[data-theme="kintsugi"] .area-card::after,
+:root[data-theme="jahreszeit"] .area-card::after,
+:root[data-theme="jahreszeiten"] .area-card::after,
+:root[data-theme="gluehwurm"] .area-card::after {
 z-index: -1;
   inset: auto;
   width: auto;
@@ -96,7 +114,9 @@ z-index: -1;
 :root[data-theme="lavendel"] .dot,
 :root[data-theme="zitrone"] .dot,
 :root[data-theme="marmor"] .dot,
-:root[data-theme="tropen"] .dot {
+:root[data-theme="tropen"] .dot,
+:root[data-theme="jahreszeit"] .dot,
+:root[data-theme="jahreszeiten"] .dot {
 box-shadow: none;
 }
 
@@ -109,56 +129,74 @@ box-shadow: none;
 :root[data-theme="marmor"] .glass::after,
 :root[data-theme="marmor"] .icon-btn::after,
 :root[data-theme="tropen"] .glass::after,
-:root[data-theme="tropen"] .icon-btn::after {
+:root[data-theme="tropen"] .icon-btn::after,
+:root[data-theme="jahreszeit"] .glass::after,
+:root[data-theme="jahreszeit"] .icon-btn::after,
+:root[data-theme="jahreszeiten"] .glass::after,
+:root[data-theme="jahreszeiten"] .icon-btn::after {
 display: none;
 }
 
 :root[data-theme="lavendel"] .modal-backdrop,
 :root[data-theme="zitrone"] .modal-backdrop,
 :root[data-theme="marmor"] .modal-backdrop,
-:root[data-theme="tropen"] .modal-backdrop {
+:root[data-theme="tropen"] .modal-backdrop,
+:root[data-theme="jahreszeit"] .modal-backdrop,
+:root[data-theme="jahreszeiten"] .modal-backdrop {
 background: rgba(var(--scrim-rgb), 0.28);
 }
 
 :root[data-theme="lavendel"] .sheet-backdrop,
 :root[data-theme="zitrone"] .sheet-backdrop,
 :root[data-theme="marmor"] .sheet-backdrop,
-:root[data-theme="tropen"] .sheet-backdrop {
+:root[data-theme="tropen"] .sheet-backdrop,
+:root[data-theme="jahreszeit"] .sheet-backdrop,
+:root[data-theme="jahreszeiten"] .sheet-backdrop {
 background: rgba(var(--scrim-rgb), 0.2);
 }
 
 :root[data-theme="lavendel"] .sheet,
 :root[data-theme="zitrone"] .sheet,
 :root[data-theme="marmor"] .sheet,
-:root[data-theme="tropen"] .sheet {
+:root[data-theme="tropen"] .sheet,
+:root[data-theme="jahreszeit"] .sheet,
+:root[data-theme="jahreszeiten"] .sheet {
 box-shadow: 0 -12px 40px rgba(var(--shadow-rgb), 0.14);
 }
 
 :root[data-theme="lavendel"] .status-pill,
 :root[data-theme="zitrone"] .status-pill,
 :root[data-theme="marmor"] .status-pill,
-:root[data-theme="tropen"] .status-pill {
+:root[data-theme="tropen"] .status-pill,
+:root[data-theme="jahreszeit"] .status-pill,
+:root[data-theme="jahreszeiten"] .status-pill {
 background: rgba(22, 163, 74, 0.1);
 }
 
 :root[data-theme="lavendel"] .status-pill.err,
 :root[data-theme="zitrone"] .status-pill.err,
 :root[data-theme="marmor"] .status-pill.err,
-:root[data-theme="tropen"] .status-pill.err {
+:root[data-theme="tropen"] .status-pill.err,
+:root[data-theme="jahreszeit"] .status-pill.err,
+:root[data-theme="jahreszeiten"] .status-pill.err {
 background: rgba(225, 29, 72, 0.1);
 }
 
 :root[data-theme="lavendel"] .donut-center strong.lvl-warn,
 :root[data-theme="zitrone"] .donut-center strong.lvl-warn,
 :root[data-theme="marmor"] .donut-center strong.lvl-warn,
-:root[data-theme="tropen"] .donut-center strong.lvl-warn {
+:root[data-theme="tropen"] .donut-center strong.lvl-warn,
+:root[data-theme="jahreszeit"] .donut-center strong.lvl-warn,
+:root[data-theme="jahreszeiten"] .donut-center strong.lvl-warn {
 color: #a16207;
 }
 
 :root[data-theme="lavendel"] .theme-card.on,
 :root[data-theme="zitrone"] .theme-card.on,
 :root[data-theme="marmor"] .theme-card.on,
-:root[data-theme="tropen"] .theme-card.on {
+:root[data-theme="tropen"] .theme-card.on,
+:root[data-theme="jahreszeit"] .theme-card.on,
+:root[data-theme="jahreszeiten"] .theme-card.on {
 box-shadow:
     inset 0 0 0 2px rgba(var(--accent-rgb), 0.9),
     0 8px 22px rgba(var(--shadow-rgb), 0.18);
@@ -172,7 +210,8 @@ box-shadow:
 
 /* ---------- Gemeinsam: dunkle Glas-Designs – Ordner-Kacheln dichter ---------- */
 
-:root[data-theme="kintsugi"] .folder {
+:root[data-theme="kintsugi"] .folder,
+:root[data-theme="gluehwurm"] .folder {
 background:
     var(--lg-fill),
     rgba(var(--surface-rgb), 0.78);
@@ -220,7 +259,31 @@ background:
 :root[data-theme="kintsugi"] .area-card strong,
 :root[data-theme="kintsugi"] .modal h3,
 :root[data-theme="kintsugi"] .theme-meta strong,
-:root[data-theme="kintsugi"] .design-tile-text strong {
+:root[data-theme="kintsugi"] .design-tile-text strong,
+:root[data-theme="jahreszeit"] .topbar-title h1,
+:root[data-theme="jahreszeit"] .auth-card h1,
+:root[data-theme="jahreszeit"] .splash h1,
+:root[data-theme="jahreszeit"] .hero-big,
+:root[data-theme="jahreszeit"] .area-card strong,
+:root[data-theme="jahreszeit"] .modal h3,
+:root[data-theme="jahreszeit"] .theme-meta strong,
+:root[data-theme="jahreszeit"] .design-tile-text strong,
+:root[data-theme="jahreszeiten"] .topbar-title h1,
+:root[data-theme="jahreszeiten"] .auth-card h1,
+:root[data-theme="jahreszeiten"] .splash h1,
+:root[data-theme="jahreszeiten"] .hero-big,
+:root[data-theme="jahreszeiten"] .area-card strong,
+:root[data-theme="jahreszeiten"] .modal h3,
+:root[data-theme="jahreszeiten"] .theme-meta strong,
+:root[data-theme="jahreszeiten"] .design-tile-text strong,
+:root[data-theme="gluehwurm"] .topbar-title h1,
+:root[data-theme="gluehwurm"] .auth-card h1,
+:root[data-theme="gluehwurm"] .splash h1,
+:root[data-theme="gluehwurm"] .hero-big,
+:root[data-theme="gluehwurm"] .area-card strong,
+:root[data-theme="gluehwurm"] .modal h3,
+:root[data-theme="gluehwurm"] .theme-meta strong,
+:root[data-theme="gluehwurm"] .design-tile-text strong {
 font-family: var(--display, inherit);
   font-weight: var(--display-weight, 700);
   font-style: var(--display-style, normal);
@@ -237,7 +300,13 @@ font-family: var(--display, inherit);
 :root[data-theme="tropen"] .section-title,
 :root[data-theme="tropen"] .topbar-title .eyebrow,
 :root[data-theme="kintsugi"] .section-title,
-:root[data-theme="kintsugi"] .topbar-title .eyebrow {
+:root[data-theme="kintsugi"] .topbar-title .eyebrow,
+:root[data-theme="jahreszeit"] .section-title,
+:root[data-theme="jahreszeit"] .topbar-title .eyebrow,
+:root[data-theme="jahreszeiten"] .section-title,
+:root[data-theme="jahreszeiten"] .topbar-title .eyebrow,
+:root[data-theme="gluehwurm"] .section-title,
+:root[data-theme="gluehwurm"] .topbar-title .eyebrow {
 font-family: var(--label, inherit);
   letter-spacing: var(--label-spacing, 0.08em);
 }
@@ -249,7 +318,10 @@ font-family: var(--label, inherit);
 :root[data-theme="zitrone"] .section-title > span:first-child::before,
 :root[data-theme="marmor"] .section-title > span:first-child::before,
 :root[data-theme="tropen"] .section-title > span:first-child::before,
-:root[data-theme="kintsugi"] .section-title > span:first-child::before {
+:root[data-theme="kintsugi"] .section-title > span:first-child::before,
+:root[data-theme="jahreszeit"] .section-title > span:first-child::before,
+:root[data-theme="jahreszeiten"] .section-title > span:first-child::before,
+:root[data-theme="gluehwurm"] .section-title > span:first-child::before {
 content: "";
   display: inline-block;
   width: 11px;
@@ -1444,6 +1516,445 @@ content: "";
 
 
 /* =========================================================================
+   Jahreszeit (hell): Ein Hof mit Apfelbaum – verwandelt sich mit dem Jahr
+   ========================================================================= */
+
+:root[data-theme="jahreszeit"] {
+  color-scheme: light;
+  --bg: #eef3f7;
+  --bg-rgb: 238, 243, 247;
+  --surface-rgb: 255, 255, 255;
+  --scrim-rgb: 30, 40, 50;
+  --tint-rgb: 40, 55, 70;
+  --shadow-rgb: 50, 70, 90;
+  --shadow-k: 0.3;
+  --text: #1f2a33;
+  --muted: #4f5e6a;
+  --faint: #7f8c96;
+  --glow-rgb: 63, 106, 166;
+  --accent-rgb: 63, 106, 166;
+  --accent2-rgb: 63, 143, 74;
+  --accent3-rgb: 224, 138, 18;
+  --violet: #3f6aa6;
+  --blue: #3f6aa6;
+  --cyan: #3f8f4a;
+  --pink: #b84a7a;
+  --green: #2f7a45;
+  --red: #c4303f;
+  --amber: #9a5a0a;
+  --grad: linear-gradient(135deg, rgba(var(--accent-rgb), 0.85) 0%, rgb(var(--accent-rgb)) 100%);
+  --grad-text: linear-gradient(100deg, #1f2a33 0%, rgb(var(--accent-rgb)) 100%);
+  --on-accent: #ffffff;
+  --tab-active: #1f2a33;
+  --inset-bg: rgba(40, 55, 70, 0.05);
+  --glass-border: rgba(40, 55, 70, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.5);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --aurora-top: #eef3f7;
+  --blob-opacity: 0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --area-archiv: linear-gradient(150deg, #8fb4e0 0%, #5a84bf 55%, #3e6299 100%);
+  --area-privat: linear-gradient(150deg, #d65a62 0%, #b23a46 55%, #8a2432 100%);
+  --area-claude: linear-gradient(110deg, #5e9a7a 0%, #3f7a5e 55%, #2c5a46 100%);
+  --lg-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 60%, rgba(255, 255, 255, 0.73) 100%);
+  --lg-blur: blur(22px) saturate(130%);
+  --lg-shadow: inset 0 1.5px 0.5px -0.5px #fff, inset 0 0 0 0.5px rgba(40, 55, 70, 0.1), 0 10px 26px rgba(50, 70, 90, 0.1), 0 1px 3px rgba(50, 70, 90, 0.08);
+  --lg-rim: linear-gradient(140deg, #fff 0%, rgba(255, 255, 255, 0.4) 35%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.4) 80%, #fff 100%);
+  --display: "Avenir Next", "Nunito", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-style: normal;
+  --display-spacing: -0.01em;
+  --display-case: none;
+  --label: "Avenir Next", system-ui, sans-serif;
+  --label-spacing: 0.12em;
+}
+
+/* Ein Ort: der Hof mit Apfelbaum und Chalet zeichnet SeasonScene.tsx – die alten Szenen-Ebenen bleiben leer */
+:root[data-theme="jahreszeit"] .aurora {
+  background: var(--bg);
+}
+
+:root[data-theme="jahreszeit"] .aurora::before,
+:root[data-theme="jahreszeit"] .aurora::after,
+:root[data-theme="jahreszeit"] .aurora > i,
+:root[data-theme="jahreszeit"] .aurora > b {
+  display: none;
+}
+
+:root[data-theme="jahreszeit"][data-season="fruehling"] {
+  --accent-rgb: 63, 143, 74;
+  --glow-rgb: 63, 143, 74;
+  --violet: #3f8f4a;
+  --blue: #3f8f4a;
+  --area-archiv: linear-gradient(150deg, #86c96f 0%, #4f9a4a 55%, #3a7a3c 100%);
+  --area-privat: linear-gradient(150deg, #f6a8c8 0%, #e07aa2 55%, #c95a86 100%);
+  --area-claude: linear-gradient(110deg, #f9d65a 0%, #f2b52a 55%, #e49a1c 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(288 12 12)'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f7c531' stroke='none'/%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(288 12 12)'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeit"][data-season="sommer"] {
+  --accent-rgb: 42, 116, 184;
+  --glow-rgb: 42, 116, 184;
+  --violet: #2a74b8;
+  --blue: #2a74b8;
+  --area-archiv: linear-gradient(150deg, #62b6ea 0%, #3a8ccc 55%, #2a6aa8 100%);
+  --area-privat: linear-gradient(150deg, #f58a6e 0%, #e2563e 55%, #c43e2a 100%);
+  --area-claude: linear-gradient(110deg, #f8c440 0%, #f2a51c 55%, #e08a12 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(0 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(90 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(135 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(180 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(225 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(270 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(315 12 12)'/%3E%3Ccircle cx='12' cy='12' r='5.4' fill='%23f5a524'/%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(0 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(90 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(135 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(180 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(225 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(270 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(315 12 12)'/%3E%3Ccircle cx='12' cy='12' r='5.4' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeit"][data-season="herbst"] {
+  --accent-rgb: 184, 71, 31;
+  --glow-rgb: 184, 71, 31;
+  --violet: #b8471f;
+  --blue: #b8471f;
+  --area-archiv: linear-gradient(150deg, #a3a84a 0%, #7a8530 55%, #5a6424 100%);
+  --area-privat: linear-gradient(150deg, #e46a36 0%, #c8481f 55%, #9e3218 100%);
+  --area-claude: linear-gradient(110deg, #f2b04a 0%, #e08a2a 55%, #c06a14 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d8572a' d='M12 1.5l2 4.6 3.4-1.6-.6 4.4 4.6-.4-2.6 3.4 2.8 2.4-4.8.8.6 3.4-4.6-2-.8 5.5-.8-5.5-4.6 2 .6-3.4-4.8-.8 2.8-2.4L2.6 8.5l4.6.4-.6-4.4L10 6.1z'/%3E%3Cpath d='M12 12v10' stroke='%238a3a1a' stroke-width='1.2'/%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 1.5l2 4.6 3.4-1.6-.6 4.4 4.6-.4-2.6 3.4 2.8 2.4-4.8.8.6 3.4-4.6-2-.8 5.5-.8-5.5-4.6 2 .6-3.4-4.8-.8 2.8-2.4L2.6 8.5l4.6.4-.6-4.4L10 6.1z'/%3E%3Cpath d='M12 12v10' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeit"][data-season="winter"] {
+  --accent-rgb: 63, 106, 166;
+  --glow-rgb: 63, 106, 166;
+  --violet: #3f6aa6;
+  --blue: #3f6aa6;
+  --area-archiv: linear-gradient(150deg, #8fb4e0 0%, #5a84bf 55%, #3e6299 100%);
+  --area-privat: linear-gradient(150deg, #d65a62 0%, #b23a46 55%, #8a2432 100%);
+  --area-claude: linear-gradient(110deg, #5e9a7a 0%, #3f7a5e 55%, #2c5a46 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a8ac6' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='rotate(0 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(60 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(120 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='rotate(0 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(60 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(120 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeit"] .section-title > span:first-child::before {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  background-image: var(--sz-mark);
+}
+
+/* Bereiche: Zeichen der Jahreszeit dreht sich langsam */
+:root[data-theme="jahreszeit"] .area-card::after {
+  right: 14px;
+  top: 12px;
+  width: 46px;
+  height: 46px;
+  background: var(--sz-card) center / contain no-repeat;
+  opacity: 0.4;
+  animation: szTurn 24s linear infinite;
+  animation-delay: calc(var(--i, 0) * -7s);
+}
+
+:root[data-theme="jahreszeit"] .area-card.claude::after {
+  top: 50%;
+  margin-top: -23px;
+}
+
+@keyframes szTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:root[data-theme="jahreszeit"] .btn.primary,
+:root[data-theme="jahreszeit"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 22px rgba(var(--accent-rgb), 0.32);
+}
+
+:root[data-theme="jahreszeit"] .tab-indicator {
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.26);
+}
+
+
+/* =========================================================================
+   Jahreszeiten (hell): Vier Szenen: Tulpenfeld, Badesee, Herbstwald, Bergdorf
+   ========================================================================= */
+
+:root[data-theme="jahreszeiten"] {
+  color-scheme: light;
+  --bg: #eef3f7;
+  --bg-rgb: 238, 243, 247;
+  --surface-rgb: 255, 255, 255;
+  --scrim-rgb: 30, 40, 50;
+  --tint-rgb: 40, 55, 70;
+  --shadow-rgb: 50, 70, 90;
+  --shadow-k: 0.3;
+  --text: #1f2a33;
+  --muted: #4f5e6a;
+  --faint: #7f8c96;
+  --glow-rgb: 63, 106, 166;
+  --accent-rgb: 63, 106, 166;
+  --accent2-rgb: 63, 143, 74;
+  --accent3-rgb: 224, 138, 18;
+  --violet: #3f6aa6;
+  --blue: #3f6aa6;
+  --cyan: #3f8f4a;
+  --pink: #b84a7a;
+  --green: #2f7a45;
+  --red: #c4303f;
+  --amber: #9a5a0a;
+  --grad: linear-gradient(135deg, rgba(var(--accent-rgb), 0.85) 0%, rgb(var(--accent-rgb)) 100%);
+  --grad-text: linear-gradient(100deg, #1f2a33 0%, rgb(var(--accent-rgb)) 100%);
+  --on-accent: #ffffff;
+  --tab-active: #1f2a33;
+  --inset-bg: rgba(40, 55, 70, 0.05);
+  --glass-border: rgba(40, 55, 70, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.5);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --aurora-top: #eef3f7;
+  --blob-opacity: 0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --area-archiv: linear-gradient(150deg, #8fb4e0 0%, #5a84bf 55%, #3e6299 100%);
+  --area-privat: linear-gradient(150deg, #d65a62 0%, #b23a46 55%, #8a2432 100%);
+  --area-claude: linear-gradient(110deg, #5e9a7a 0%, #3f7a5e 55%, #2c5a46 100%);
+  --lg-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 60%, rgba(255, 255, 255, 0.73) 100%);
+  --lg-blur: blur(22px) saturate(130%);
+  --lg-shadow: inset 0 1.5px 0.5px -0.5px #fff, inset 0 0 0 0.5px rgba(40, 55, 70, 0.1), 0 10px 26px rgba(50, 70, 90, 0.1), 0 1px 3px rgba(50, 70, 90, 0.08);
+  --lg-rim: linear-gradient(140deg, #fff 0%, rgba(255, 255, 255, 0.4) 35%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.4) 80%, #fff 100%);
+  --display: "Avenir Next", "Nunito", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-style: normal;
+  --display-spacing: -0.01em;
+  --display-case: none;
+  --label: "Avenir Next", system-ui, sans-serif;
+  --label-spacing: 0.12em;
+}
+
+/* Vier Szenen: je Jahreszeit eine eigene Landschaft (SeasonScene.tsx) – die alten Szenen-Ebenen bleiben leer */
+:root[data-theme="jahreszeiten"] .aurora {
+  background: var(--bg);
+}
+
+:root[data-theme="jahreszeiten"] .aurora::before,
+:root[data-theme="jahreszeiten"] .aurora::after,
+:root[data-theme="jahreszeiten"] .aurora > i,
+:root[data-theme="jahreszeiten"] .aurora > b {
+  display: none;
+}
+
+:root[data-theme="jahreszeiten"][data-season="fruehling"] {
+  --accent-rgb: 63, 143, 74;
+  --glow-rgb: 63, 143, 74;
+  --violet: #3f8f4a;
+  --blue: #3f8f4a;
+  --area-archiv: linear-gradient(150deg, #86c96f 0%, #4f9a4a 55%, #3a7a3c 100%);
+  --area-privat: linear-gradient(150deg, #f6a8c8 0%, #e07aa2 55%, #c95a86 100%);
+  --area-claude: linear-gradient(110deg, #f9d65a 0%, #f2b52a 55%, #e49a1c 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23f49ac0' transform='rotate(288 12 12)'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f7c531' stroke='none'/%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='%23ffffff' transform='rotate(288 12 12)'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeiten"][data-season="sommer"] {
+  --accent-rgb: 42, 116, 184;
+  --glow-rgb: 42, 116, 184;
+  --violet: #2a74b8;
+  --blue: #2a74b8;
+  --area-archiv: linear-gradient(150deg, #62b6ea 0%, #3a8ccc 55%, #2a6aa8 100%);
+  --area-privat: linear-gradient(150deg, #f58a6e 0%, #e2563e 55%, #c43e2a 100%);
+  --area-claude: linear-gradient(110deg, #f8c440 0%, #f2a51c 55%, #e08a12 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(0 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(90 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(135 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(180 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(225 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(270 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23f5a524' stroke-width='2' stroke-linecap='round' transform='rotate(315 12 12)'/%3E%3Ccircle cx='12' cy='12' r='5.4' fill='%23f5a524'/%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(0 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(90 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(135 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(180 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(225 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(270 12 12)'/%3E%3Cpath d='M12 1.5v4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' transform='rotate(315 12 12)'/%3E%3Ccircle cx='12' cy='12' r='5.4' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeiten"][data-season="herbst"] {
+  --accent-rgb: 184, 71, 31;
+  --glow-rgb: 184, 71, 31;
+  --violet: #b8471f;
+  --blue: #b8471f;
+  --area-archiv: linear-gradient(150deg, #a3a84a 0%, #7a8530 55%, #5a6424 100%);
+  --area-privat: linear-gradient(150deg, #e46a36 0%, #c8481f 55%, #9e3218 100%);
+  --area-claude: linear-gradient(110deg, #f2b04a 0%, #e08a2a 55%, #c06a14 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d8572a' d='M12 1.5l2 4.6 3.4-1.6-.6 4.4 4.6-.4-2.6 3.4 2.8 2.4-4.8.8.6 3.4-4.6-2-.8 5.5-.8-5.5-4.6 2 .6-3.4-4.8-.8 2.8-2.4L2.6 8.5l4.6.4-.6-4.4L10 6.1z'/%3E%3Cpath d='M12 12v10' stroke='%238a3a1a' stroke-width='1.2'/%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 1.5l2 4.6 3.4-1.6-.6 4.4 4.6-.4-2.6 3.4 2.8 2.4-4.8.8.6 3.4-4.6-2-.8 5.5-.8-5.5-4.6 2 .6-3.4-4.8-.8 2.8-2.4L2.6 8.5l4.6.4-.6-4.4L10 6.1z'/%3E%3Cpath d='M12 12v10' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeiten"][data-season="winter"] {
+  --accent-rgb: 63, 106, 166;
+  --glow-rgb: 63, 106, 166;
+  --violet: #3f6aa6;
+  --blue: #3f6aa6;
+  --area-archiv: linear-gradient(150deg, #8fb4e0 0%, #5a84bf 55%, #3e6299 100%);
+  --area-privat: linear-gradient(150deg, #d65a62 0%, #b23a46 55%, #8a2432 100%);
+  --area-claude: linear-gradient(110deg, #5e9a7a 0%, #3f7a5e 55%, #2c5a46 100%);
+  --sz-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a8ac6' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='rotate(0 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(60 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(120 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --sz-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='rotate(0 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(60 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3Cg transform='rotate(120 12 12)'%3E%3Cpath d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-theme="jahreszeiten"] .section-title > span:first-child::before {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  background-image: var(--sz-mark);
+}
+
+/* Bereiche: Zeichen der Jahreszeit dreht sich langsam */
+:root[data-theme="jahreszeiten"] .area-card::after {
+  right: 14px;
+  top: 12px;
+  width: 46px;
+  height: 46px;
+  background: var(--sz-card) center / contain no-repeat;
+  opacity: 0.4;
+  animation: szTurn 24s linear infinite;
+  animation-delay: calc(var(--i, 0) * -7s);
+}
+
+:root[data-theme="jahreszeiten"] .area-card.claude::after {
+  top: 50%;
+  margin-top: -23px;
+}
+
+@keyframes szTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:root[data-theme="jahreszeiten"] .btn.primary,
+:root[data-theme="jahreszeiten"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 22px rgba(var(--accent-rgb), 0.32);
+}
+
+:root[data-theme="jahreszeiten"] .tab-indicator {
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.26);
+}
+
+
+/* =========================================================================
+   Glühwürmchen (dunkel): Derselbe Hof in einer Sommernacht
+   ========================================================================= */
+
+:root[data-theme="gluehwurm"] {
+  color-scheme: dark;
+  --bg: #0b1328;
+  --bg-rgb: 11, 19, 40;
+  --surface-rgb: 20, 30, 52;
+  --scrim-rgb: 2, 4, 10;
+  --tint-rgb: 220, 232, 255;
+  --shadow-rgb: 0, 0, 0;
+  --shadow-k: 1;
+  --text: #eef2fb;
+  --muted: #a9b6cf;
+  --faint: #76839c;
+  --glow-rgb: 216, 242, 122;
+  --accent-rgb: 216, 242, 122;
+  --accent2-rgb: 127, 182, 232;
+  --accent3-rgb: 242, 196, 106;
+  --violet: #d8f27a;
+  --blue: #d8f27a;
+  --cyan: #7fb6e8;
+  --pink: #ff9ec4;
+  --green: #7ee0a0;
+  --red: #ff8a8a;
+  --amber: #ffd27a;
+  --grad: linear-gradient(135deg, #e8ff9a 0%, #b6e05a 100%);
+  --grad-text: linear-gradient(100deg, #eef2fb 0%, #d8f27a 100%);
+  --on-accent: #16220a;
+  --tab-active: #e8ff9a;
+  --inset-bg: rgba(220, 232, 255, 0.08);
+  --glass-border: rgba(220, 232, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --grain-opacity: 0;
+  --seg-glow: none;
+  --aurora-top: #0b1328;
+  --blob-opacity: 0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --area-archiv: linear-gradient(150deg, #2f4f8f 0%, #22396b 55%, #172a52 100%);
+  --area-privat: linear-gradient(150deg, #2f6b5a 0%, #1f5246 55%, #153a32 100%);
+  --area-claude: linear-gradient(110deg, #5a3f8a 0%, #43306b 55%, #2e2150 100%);
+  --lg-fill: linear-gradient(168deg, rgba(20, 30, 52, 0.62) 0%, rgba(20, 30, 52, 0.48) 60%, rgba(20, 30, 52, 0.56) 100%);
+  --lg-blur: blur(22px) saturate(150%);
+  --lg-shadow: inset 0 1px 0 rgba(200, 220, 255, 0.16), inset 0 0 0 0.5px rgba(200, 220, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --lg-rim: linear-gradient(140deg, rgba(200, 220, 255, 0.5) 0%, rgba(200, 220, 255, 0.08) 30%, rgba(200, 220, 255, 0) 55%, rgba(200, 220, 255, 0.06) 75%, rgba(200, 220, 255, 0.32) 100%);
+  --display: "Avenir Next", "Nunito", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-style: normal;
+  --display-spacing: -0.01em;
+  --display-case: none;
+  --label: "Avenir Next", system-ui, sans-serif;
+  --label-spacing: 0.12em;
+}
+
+/* Nacht am Hof: Mond, Sterne und Glühwürmchen zeichnet SeasonScene.tsx – die alten Szenen-Ebenen bleiben leer */
+:root[data-theme="gluehwurm"] .aurora {
+  background: var(--bg);
+}
+
+:root[data-theme="gluehwurm"] .aurora::before,
+:root[data-theme="gluehwurm"] .aurora::after,
+:root[data-theme="gluehwurm"] .aurora > i,
+:root[data-theme="gluehwurm"] .aurora > b {
+  display: none;
+}
+
+:root[data-theme="gluehwurm"] .section-title > span:first-child::before {
+  width: 9px;
+  height: 9px;
+  vertical-align: 0;
+  border-radius: 50%;
+  background: #e8ff8a;
+  box-shadow: 0 0 6px 2px rgba(220, 255, 120, 0.6);
+  animation: gwBlink 3s ease-in-out infinite;
+}
+
+/* Bereiche: ein Glühwürmchen schwebt über jeder Karte */
+:root[data-theme="gluehwurm"] .area-card::after {
+  right: 22px;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0ff9a;
+  box-shadow: 0 0 8px 3px rgba(220, 255, 120, 0.7), 0 0 22px 10px rgba(200, 255, 100, 0.22);
+  animation: gwFloat 7s ease-in-out infinite alternate, gwBlink 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -2.3s);
+}
+
+@keyframes gwFloat {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-26px, 14px);
+  }
+  100% {
+    transform: translate(-8px, 30px);
+  }
+}
+
+@keyframes gwBlink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+:root[data-theme="gluehwurm"] .btn.primary,
+:root[data-theme="gluehwurm"] .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 24px rgba(200, 255, 100, 0.25);
+}
+
+
+/* =========================================================================
    Speicher-Diagramme der neueren Designs (Formen in src/components/NeuDonuts.tsx)
    ========================================================================= */
 
@@ -1729,7 +2240,16 @@ content: "";
 :root.still-bg[data-theme="tropen"] .section-title > span:first-child::before,
 :root.still-bg[data-theme="kintsugi"] .area-card::after,
 :root.still-bg[data-theme="kintsugi"] .area-card::before,
-:root.still-bg[data-theme="kintsugi"] .section-title > span:first-child::before {
+:root.still-bg[data-theme="kintsugi"] .section-title > span:first-child::before,
+:root.still-bg[data-theme="jahreszeit"] .area-card::after,
+:root.still-bg[data-theme="jahreszeit"] .area-card::before,
+:root.still-bg[data-theme="jahreszeit"] .section-title > span:first-child::before,
+:root.still-bg[data-theme="jahreszeiten"] .area-card::after,
+:root.still-bg[data-theme="jahreszeiten"] .area-card::before,
+:root.still-bg[data-theme="jahreszeiten"] .section-title > span:first-child::before,
+:root.still-bg[data-theme="gluehwurm"] .area-card::after,
+:root.still-bg[data-theme="gluehwurm"] .area-card::before,
+:root.still-bg[data-theme="gluehwurm"] .section-title > span:first-child::before {
 animation: none;
 }
 
@@ -1762,6 +2282,24 @@ animation: none;
 :root.still-bg[data-theme="kintsugi"] .aurora b::before,
 :root.still-bg[data-theme="kintsugi"] .aurora b::after,
 :root.still-bg[data-theme="kintsugi"] .aurora i::before,
-:root.still-bg[data-theme="kintsugi"] .aurora i::after {
+:root.still-bg[data-theme="kintsugi"] .aurora i::after,
+:root.still-bg[data-theme="jahreszeit"] .aurora i,
+:root.still-bg[data-theme="jahreszeit"] .aurora b,
+:root.still-bg[data-theme="jahreszeit"] .aurora b::before,
+:root.still-bg[data-theme="jahreszeit"] .aurora b::after,
+:root.still-bg[data-theme="jahreszeit"] .aurora i::before,
+:root.still-bg[data-theme="jahreszeit"] .aurora i::after,
+:root.still-bg[data-theme="jahreszeiten"] .aurora i,
+:root.still-bg[data-theme="jahreszeiten"] .aurora b,
+:root.still-bg[data-theme="jahreszeiten"] .aurora b::before,
+:root.still-bg[data-theme="jahreszeiten"] .aurora b::after,
+:root.still-bg[data-theme="jahreszeiten"] .aurora i::before,
+:root.still-bg[data-theme="jahreszeiten"] .aurora i::after,
+:root.still-bg[data-theme="gluehwurm"] .aurora i,
+:root.still-bg[data-theme="gluehwurm"] .aurora b,
+:root.still-bg[data-theme="gluehwurm"] .aurora b::before,
+:root.still-bg[data-theme="gluehwurm"] .aurora b::after,
+:root.still-bg[data-theme="gluehwurm"] .aurora i::before,
+:root.still-bg[data-theme="gluehwurm"] .aurora i::after {
 animation-play-state: paused;
 }

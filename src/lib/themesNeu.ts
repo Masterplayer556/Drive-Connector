@@ -1,7 +1,7 @@
 // Neuere Designs (Lavendel, Zitrone, Marmor, Tropen, Kintsugi) – erzeugt mit scripts/designs/neu.py (nicht von Hand ändern).
 import type { ThemeInfo } from "./theme";
 
-export type NeuThemeId = "lavendel" | "zitrone" | "marmor" | "tropen" | "kintsugi";
+export type NeuThemeId = "lavendel" | "zitrone" | "marmor" | "tropen" | "kintsugi" | "jahreszeit" | "jahreszeiten" | "gluehwurm";
 
 /** Speicher-Ring der Vorschau (gleich wie in theme.ts) */
 const ring = (track: string) =>
@@ -111,6 +111,69 @@ export const THEMES_NEU: ThemeInfo[] = [
       areas: ["linear-gradient(160deg,#3a4a7a,#2b3a67 50%,#1a2340)", "linear-gradient(160deg,#6f9080,#5f7f6e 50%,#3a5446)"],
       areaShadow: "inset 0 0 0 1px rgba(212,168,75,.3), 0 4px 10px rgba(0,0,0,.4)",
       radius: 6,
+    },
+  },
+  {
+    id: "jahreszeit",
+    pair: "gluehwurm",
+    name: "Jahreszeit",
+    description: "Ein Hof mit Apfelbaum – verwandelt sich mit dem Jahr",
+    light: true,
+    themeColor: "#eef3f7",
+    preview: {
+      bg: "linear-gradient(180deg,#b7cfe6,#e3ecf5 55%,#f7f9fc)",
+      blobs: ["transparent", "transparent", "transparent"],
+      overlay: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23eef3f9' d='M0 70 L30 44 50 58 90 26 130 56 160 36 200 54 V80 H0Z'/%3E%3Cpath fill='%23fff' d='M90 26l9 9-5 0-4 4-3-4-6 1z M160 36l8 8-6 0-2 3-3-3-5 0z'/%3E%3Cpath fill='%23edf2f8' d='M0 80 q60 -14 120 -4 t80 -2 V120 H0Z'/%3E%3Crect x='128' y='74' width='30' height='16' fill='%23a8693d'/%3E%3Cpath d='M124 76l19-12 19 12z' fill='%23fbfdff'/%3E%3Crect x='133' y='78' width='6' height='6' fill='%23ffd37a'/%3E%3Crect x='147' y='78' width='6' height='6' fill='%23ffd37a'/%3E%3Cpath fill='%23f8fafd' d='M0 98 q80 -14 200 -4 V120 H0Z'/%3E%3Cpath d='M40 112c2-10-1-18 2-28' stroke='%236d4b33' stroke-width='4' fill='none'/%3E%3Cpath d='M42 86l-12-14M42 84l12-16M41 80l1-16' stroke='%236d4b33' stroke-width='2' fill='none'/%3E%3Cpath d='M30 72l-2-2M54 68l2-2' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E\") center bottom / 100% 70% no-repeat",
+      title: "linear-gradient(100deg,#1f2a33,#3f6aa6)",
+      card: "linear-gradient(168deg,rgba(255,255,255,.86),rgba(255,255,255,.66))",
+      cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(50,70,90,.12)",
+      ring: ring("rgba(40,55,70,.1)"),
+      line: "rgba(40,55,70,.2)",
+      areas: ["linear-gradient(150deg,#8fb4e0,#5a84bf 55%,#3e6299)", "linear-gradient(150deg,#d65a62,#b23a46 55%,#8a2432)"],
+      areaShadow: "0 4px 10px rgba(50,70,90,.2)",
+      radius: 10,
+    },
+  },
+  {
+    id: "jahreszeiten",
+    pair: "gluehwurm",
+    name: "Jahreszeiten",
+    description: "Vier Szenen: Tulpenfeld, Badesee, Herbstwald, Bergdorf",
+    light: true,
+    themeColor: "#eef3f7",
+    preview: {
+      bg: "linear-gradient(180deg,#bfe0f7,#e8f1f8 55%,#f7f9fc)",
+      blobs: ["transparent", "transparent", "transparent"],
+      overlay: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23b9dc9c' d='M0 70 q25 -14 50 -4 V120 H0Z'/%3E%3Cpath fill='%238cc76f' d='M0 92 q25 -10 50 0 V120 H0Z'/%3E%3Ccircle cx='25' cy='74' r='9' fill='%23f49ac0'/%3E%3Cpath d='M25 83v12' stroke='%236d4b33' stroke-width='2'/%3E%3Cpath fill='%2397c675' d='M50 70 q25 -14 50 -4 V120 H50Z'/%3E%3Cpath fill='%236cab4e' d='M50 92 q25 -10 50 0 V120 H50Z'/%3E%3Ccircle cx='75' cy='74' r='9' fill='%23f5b82a'/%3E%3Cpath d='M75 83v12' stroke='%236d4b33' stroke-width='2'/%3E%3Cpath fill='%23d9bd78' d='M100 70 q25 -14 50 -4 V120 H100Z'/%3E%3Cpath fill='%23c2914b' d='M100 92 q25 -10 50 0 V120 H100Z'/%3E%3Ccircle cx='125' cy='74' r='9' fill='%23d8572a'/%3E%3Cpath d='M125 83v12' stroke='%236d4b33' stroke-width='2'/%3E%3Cpath fill='%23f5f8fc' d='M150 70 q25 -14 50 -4 V120 H150Z'/%3E%3Cpath fill='%23e4ecf5' d='M150 92 q25 -10 50 0 V120 H150Z'/%3E%3Ccircle cx='175' cy='74' r='9' fill='%235a8ac6'/%3E%3Cpath d='M175 83v12' stroke='%236d4b33' stroke-width='2'/%3E%3C/svg%3E\") center bottom / 100% 70% no-repeat",
+      title: "linear-gradient(100deg,#1f2a33,#3f8f4a)",
+      card: "linear-gradient(168deg,rgba(255,255,255,.86),rgba(255,255,255,.66))",
+      cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(50,70,90,.12)",
+      ring: ring("rgba(40,55,70,.1)"),
+      line: "rgba(40,55,70,.2)",
+      areas: ["linear-gradient(150deg,#86c96f,#4f9a4a 55%,#3a7a3c)", "linear-gradient(150deg,#e46a36,#c8481f 55%,#9e3218)"],
+      areaShadow: "0 4px 10px rgba(50,70,90,.2)",
+      radius: 10,
+    },
+  },
+  {
+    id: "gluehwurm",
+    pair: "jahreszeit",
+    name: "Glühwürmchen",
+    description: "Derselbe Hof in einer Sommernacht",
+    light: false,
+    themeColor: "#0b1328",
+    preview: {
+      bg: "radial-gradient(30% 22% at 80% 12%,rgba(255,250,220,.5),rgba(255,250,220,0) 70%),linear-gradient(180deg,#070d22,#13224a 60%,#1d3550)",
+      blobs: ["transparent", "transparent", "transparent"],
+      overlay: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%232a3658' d='M0 70 L30 44 50 58 90 26 130 56 160 36 200 54 V80 H0Z'/%3E%3Cpath fill='%231d3a3a' d='M0 80 q60 -14 120 -4 t80 -2 V120 H0Z'/%3E%3Crect x='128' y='74' width='30' height='16' fill='%23a8693d'/%3E%3Cpath d='M124 76l19-12 19 12z' fill='%235d3b2b'/%3E%3Crect x='133' y='78' width='6' height='6' fill='%23ffd37a'/%3E%3Crect x='147' y='78' width='6' height='6' fill='%23ffd37a'/%3E%3Cpath fill='%23132a29' d='M0 98 q80 -14 200 -4 V120 H0Z'/%3E%3Cpath d='M40 112c2-10-1-18 2-28' stroke='%231d1a16' stroke-width='4' fill='none'/%3E%3Ccircle cx='40' cy='76' r='18' fill='%231a3a2c'/%3E%3Ccircle cx='30' cy='92' r='1.6' fill='%23e8ff8a'/%3E%3Ccircle cx='70' cy='84' r='1.6' fill='%23e8ff8a'/%3E%3Ccircle cx='120' cy='100' r='1.6' fill='%23e8ff8a'/%3E%3Ccircle cx='160' cy='90' r='1.6' fill='%23e8ff8a'/%3E%3Ccircle cx='182' cy='104' r='1.6' fill='%23e8ff8a'/%3E%3Ccircle cx='96' cy='108' r='1.6' fill='%23e8ff8a'/%3E%3C/svg%3E\") center bottom / 100% 70% no-repeat",
+      title: "linear-gradient(100deg,#eef2fb,#d8f27a)",
+      card: "rgba(20,30,52,.82)",
+      cardShadow: "inset 0 0 0 1px rgba(200,220,255,.14), 0 4px 12px rgba(0,0,0,.5)",
+      ring: ring("rgba(220,232,255,.1)"),
+      line: "rgba(220,232,255,.25)",
+      areas: ["linear-gradient(150deg,#2f4f8f,#22396b 55%,#172a52)", "linear-gradient(150deg,#2f6b5a,#1f5246 55%,#153a32)"],
+      areaShadow: "inset 0 0 0 1px rgba(200,220,255,.12), 0 4px 10px rgba(0,0,0,.4)",
+      radius: 10,
     },
   },
 ];

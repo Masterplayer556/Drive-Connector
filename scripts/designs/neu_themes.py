@@ -1002,3 +1002,204 @@ $R .tabbar {
         track="rgba(240,228,200,.1)", line="rgba(240,228,200,.25)", areas=["linear-gradient(160deg,#3a4a7a,#2b3a67 50%,#1a2340)", "linear-gradient(160deg,#6f9080,#5f7f6e 50%,#3a5446)"],
         areaShadow="inset 0 0 0 1px rgba(212,168,75,.3), 0 4px 10px rgba(0,0,0,.4)", radius=6),
 )
+
+
+# ============================================================================================ JAHRESZEITEN
+# Die Szene selbst zeichnet src/components/SeasonScene.tsx (Bewegung in src/seasons.css).
+# Hier: Farben, Karten und Merkzeichen – je Jahreszeit über :root[data-season="…"].
+
+SZ_SEASONS = dict(
+    fruehling=dict(accent="#3f8f4a", archiv="linear-gradient(150deg, #86c96f 0%, #4f9a4a 55%, #3a7a3c 100%)",
+                   privat="linear-gradient(150deg, #f6a8c8 0%, #e07aa2 55%, #c95a86 100%)", claude="linear-gradient(110deg, #f9d65a 0%, #f2b52a 55%, #e49a1c 100%)"),
+    sommer=dict(accent="#2a74b8", archiv="linear-gradient(150deg, #62b6ea 0%, #3a8ccc 55%, #2a6aa8 100%)",
+                privat="linear-gradient(150deg, #f58a6e 0%, #e2563e 55%, #c43e2a 100%)", claude="linear-gradient(110deg, #f8c440 0%, #f2a51c 55%, #e08a12 100%)"),
+    herbst=dict(accent="#b8471f", archiv="linear-gradient(150deg, #a3a84a 0%, #7a8530 55%, #5a6424 100%)",
+                privat="linear-gradient(150deg, #e46a36 0%, #c8481f 55%, #9e3218 100%)", claude="linear-gradient(110deg, #f2b04a 0%, #e08a2a 55%, #c06a14 100%)"),
+    winter=dict(accent="#3f6aa6", archiv="linear-gradient(150deg, #8fb4e0 0%, #5a84bf 55%, #3e6299 100%)",
+                privat="linear-gradient(150deg, #d65a62 0%, #b23a46 55%, #8a2432 100%)", claude="linear-gradient(110deg, #5e9a7a 0%, #3f7a5e 55%, #2c5a46 100%)"),
+)
+
+
+def sz_css(scene_note):
+    seasons = ""
+    for k, v in SZ_SEASONS.items():
+        seasons += f"""
+$R[data-season="{k}"] {{
+  --accent-rgb: {rgb(v['accent'])};
+  --glow-rgb: {rgb(v['accent'])};
+  --violet: {v['accent']};
+  --blue: {v['accent']};
+  --area-archiv: {v['archiv']};
+  --area-privat: {v['privat']};
+  --area-claude: {v['claude']};
+  --sz-mark: {{{{SZ_MARK_{k.upper()}}}}};
+  --sz-card: {{{{SZ_CARD_{k.upper()}}}}};
+}}
+"""
+    return f"""
+/* {scene_note} – die alten Szenen-Ebenen bleiben leer */
+$R .aurora {{
+  background: var(--bg);
+}}
+
+$R .aurora::before,
+$R .aurora::after,
+$R .aurora > i,
+$R .aurora > b {{
+  display: none;
+}}
+{seasons}
+$R .section-title > span:first-child::before {{
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  background-image: var(--sz-mark);
+}}
+
+/* Bereiche: Zeichen der Jahreszeit dreht sich langsam */
+$R .area-card::after {{
+  right: 14px;
+  top: 12px;
+  width: 46px;
+  height: 46px;
+  background: var(--sz-card) center / contain no-repeat;
+  opacity: 0.4;
+  animation: szTurn 24s linear infinite;
+  animation-delay: calc(var(--i, 0) * -7s);
+}}
+
+$R .area-card.claude::after {{
+  top: 50%;
+  margin-top: -23px;
+}}
+
+@keyframes szTurn {{
+  to {{
+    transform: rotate(360deg);
+  }}
+}}
+
+$R .btn.primary,
+$R .fab {{
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 22px rgba(var(--accent-rgb), 0.32);
+}}
+
+$R .tab-indicator {{
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.26);
+}}
+"""
+
+
+SZ_PAL = dict(bg="#eef3f7", surface="255, 255, 255", scrim="30, 40, 50", tint="40, 55, 70", shadow="50, 70, 90", text="#1f2a33", muted="#4f5e6a", faint="#7f8c96",
+              accent="#3f6aa6", accent2="#3f8f4a", accent3="#e08a12", grad="linear-gradient(135deg, rgba(var(--accent-rgb), 0.85) 0%, rgb(var(--accent-rgb)) 100%)",
+              gradtext="linear-gradient(100deg, #1f2a33 0%, rgb(var(--accent-rgb)) 100%)", onaccent="#ffffff",
+              archiv=SZ_SEASONS["winter"]["archiv"], privat=SZ_SEASONS["winter"]["privat"], claude=SZ_SEASONS["winter"]["claude"], radius="16px",
+              **glass_light(tint="40, 55, 70", shadow="50, 70, 90"))
+SZ_FONT = dict(display='"Avenir Next", "Nunito", system-ui, sans-serif', weight=700, spacing="-0.01em", label='"Avenir Next", system-ui, sans-serif', label_spacing="0.12em")
+SZ_AREAS = ["linear-gradient(150deg,#8fb4e0,#5a84bf 55%,#3e6299)", "linear-gradient(150deg,#d65a62,#b23a46 55%,#8a2432)"]
+
+theme(
+    id="jahreszeit", pair="gluehwurm", name="Jahreszeit", desc="Ein Hof mit Apfelbaum – verwandelt sich mit dem Jahr", light=True, color="#eef3f7",
+    font=SZ_FONT, pal=SZ_PAL, css=sz_css("Ein Ort: der Hof mit Apfelbaum und Chalet zeichnet SeasonScene.tsx"),
+    preview=dict(
+        bg="linear-gradient(180deg,#b7cfe6,#e3ecf5 55%,#f7f9fc)", overlay="{{SZ_PREVIEW_ORT}} center bottom / 100% 70% no-repeat",
+        title="linear-gradient(100deg,#1f2a33,#3f6aa6)", card="linear-gradient(168deg,rgba(255,255,255,.86),rgba(255,255,255,.66))",
+        cardShadow="inset 0 1px 0 #fff, 0 4px 12px rgba(50,70,90,.12)", track="rgba(40,55,70,.1)", line="rgba(40,55,70,.2)",
+        areas=SZ_AREAS, areaShadow="0 4px 10px rgba(50,70,90,.2)", radius=10),
+)
+
+theme(
+    id="jahreszeiten", pair="gluehwurm", name="Jahreszeiten", desc="Vier Szenen: Tulpenfeld, Badesee, Herbstwald, Bergdorf", light=True, color="#eef3f7",
+    font=SZ_FONT, pal=SZ_PAL, css=sz_css("Vier Szenen: je Jahreszeit eine eigene Landschaft (SeasonScene.tsx)"),
+    preview=dict(
+        bg="linear-gradient(180deg,#bfe0f7,#e8f1f8 55%,#f7f9fc)", overlay="{{SZ_PREVIEW_VIER}} center bottom / 100% 70% no-repeat",
+        title="linear-gradient(100deg,#1f2a33,#3f8f4a)", card="linear-gradient(168deg,rgba(255,255,255,.86),rgba(255,255,255,.66))",
+        cardShadow="inset 0 1px 0 #fff, 0 4px 12px rgba(50,70,90,.12)", track="rgba(40,55,70,.1)", line="rgba(40,55,70,.2)",
+        areas=["linear-gradient(150deg,#86c96f,#4f9a4a 55%,#3a7a3c)", "linear-gradient(150deg,#e46a36,#c8481f 55%,#9e3218)"], areaShadow="0 4px 10px rgba(50,70,90,.2)", radius=10),
+)
+
+theme(
+    id="gluehwurm", pair="jahreszeit", name="Glühwürmchen", desc="Derselbe Hof in einer Sommernacht", light=False, color="#0b1328",
+    font=SZ_FONT,
+    pal=dict(bg="#0b1328", surface="20, 30, 52", scrim="2, 4, 10", tint="220, 232, 255", shadow="0, 0, 0", text="#eef2fb", muted="#a9b6cf", faint="#76839c",
+             accent="#d8f27a", accent2="#7fb6e8", accent3="#f2c46a", grad="linear-gradient(135deg, #e8ff9a 0%, #b6e05a 100%)", gradtext="linear-gradient(100deg, #eef2fb 0%, #d8f27a 100%)",
+             onaccent="#16220a", tabactive="#e8ff9a",
+             archiv="linear-gradient(150deg, #2f4f8f 0%, #22396b 55%, #172a52 100%)", privat="linear-gradient(150deg, #2f6b5a 0%, #1f5246 55%, #153a32 100%)",
+             claude="linear-gradient(110deg, #5a3f8a 0%, #43306b 55%, #2e2150 100%)", radius="16px",
+             **glass_dark("20, 30, 52", "200, 220, 255", "0, 0, 0")),
+    dark_glass=True,
+    css="""
+/* Nacht am Hof: Mond, Sterne und Glühwürmchen zeichnet SeasonScene.tsx – die alten Szenen-Ebenen bleiben leer */
+$R .aurora {
+  background: var(--bg);
+}
+
+$R .aurora::before,
+$R .aurora::after,
+$R .aurora > i,
+$R .aurora > b {
+  display: none;
+}
+
+$R .section-title > span:first-child::before {
+  width: 9px;
+  height: 9px;
+  vertical-align: 0;
+  border-radius: 50%;
+  background: #e8ff8a;
+  box-shadow: 0 0 6px 2px rgba(220, 255, 120, 0.6);
+  animation: gwBlink 3s ease-in-out infinite;
+}
+
+/* Bereiche: ein Glühwürmchen schwebt über jeder Karte */
+$R .area-card::after {
+  right: 22px;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0ff9a;
+  box-shadow: 0 0 8px 3px rgba(220, 255, 120, 0.7), 0 0 22px 10px rgba(200, 255, 100, 0.22);
+  animation: gwFloat 7s ease-in-out infinite alternate, gwBlink 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -2.3s);
+}
+
+@keyframes gwFloat {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-26px, 14px);
+  }
+  100% {
+    transform: translate(-8px, 30px);
+  }
+}
+
+@keyframes gwBlink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+$R .btn.primary,
+$R .fab {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 24px rgba(200, 255, 100, 0.25);
+}
+""",
+    preview=dict(
+        bg="radial-gradient(30% 22% at 80% 12%,rgba(255,250,220,.5),rgba(255,250,220,0) 70%),linear-gradient(180deg,#070d22,#13224a 60%,#1d3550)",
+        overlay="{{SZ_PREVIEW_NACHT}} center bottom / 100% 70% no-repeat",
+        title="linear-gradient(100deg,#eef2fb,#d8f27a)", card="rgba(20,30,52,.82)", cardShadow="inset 0 0 0 1px rgba(200,220,255,.14), 0 4px 12px rgba(0,0,0,.5)",
+        track="rgba(220,232,255,.1)", line="rgba(220,232,255,.25)", areas=["linear-gradient(150deg,#2f4f8f,#22396b 55%,#172a52)", "linear-gradient(150deg,#2f6b5a,#1f5246 55%,#153a32)"],
+        areaShadow="inset 0 0 0 1px rgba(200,220,255,.12), 0 4px 10px rgba(0,0,0,.4)", radius=10),
+)

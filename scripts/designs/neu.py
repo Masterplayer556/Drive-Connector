@@ -1,4 +1,4 @@
-# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neueren Designs Lavendel, Zitrone, Marmor, Tropen und Kintsugi.
+# Erzeugt src/designs-neu.css und src/lib/themesNeu.ts – die neueren Designs (Lavendel … Kintsugi, Jahreszeiten, Glühwürmchen).
 # Aufruf im Projektordner: python3 scripts/designs/neu.py
 # Grafiken: svgs_neu.py, Farben/Szenen/Vorschau: neu_themes.py
 import json

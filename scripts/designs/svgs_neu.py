@@ -625,3 +625,56 @@ KS_CARD_CRACK = f"""<svg {NS} viewBox='0 0 120 120'><defs><linearGradient id='k'
 <path d='M90 52 L 100 60 L 112 70 M58 84 L 66 94 L 76 104' stroke-width='1.2'/><path d='M98 30 L 104 22' stroke-width='.8'/></g>
 <polygon points='86,49 94,48 95,55 88,57' fill='url(#k)'/><polygon points='55,81 62,80 63,87 56,88' fill='url(#k)'/></svg>"""
 KS_MARK = f"<svg {NS} viewBox='0 0 14 12'><path d='M1 10 L 4 4 L 7 8 L 10 2 L 13 6' stroke='#d4a84b' stroke-width='2' fill='none' stroke-linejoin='round' stroke-linecap='round'/></svg>"
+
+
+# ====================================================================== Jahreszeiten (Szene selbst in SeasonScene.tsx)
+def sz_mark(kind, col=None):
+    """Kleines Zeichen je Jahreszeit: Blüte, Sonne, Blatt, Schneeflocke (col = eine Farbe für Karten)."""
+    if kind == "fruehling":
+        c1, c2 = (col, col) if col else ("#f49ac0", "#f7c531")
+        petals = "".join(f"<ellipse cx='12' cy='6.4' rx='3.6' ry='5' fill='{c1}' transform='rotate({a} 12 12)'/>" for a in range(0, 360, 72))
+        return f"<svg {NS} viewBox='0 0 24 24'>{petals}<circle cx='12' cy='12' r='2.8' fill='{c2 if not col else 'none'}' stroke='{col or 'none'}'/></svg>"
+    if kind == "sommer":
+        c = col or "#f5a524"
+        rays = "".join(f"<path d='M12 1.5v4' stroke='{c}' stroke-width='2' stroke-linecap='round' transform='rotate({a} 12 12)'/>" for a in range(0, 360, 45))
+        return f"<svg {NS} viewBox='0 0 24 24'>{rays}<circle cx='12' cy='12' r='5.4' fill='{c}'/></svg>"
+    if kind == "herbst":
+        c = col or "#d8572a"
+        return (f"<svg {NS} viewBox='0 0 24 24'><path fill='{c}' d='M12 1.5l2 4.6 3.4-1.6-.6 4.4 4.6-.4-2.6 3.4 2.8 2.4-4.8.8.6 3.4-4.6-2-.8 5.5-.8-5.5-4.6 2 .6-3.4-4.8-.8 2.8-2.4L2.6 8.5l4.6.4-.6-4.4L10 6.1z'/>"
+                f"<path d='M12 12v10' stroke='{col or '#8a3a1a'}' stroke-width='1.2'/></svg>")
+    c = col or "#5a8ac6"
+    arm = "<path d='M12 2v20M12 5.5l-2.4-2.4M12 5.5l2.4-2.4M12 18.5l-2.4 2.4M12 18.5l2.4 2.4'/>"
+    arms = "".join(f"<g transform='rotate({a} 12 12)'>{arm}</g>" for a in (0, 60, 120))
+    return f"<svg {NS} viewBox='0 0 24 24' fill='none' stroke='{c}' stroke-width='1.6' stroke-linecap='round'>{arms}</svg>"
+
+
+for _k in ("fruehling", "sommer", "herbst", "winter"):
+    globals()[f"SZ_MARK_{_k.upper()}"] = sz_mark(_k)
+    globals()[f"SZ_CARD_{_k.upper()}"] = sz_mark(_k, "#ffffff")
+
+
+def sz_preview(kind):
+    """Kleine Landschaft für die Vorschau-Karte im Design-Wähler."""
+    w, h = 200, 120
+    if kind == "vier":
+        cols = [("#b9dc9c", "#8cc76f", "#f49ac0"), ("#97c675", "#6cab4e", "#f5b82a"), ("#d9bd78", "#c2914b", "#d8572a"), ("#f5f8fc", "#e4ecf5", "#5a8ac6")]
+        parts = []
+        for i, (a, b, c) in enumerate(cols):
+            x = i * 50
+            parts.append(f"<path fill='{a}' d='M{x} 70 q25 -14 50 -4 V120 H{x}Z'/><path fill='{b}' d='M{x} 92 q25 -10 50 0 V120 H{x}Z'/><circle cx='{x + 25}' cy='74' r='9' fill='{c}'/><path d='M{x + 25} 83v12' stroke='#6d4b33' stroke-width='2'/>")
+        return f"<svg {NS} viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMax slice'>{''.join(parts)}</svg>"
+    night = kind == "nacht"
+    mtn, hill, near, crown = ("#2a3658", "#1d3a3a", "#132a29", "#1a3a2c") if night else ("#eef3f9", "#edf2f8", "#f8fafd", None)
+    flies = "".join(f"<circle cx='{x}' cy='{y}' r='1.6' fill='#e8ff8a'/>" for x, y in ((30, 92), (70, 84), (120, 100), (160, 90), (182, 104), (96, 108))) if night else ""
+    tree = (f"<path d='M40 112c2-10-1-18 2-28' stroke='{'#1d1a16' if night else '#6d4b33'}' stroke-width='4' fill='none'/>"
+            + (f"<circle cx='40' cy='76' r='18' fill='{crown}'/>" if crown else "<path d='M42 86l-12-14M42 84l12-16M41 80l1-16' stroke='#6d4b33' stroke-width='2' fill='none'/><path d='M30 72l-2-2M54 68l2-2' stroke='#fff' stroke-width='2'/>"))
+    house = f"<rect x='128' y='74' width='30' height='16' fill='#a8693d'/><path d='M124 76l19-12 19 12z' fill='{'#5d3b2b' if night else '#fbfdff'}'/><rect x='133' y='78' width='6' height='6' fill='#ffd37a'/><rect x='147' y='78' width='6' height='6' fill='#ffd37a'/>"
+    return (f"<svg {NS} viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMax slice'>"
+            f"<path fill='{mtn}' d='M0 70 L30 44 50 58 90 26 130 56 160 36 200 54 V80 H0Z'/>"
+            + ("" if night else "<path fill='#fff' d='M90 26l9 9-5 0-4 4-3-4-6 1z M160 36l8 8-6 0-2 3-3-3-5 0z'/>")
+            + f"<path fill='{hill}' d='M0 80 q60 -14 120 -4 t80 -2 V120 H0Z'/>{house}<path fill='{near}' d='M0 98 q80 -14 200 -4 V120 H0Z'/>{tree}{flies}</svg>")
+
+
+SZ_PREVIEW_ORT = sz_preview("ort")
+SZ_PREVIEW_VIER = sz_preview("vier")
+SZ_PREVIEW_NACHT = sz_preview("nacht")

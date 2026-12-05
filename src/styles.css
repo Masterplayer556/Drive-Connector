@@ -8140,3 +8140,13 @@ html[data-overlay="sheet"] body {
 .auth {
   min-height: var(--full-h);
 }
+
+/* Design-Wahl: Jahreszeit festhalten (5 Teile → kleinere Schrift) */
+.season-pin .segmented button {
+  font-size: 0.78rem;
+  padding-inline: 2px;
+}
+
+.season-pin .muted {
+  margin-top: 8px;
+}

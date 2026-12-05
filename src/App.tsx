@@ -1,5 +1,12 @@
 import type { Session } from "@supabase/supabase-js";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Icon, { type IconName } from "./components/Icon";
 import { LineSkeleton } from "./components/Skeleton";
@@ -10,7 +17,11 @@ import { autoPurgeIfDue } from "./lib/trash";
 import { sealCheckIfDue } from "./lib/health";
 import LockScreen from "./components/LockScreen";
 import { lockEnabled, watchRelock } from "./lib/lock";
-import { clearLocalCaches, readCachedAccounts, writeCachedAccounts } from "./lib/cache";
+import {
+  clearLocalCaches,
+  readCachedAccounts,
+  writeCachedAccounts,
+} from "./lib/cache";
 import { fetchAccounts } from "./lib/db";
 import { startHousekeeping } from "./lib/housekeeping";
 import { clearTokens, loadTokens } from "./lib/google";
@@ -21,7 +32,10 @@ import DriveView from "./views/DriveView";
 import LoginView from "./views/LoginView";
 import MfaView from "./views/MfaView";
 import { useAiEnabled } from "./ai/flag"; // KI-SUCHE
+import { SEASON_THEMES } from "./lib/season";
+import { useThemeId } from "./lib/useTheme";
 
+const SeasonScene = lazy(() => import("./components/SeasonScene"));
 const KontenView = lazy(() => import("./views/KontenView"));
 const ProtokollView = lazy(() => import("./views/ProtokollView"));
 const MehrView = lazy(() => import("./views/MehrView"));
@@ -48,6 +62,7 @@ const TABS: { name: RouteName; label: string; icon: IconName }[] = [
 ];
 
 function Aurora() {
+  const theme = useThemeId();
   return (
     <div className="aurora" aria-hidden="true">
       <i />
@@ -55,6 +70,12 @@ function Aurora() {
       <i />
       {/* Horizont – Bergkamm (Aurora) bzw. Eisberge (Polar) */}
       <b />
+      {/* Jahreszeiten-Designs: Landschaft nach Jahreszeit, Tageszeit und Feiertag */}
+      {SEASON_THEMES.includes(theme) && (
+        <Suspense fallback={null}>
+          <SeasonScene theme={theme} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -73,8 +94,12 @@ function Shell() {
   const [session, setSession] = useState<Session | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState<string | null>(null);
-  const [accounts, setAccountsState] = useState<Account[]>(() => readCachedAccounts() ?? []);
-  const [tokenErrors, setTokenErrors] = useState<{ email: string; error: string }[]>([]);
+  const [accounts, setAccountsState] = useState<Account[]>(
+    () => readCachedAccounts() ?? [],
+  );
+  const [tokenErrors, setTokenErrors] = useState<
+    { email: string; error: string }[]
+  >([]);
   const route = useRoute();
   const [locked, setLocked] = useState(lockEnabled);
   const ai = useAiEnabled(); // KI-SUCHE
@@ -117,7 +142,8 @@ function Shell() {
   const start = useCallback(async () => {
     setError(null);
     try {
-      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      const { data: aal } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
         setPhase("mfa");
         return;
@@ -128,11 +154,22 @@ function Shell() {
         setPhase("ready");
         void Promise.all([refreshTokens(), reloadAccounts()])
           .then(([, list]) => autoPurgeIfDue(list))
-          .then((r) => r?.count && toast(`Papierkorb: ${r.count} alte Einträge gelöscht`, "info"))
+          .then(
+            (r) =>
+              r?.count &&
+              toast(`Papierkorb: ${r.count} alte Einträge gelöscht`, "info"),
+          )
           .catch(() => undefined)
           // Einmal pro Woche: liegt etwas im falschen Bereich (Privat / Claude)?
           .then(() => sealCheckIfDue())
-          .then((r) => r?.total && toast(`${r.total} Einträge liegen im falschen Bereich – Mehr → Abschottung`, "error"))
+          .then(
+            (r) =>
+              r?.total &&
+              toast(
+                `${r.total} Einträge liegen im falschen Bereich – Mehr → Abschottung`,
+                "error",
+              ),
+          )
           .catch(() => undefined);
       } else {
         // Erster Start: Besitzer-Prüfung abwarten
@@ -165,7 +202,8 @@ function Shell() {
     return () => clearTimeout(t);
   }, [phase, aiLater]);
 
-  if (locked && session && phase !== "login") return <LockScreen onUnlock={() => setLocked(false)} />;
+  if (locked && session && phase !== "login")
+    return <LockScreen onUnlock={() => setLocked(false)} />;
   if (phase === "loading") return <Splash />;
   if (phase === "login" || !session) return <LoginView />;
   if (phase === "mfa") return <MfaView onDone={start} />;
@@ -186,23 +224,47 @@ function Shell() {
     );
   }
 
-  const active = ["einrichtung", "duplikate", "papierkorb", "favoriten", "statistik", "links", "regal", "design", "pruefung", "platz", "aufzaehlung"].includes(route.name)
+  const active = [
+    "einrichtung",
+    "duplikate",
+    "papierkorb",
+    "favoriten",
+    "statistik",
+    "links",
+    "regal",
+    "design",
+    "pruefung",
+    "platz",
+    "aufzaehlung",
+  ].includes(route.name)
     ? "mehr"
     : route.name;
-  const activeIndex = Math.max(0, TABS.findIndex((t) => t.name === active));
+  const activeIndex = Math.max(
+    0,
+    TABS.findIndex((t) => t.name === active),
+  );
 
   const current = session;
-  return <Chrome activeIndex={activeIndex} active={active}>{body()}</Chrome>;
+  return (
+    <Chrome activeIndex={activeIndex} active={active}>
+      {body()}
+    </Chrome>
+  );
 
   function body() {
     return (
       <>
         {tokenErrors.length > 0 && route.name !== "konten" && (
-          <button className="banner warn pressable" onClick={() => navigate("konten")}>
+          <button
+            className="banner warn pressable"
+            onClick={() => navigate("konten")}
+          >
             <Icon name="alert" size={18} />
             <span>
-              {tokenErrors.length === 1 ? "1 Konto ist" : `${tokenErrors.length} Konten sind`} nicht erreichbar –
-              antippen
+              {tokenErrors.length === 1
+                ? "1 Konto ist"
+                : `${tokenErrors.length} Konten sind`}{" "}
+              nicht erreichbar – antippen
             </span>
           </button>
         )}
@@ -229,7 +291,9 @@ function Shell() {
               />
             )}
             {route.name === "protokoll" && <ProtokollView />}
-            {route.name === "mehr" && <MehrView session={current} accounts={accounts} />}
+            {route.name === "mehr" && (
+              <MehrView session={current} accounts={accounts} />
+            )}
             {route.name === "einrichtung" && (
               <EinrichtungView
                 accounts={accounts}
@@ -238,10 +302,18 @@ function Shell() {
                 }}
               />
             )}
-            {route.name === "duplikate" && <DuplikateView accounts={accounts} />}
-            {route.name === "papierkorb" && <PapierkorbView accounts={accounts} />}
-            {route.name === "favoriten" && <FavoritenView accounts={accounts} />}
-            {route.name === "statistik" && <StatistikView accounts={accounts} />}
+            {route.name === "duplikate" && (
+              <DuplikateView accounts={accounts} />
+            )}
+            {route.name === "papierkorb" && (
+              <PapierkorbView accounts={accounts} />
+            )}
+            {route.name === "favoriten" && (
+              <FavoritenView accounts={accounts} />
+            )}
+            {route.name === "statistik" && (
+              <StatistikView accounts={accounts} />
+            )}
             {route.name === "regal" && <RegalView accounts={accounts} />}
             {route.name === "links" && <LinksView accounts={accounts} />}
             {route.name === "design" && <DesignView />}
@@ -256,7 +328,15 @@ function Shell() {
 }
 
 /** Rahmen mit Liquid-Glass-Tab-Leiste: schrumpft beim Runterscrollen, Markierung dehnt sich beim Wechseln. */
-function Chrome({ activeIndex, active, children }: { activeIndex: number; active: RouteName; children: React.ReactNode }) {
+function Chrome({
+  activeIndex,
+  active,
+  children,
+}: {
+  activeIndex: number;
+  active: RouteName;
+  children: React.ReactNode;
+}) {
   const [compact, setCompact] = useState(false);
   const [stretch, setStretch] = useState(false);
   const first = useRef(true);
@@ -297,7 +377,11 @@ function Chrome({ activeIndex, active, children }: { activeIndex: number; active
       <nav className={`tabbar glass ${compact ? "compact" : ""}`}>
         <span
           className={`tab-indicator ${stretch ? "stretch" : ""} ${
-            activeIndex === 0 ? "edge edge-left" : activeIndex === TABS.length - 1 ? "edge edge-right" : ""
+            activeIndex === 0
+              ? "edge edge-left"
+              : activeIndex === TABS.length - 1
+                ? "edge edge-right"
+                : ""
           }`}
           style={{
             // Bewegung über „translate“: so dehnt sich der Tropfen (scale) um seine aktuelle Position
@@ -305,12 +389,23 @@ function Chrome({ activeIndex, active, children }: { activeIndex: number; active
             translate: `${activeIndex * 100}% 0`,
             transitionProperty: "translate",
             transitionTimingFunction:
-              activeIndex === 0 || activeIndex === TABS.length - 1 ? "cubic-bezier(0.22, 1, 0.36, 1)" : undefined,
-            transformOrigin: activeIndex === 0 ? "left center" : activeIndex === TABS.length - 1 ? "right center" : undefined,
+              activeIndex === 0 || activeIndex === TABS.length - 1
+                ? "cubic-bezier(0.22, 1, 0.36, 1)"
+                : undefined,
+            transformOrigin:
+              activeIndex === 0
+                ? "left center"
+                : activeIndex === TABS.length - 1
+                  ? "right center"
+                  : undefined,
           }}
         />
         {TABS.map((t) => (
-          <button key={t.name} className={`tab ${active === t.name ? "active" : ""}`} onClick={() => navigate(t.name)}>
+          <button
+            key={t.name}
+            className={`tab ${active === t.name ? "active" : ""}`}
+            onClick={() => navigate(t.name)}
+          >
             <Icon name={t.icon} size={21} />
             <span>{t.label}</span>
           </button>
