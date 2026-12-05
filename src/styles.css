@@ -114,15 +114,7 @@ p {
   background: radial-gradient(120% 80% at 50% -10%, var(--aurora-top) 0%, var(--bg) 60%);
 }
 
-/* Hintergrund bis ganz an den unteren Bildschirmrand: als App auf dem Home-Bildschirm endete „inset: 0“
-   über dem Home-Balken, darunter blieb ein schwarzer Streifen (gleiches Mittel wie bei Foto-Ansicht und
-   Fenstern: 100lvh = volle Höhe, auch unter dem Home-Balken). */
-@supports (height: 100lvh) {
-  .aurora {
-    bottom: auto;
-    height: 100lvh;
-  }
-}
+/* Volle Höhe (auch unter dem Home-Balken): siehe „Volle Bildschirmhöhe“ am Ende der Datei */
 
 /* Kein blur-Filter: die Flecken sind schon weiche Verläufe. Ein Weichzeichner auf so grossen,
    animierten Flächen kostete auf dem iPhone rund die Hälfte der Bildrate. */
@@ -6746,7 +6738,8 @@ p {
 .theme-meta {
   flex: 1;
   padding: 10px 12px 12px;
-  background: rgba(var(--tint-rgb), 0.04);
+  /* deckend genug, damit der Text auch über bunten Szenen (Lavendelfeld, Riff …) lesbar bleibt */
+  background: linear-gradient(rgba(var(--tint-rgb), 0.04), rgba(var(--tint-rgb), 0.04)), rgba(var(--surface-rgb), 0.82);
 }
 
 .theme-meta strong {
@@ -8440,4 +8433,78 @@ body:has(.viewer) .undo-bar {
     opacity: 0;
     transform: translateY(-50%) scale(1);
   }
+}
+
+/* =========================================================================
+   Volle Bildschirmhöhe für alle Vollbild-Ebenen
+   Als App auf dem Home-Bildschirm endete „inset: 0“ auf dem iPhone über dem Home-Balken – darunter blieb
+   ein Streifen in der Farbe des Seitenhintergrunds (Lücke unter Foto-Ansicht, Fenstern, Sperrbildschirm …).
+   100lvh ist die volle Höhe, auch unter dem Home-Balken. Mit top: 0 + bottom + height gewinnt height.
+   Zweites Netz: Solange ein Fenster offen ist, bekommt die Seite selbst die Farbe dieses Fensters
+   (html[data-overlay], gesetzt in scrollLock.ts) – falls iOS unten trotzdem etwas freilässt, passt es.
+   ========================================================================= */
+:root {
+  --full-h: 100vh;
+}
+@supports (height: 100lvh) {
+  :root {
+    --full-h: 100lvh;
+  }
+}
+
+.aurora,
+.splash,
+.modal-backdrop,
+.menu-backdrop,
+.sheet-backdrop,
+.viewer,
+.viewer-info-layer,
+.lock-screen,
+.select-tag-layer,
+.ai-move-layer,
+:root[data-theme="terminal"] .app::after {
+  top: 0;
+  bottom: auto;
+  height: var(--full-h);
+}
+
+/* Seite dahinter gesperrt: kein Scrollen, aber ohne „position: fixed“ am body – damit misste iOS das
+   Fenster als App auf dem Home-Bildschirm um den Home-Balken zu kurz */
+html.scroll-locked,
+html.scroll-locked body {
+  overflow: hidden;
+}
+
+/* Farbe der Seite hinter dem obersten Fenster (nur sichtbar, wo iOS die Ebenen nicht hinzeichnet) */
+html[data-overlay="viewer"],
+html[data-overlay="viewer"] body {
+  background: var(--overlay-canvas, #000);
+}
+html[data-overlay="sheet"],
+html[data-overlay="sheet"] body {
+  background: rgb(var(--surface-rgb));
+}
+
+
+/* ---------- Neue Designs zur Auswahl ---------- */
+.theme-new {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(18, 18, 26, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.design-hint.new-hint {
+  display: block;
+  margin-bottom: 6px;
 }

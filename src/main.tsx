@@ -8,6 +8,7 @@ import { initScrollLock } from "./lib/scrollLock";
 import { initTheme } from "./lib/theme";
 import "./styles.css";
 import "./designs.css";
+import "./designs-neu.css";
 
 initTheme();
 initScrollLock();

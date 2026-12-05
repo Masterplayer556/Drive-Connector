@@ -18,7 +18,7 @@ describe("Designs", () => {
     }
   });
   it("jedes Design hat seine Farben im CSS, helle Designs mit color-scheme: light", () => {
-    const css = readCss("styles.css") + readCss("designs.css");
+    const css = readCss("styles.css") + readCss("designs.css") + readCss("designs-neu.css");
     for (const t of THEMES) {
       const block = css.match(new RegExp(`:root\\[data-theme="${t.id}"\\] \\{([^}]*)\\}`));
       expect(block, t.id).not.toBeNull();
@@ -41,6 +41,15 @@ describe("Design würfeln", () => {
       expect(next.theme).not.toBe("aurora");
       expect(THEMES.some((t) => t.id === next.theme)).toBe(true);
       expect([next.light, next.dark]).toEqual(["polar", "aurora"]);
+    }
+  });
+  it("die neuen Designs zur Auswahl kommen beim Würfeln nicht vor", () => {
+    const candidates = new Set(THEMES.filter((t) => t.candidate).map((t) => t.id));
+    expect(candidates.size).toBeGreaterThan(0);
+    for (let i = 0; i < 40; i++) {
+      const r = i / 40;
+      const next = rollThemes({ ...base, auto: i % 2 === 0 }, () => r);
+      expect(candidates.has(next.theme) || candidates.has(next.light) || candidates.has(next.dark)).toBe(false);
     }
   });
   it("mit Automatik: helles Design für hell, dunkles für dunkel – beide neu", () => {

@@ -258,6 +258,17 @@ export default function Viewer({
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mixHex(bgColor, designColor(), statusFade));
   }, [bgColor, statusFade]);
+  // Seite hinter der Ansicht in derselben Farbe (styles.css: html[data-overlay="viewer"]) – falls iOS unten
+  // am Home-Balken nichts hinzeichnet, entsteht so kein farbiger Streifen
+  useEffect(() => {
+    const st = document.documentElement.style;
+    const prev = st.getPropertyValue("--overlay-canvas");
+    st.setProperty("--overlay-canvas", bgColor);
+    return () => {
+      if (prev) st.setProperty("--overlay-canvas", prev);
+      else st.removeProperty("--overlay-canvas");
+    };
+  }, [bgColor]);
   // Aus einer anderen Ansicht heraus geöffnet (Ähnliche Fotos …)? Dann beim Schliessen deren Farbe zurück,
   // nicht die des Designs (Stand vor dem ersten Zeichnen merken)
   const [outer] = useState(() =>

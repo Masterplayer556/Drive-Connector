@@ -1,4 +1,5 @@
 import * as art from "./previewArt";
+import { THEMES_NEU, type NeuThemeId } from "./themesNeu";
 
 // Designs: Aurora (Standard, Polarnacht), Sunset, Polar (hell, Polartag), Neon, Düne (hell), Tinte, Botanik (hell), Terminal, Tiefsee, Kosmos.
 // Farben stehen in styles.css unter [data-theme]. Dazu die weiteren Designs aus designs.css:
@@ -28,7 +29,8 @@ export type ThemeId =
   | "glut"
   | "regen"
   | "espresso"
-  | "kupfer";
+  | "kupfer"
+  | NeuThemeId;
 
 /** Speicher-Ring der Vorschau: drei Konten (gleiche Farben wie im Diagramm), dahinter die Spur im Ton des Designs. */
 const previewRing = (track: string) =>
@@ -59,6 +61,8 @@ export interface ThemeInfo {
   pair: ThemeId;
   themeColor: string;
   preview: ThemePreview;
+  /** Neues Design zur Auswahl (themesNeu.ts) – erscheint im Picker unter „Neu“, nicht beim Würfeln */
+  candidate?: boolean;
 }
 
 export const THEMES: ThemeInfo[] = [
@@ -583,6 +587,7 @@ export const THEMES: ThemeInfo[] = [
       radius: 7,
     },
   },
+  ...THEMES_NEU,
 ];
 
 export interface ThemePrefs {
@@ -661,9 +666,11 @@ function another(pool: ThemeId[], current: ThemeId, rnd: () => number): ThemeId 
  * Neu würfeln – immer etwas anderes als bisher.
  * Mit „Automatisch hell/dunkel“: ein helles Design fürs helle und ein dunkles fürs dunkle iPhone.
  * Ohne: irgendein Design aus allen.
+ * Die neuen Designs zur Auswahl sind nicht dabei.
  */
 export function rollThemes(prefs: ThemePrefs, rnd: () => number = Math.random): ThemePrefs {
-  const ids = (light?: boolean) => THEMES.filter((t) => light === undefined || t.light === light).map((t) => t.id);
+  const ids = (light?: boolean) =>
+    THEMES.filter((t) => !t.candidate && (light === undefined || t.light === light)).map((t) => t.id);
   if (prefs.auto) return { ...prefs, light: another(ids(true), prefs.light, rnd), dark: another(ids(false), prefs.dark, rnd) };
   return { ...prefs, theme: another(ids(), prefs.theme, rnd) };
 }
