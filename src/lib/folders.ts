@@ -1,6 +1,7 @@
 // Ordner anlegen (Pfade in einem Konto sicherstellen), Ordner und Fotos löschen.
 import { createFolder, moveWithin, trashItem, updateItem } from "./google";
-import { moveFolderHues } from "./folderColors";
+import { customHue, moveFolderHues, setFolderHue } from "./folderColors";
+import { folderHue } from "./theme";
 import { supabase } from "./supabase";
 import { fetchFolderParts, findFolderInAccount, syncAccounts, writeLog, writeLogs } from "./db";
 import { childPath } from "./naming";
@@ -120,7 +121,11 @@ export async function renameLogicalFolder(folder: LogicalFolder, name: string): 
   const newPath = childPath(parentPath, name);
   const merged = await existsOtherThan(newPath, parts);
   for (const p of parts) await updateItem(p.account_id, p.drive_id, { name });
-  if (!merged) await movePathPrefs(folder.key, newPath.toLowerCase()).catch(() => undefined);
+  if (!merged) {
+    // Farbe ohne eigene Wahl kommt aus dem Namen → festhalten, damit der Ordner seine Farbe behält
+    if (customHue(folder.key) === null) await setFolderHue(folder.key, folderHue(folder.name)).catch(() => undefined);
+    await movePathPrefs(folder.key, newPath.toLowerCase()).catch(() => undefined);
+  }
   await writeLog("rename", `Ordner „${folder.path}“ → „${name}“`, { konten: parts.length });
   await syncAccounts([...new Set(parts.map((p) => p.account_id))]);
   return { parts: parts.map((p) => ({ account_id: p.account_id, drive_id: p.drive_id, from: p.parent_drive_id, to: p.parent_drive_id })), merged };

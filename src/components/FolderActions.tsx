@@ -62,6 +62,7 @@ export default function FolderActions({
       message: `„${folder.path}“ – wird in allen Konten umbenannt`,
       placeholder: "Neuer Name",
       initial: folder.name,
+      confirmLabel: "Umbenennen",
       validate: (v) => (v === folder.name ? "Gleicher Name" : validFolderName(v)),
     });
     if (!name) return;
