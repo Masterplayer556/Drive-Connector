@@ -16,6 +16,7 @@ import type { FailedUpload } from "../lib/retryUpload";
 import type { Account, Crumb, FolderContent } from "../lib/types";
 import { useKeepAwake } from "../lib/wakelock";
 import { addMedia, countMedia, isVideo, mediaCount, mediaWord, videosLast, type MediaCount } from "../lib/media";
+import { backupSoon } from "../lib/deviceBackup";
 
 type Phase = "analyse" | "review" | "upload" | "done";
 
@@ -201,6 +202,7 @@ export default function UploadSheet({
     setNewestFirst(v);
     if (v) localStorage.setItem(NEWEST_KEY, "1");
     else localStorage.removeItem(NEWEST_KEY);
+    backupSoon();
   };
 
   const baseInput: PlanInput = useMemo(
