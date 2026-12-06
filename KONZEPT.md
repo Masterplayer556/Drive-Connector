@@ -179,6 +179,10 @@ Ein einzelner Riesen-Download (z. B. 10 GB auf einmal) ist auf dem iPhone nicht 
 - Upload ausschliesslich über die Foto-Auswahl.
 - Ein einzelnes Foto ist nie zu gross für ein Konto.
 - Grössenordnung: ca. 2–4 MB pro Foto → 60 GB ≈ 15'000–25'000 Fotos.
+- **Mit mir geteilt** (Mehr → Sammlungen): Fotos, Videos und Ordner, die andere Leute für eines der Konten
+  freigegeben haben. Sie gehören nicht zum Pool (nicht im Index, zählen nicht zum Speicher, werden nie
+  verschoben). Die App holt sie live bei Google und zeigt sie nur an: kein Löschen, Umbenennen, Verschieben.
+  Was einem eigenen Konto gehört, steht schon im Pool und fehlt in dieser Liste.
 
 ### Regel 16 – Aufzählungs-Schutz
 In einem Ordner mit einer Aufzählung darf sich nichts **zwischen** die Glieder schieben.

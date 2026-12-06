@@ -153,6 +153,49 @@ export async function queryIds(accountId: string, q: string, max = 300): Promise
   return ids.slice(0, max);
 }
 
+/** Datei, die jemand anderes für ein Konto freigegeben hat („Für mich freigegeben“). */
+export interface SharedFile {
+  id: string;
+  name: string;
+  mimeType: string;
+  size?: string;
+  createdTime?: string;
+  modifiedTime?: string;
+  sharedWithMeTime?: string;
+  description?: string;
+  imageMediaMetadata?: { time?: string; width?: number; height?: number; rotation?: number };
+  videoMediaMetadata?: { width?: number; height?: number };
+  owners?: { emailAddress?: string; displayName?: string }[];
+  sharingUser?: { emailAddress?: string; displayName?: string };
+}
+
+const SHARED_FIELDS =
+  "id,name,mimeType,size,createdTime,modifiedTime,sharedWithMeTime,description,imageMediaMetadata(time,width,height,rotation),videoMediaMetadata(width,height),owners(emailAddress,displayName),sharingUser(emailAddress,displayName)";
+const MEDIA_Q = `(mimeType = '${FOLDER_MIME}' or mimeType contains 'image/' or mimeType contains 'video/')`;
+
+/**
+ * Freigegebene Fotos, Videos und Ordner eines Kontos – direkt bei Google, nicht aus dem Index (der enthält
+ * nur eigene Dateien, siehe sync.ts). Ohne folderId: alles, was direkt freigegeben wurde; mit folderId:
+ * der Inhalt eines freigegebenen Ordners.
+ */
+export async function listShared(accountId: string, folderId: string | null, max = 2000): Promise<SharedFile[]> {
+  const out: SharedFile[] = [];
+  const where = folderId ? `'${folderId.replace(/'/g, "\\'")}' in parents` : "sharedWithMe = true";
+  let pageToken: string | undefined;
+  do {
+    const p = new URLSearchParams({
+      q: `${where} and trashed = false and ${MEDIA_Q}`,
+      fields: `nextPageToken,files(${SHARED_FIELDS})`,
+      pageSize: "1000",
+    });
+    if (pageToken) p.set("pageToken", pageToken);
+    const r = await driveJson<{ nextPageToken?: string; files: SharedFile[] }>(accountId, `${DRIVE}/files?${p}`);
+    out.push(...r.files);
+    pageToken = r.nextPageToken;
+  } while (pageToken && out.length < max);
+  return out;
+}
+
 export function createFolder(accountId: string, name: string, parentId: string): Promise<DriveFile> {
   return driveJson(accountId, `${DRIVE}/files?fields=${FIELDS}`, {
     method: "POST",

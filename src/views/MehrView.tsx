@@ -268,6 +268,13 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           onClick={() => navigate("favoriten")}
         />
         <Item
+          icon="share"
+          bg="linear-gradient(135deg,#a78bfa,#6366f1)"
+          title="Mit mir geteilt"
+          sub="Fotos und Ordner, die andere dir freigegeben haben"
+          onClick={() => navigate("geteilt")}
+        />
+        <Item
           icon="link"
           bg="linear-gradient(135deg,#34d399,#0d9488)"
           title="Geteilte Links"
