@@ -102,6 +102,7 @@ export default function Viewer({
   onClose,
   onChanged,
   action,
+  readOnly = false,
 }: {
   items: Item[];
   index: number;
@@ -112,6 +113,8 @@ export default function Viewer({
   onChanged?: () => void;
   /** Zusätzlicher Knopf unten, z. B. „In ‚Pikachu‘ verschieben“ */
   action?: { label: string; icon: string; run: (item: Item) => void };
+  /** Fremde Dateien (für dich freigegeben): nur ansehen – kein Löschen, Umbenennen, Verschieben, Favorit, Tags, Link */
+  readOnly?: boolean;
 }) {
   // Änderungen aus der Ansicht selbst (Umbenennen, Verschieben, Löschen) – die Liste des Aufrufers bleibt
   // unangetastet, solange die Ansicht offen ist; beim Schliessen meldet onChanged, dass sie neu laden soll.
@@ -827,25 +830,33 @@ export default function Viewer({
         <span className="muted small">
           {visiblePos}/{visibleTotal}
         </span>
-        <button className={`icon-btn glass fav-btn ${fav ? "on" : ""}`} onClick={heart} aria-label="Favorit">
-          <Icon name="heart" size={20} />
-        </button>
-        <button className="icon-btn glass" onClick={() => setMoving(true)} aria-label="Verschieben">
-          <Icon name="move" size={19} />
-        </button>
-        <button className="icon-btn glass" onClick={rename} aria-label="Umbenennen">
-          <Icon name="pencil" size={18} />
-        </button>
-        <button className="icon-btn glass tag-btn" onClick={() => setMenu(true)} aria-label="Mehr" aria-expanded={menu}>
-          <Icon name="more" size={20} />
-          {markerDots.length > 0 && (
-            <span className="tag-btn-dots">
-              {markerDots.slice(0, 3).map((c) => (
-                <i key={c} style={{ background: c }} />
-              ))}
-            </span>
-          )}
-        </button>
+        {readOnly ? (
+          <button className="icon-btn glass" onClick={() => setInfo(true)} aria-label="Info">
+            <Icon name="info" size={20} />
+          </button>
+        ) : (
+          <>
+            <button className={`icon-btn glass fav-btn ${fav ? "on" : ""}`} onClick={heart} aria-label="Favorit">
+              <Icon name="heart" size={20} />
+            </button>
+            <button className="icon-btn glass" onClick={() => setMoving(true)} aria-label="Verschieben">
+              <Icon name="move" size={19} />
+            </button>
+            <button className="icon-btn glass" onClick={rename} aria-label="Umbenennen">
+              <Icon name="pencil" size={18} />
+            </button>
+            <button className="icon-btn glass tag-btn" onClick={() => setMenu(true)} aria-label="Mehr" aria-expanded={menu}>
+              <Icon name="more" size={20} />
+              {markerDots.length > 0 && (
+                <span className="tag-btn-dots">
+                  {markerDots.slice(0, 3).map((c) => (
+                    <i key={c} style={{ background: c }} />
+                  ))}
+                </span>
+              )}
+            </button>
+          </>
+        )}
       </div>
       {menu && (
         <>
