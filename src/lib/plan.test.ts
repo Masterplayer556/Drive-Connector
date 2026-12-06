@@ -31,13 +31,9 @@ describe("planUpload", () => {
     expect(r.map((e) => e.status)).toEqual(["duplicate", "upload", "duplicate"]);
   });
 
-  it("sieht gleich aus wie ein Foto im Ordner → Duplikat (ausser „trotzdem hochladen“)", () => {
-    const input = { ...base, lookDup: new Set(["b"]), files: [f("a", "A.jpg"), f("b", "B.jpg")] };
-    const r = planUpload(input);
-    expect(r.map((e) => e.status)).toEqual(["upload", "duplicate"]);
-    expect(r[1].look).toBe(true);
-    expect(r[0].look).toBeUndefined();
-    expect(planUpload({ ...input, allowDuplicates: true }).map((e) => e.status)).toEqual(["upload", "upload"]);
+  it("nur byte-gleiche Fotos sind beim Hochladen Duplikate", () => {
+    const r = planUpload({ ...base, files: [f("a", "A.jpg", 1, "x"), f("b", "B.jpg", 1, "y")] });
+    expect(r.map((e) => e.status)).toEqual(["upload", "upload"]);
   });
 
   it("Zahlen-Schutz benennt reine Zahlennamen um (Regel 14)", () => {

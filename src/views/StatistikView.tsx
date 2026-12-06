@@ -80,7 +80,9 @@ export default function StatistikView({ accounts }: { accounts: Account[] }) {
     return out;
   }, [data]);
 
-  const perMonth = stats ? (stats.added_90d / 3 || stats.added_30d) : 0;
+  // Zuwachs ohne den Erst-Upload: Schnitt über die gezählten Tage (höchstens die letzten 90)
+  const tracked = Number(stats?.tracked_days ?? 90) || 90;
+  const perMonth = stats ? (stats.added_90d / (tracked / 30) || stats.added_30d) : 0;
   const daysLeft = perMonth > 0 ? ((total - used) / perMonth) * 30 : null;
 
   return (
@@ -108,7 +110,7 @@ export default function StatistikView({ accounts }: { accounts: Account[] }) {
             <Tile label="Fotos" value={Math.round(photos).toLocaleString("de-CH")} sub={split ? formatBytes(kind("foto")?.bytes ?? 0) : undefined} />
             {split && <Tile label="Videos" value={Math.round(videos).toLocaleString("de-CH")} sub={formatBytes(kind("video")?.bytes ?? 0)} />}
             <Tile label="Belegt" value={formatBytes(used)} sub={`von ${formatBytes(total)}`} />
-            <Tile label="Pro Monat" value={formatBytes(perMonth)} sub="Ø letzte 3 Monate" />
+            <Tile label="Pro Monat" value={formatBytes(perMonth)} sub={tracked < 89 ? "Ø seit dem ersten Upload" : "Ø letzte 3 Monate"} />
             <Tile
               label="Voll in"
               value={daysLeft === null ? "–" : daysLeft > 365 ? `${(daysLeft / 365).toFixed(1)} J.` : `${Math.round(daysLeft / 30)} Mt.`}
@@ -118,7 +120,7 @@ export default function StatistikView({ accounts }: { accounts: Account[] }) {
 
           <section className="card glass enter">
             <strong>{split ? "Neue Fotos & Videos pro Monat" : "Neue Fotos pro Monat"}</strong>
-            <p className="faint small">Antippen für Details</p>
+            <p className="faint small">Ohne den Erst-Upload · Antippen für Details</p>
             <BarChart data={months} />
           </section>
 
