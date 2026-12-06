@@ -21,6 +21,8 @@ export interface PoolStats {
   bytes: number;
   added_30d: number;
   added_90d: number;
+  /** Wie viele der letzten 90 Tage zählen (ab dem ersten Upload über die App; fehlt bei älterer Datenbank) */
+  tracked_days?: number;
   duplicates: number;
 }
 

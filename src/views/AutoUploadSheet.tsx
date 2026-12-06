@@ -7,7 +7,6 @@ import { knownMd5, syncAccounts, writeLogs, type LogInput } from "../lib/db";
 import { byCaptureTime, captureDate } from "../lib/exif";
 import { formatBytes } from "../lib/format";
 import { md5OfFile } from "../lib/md5";
-import { startLookCheck, type LookCheck } from "../lib/lookUpload";
 import { childKey } from "../lib/naming";
 import { planUpload, summarize, type PlanEntry, type PlanFile } from "../lib/plan";
 import type { Account, Crumb } from "../lib/types";
@@ -64,12 +63,6 @@ export default function AutoUploadSheet({
   const background = useRef<Promise<unknown> | null>(null);
   const known = useRef<Set<string>>(new Set());
   const contents = useRef(new Map<string, Awaited<ReturnType<typeof loadFolder>> | null>());
-  /** „Sieht gleich aus“-Vergleich pro Monatsordner (andere Datei, z. B. HEIC ↔ JPEG) – läuft im Hintergrund */
-  const looks = useRef(new Map<string, LookCheck>());
-  /** Zählt Funde der Hintergrund-Vergleiche hoch, damit neu Gefundenes angezeigt wird */
-  const [lookTick, setLookTick] = useState(0);
-  /** Nach dem Sichern: hochgeladene Fotos je Monat – was sich danach als „sieht gleich aus“ herausstellt */
-  const [late, setLate] = useState<{ look: LookCheck; ids: string[] }[]>([]);
 
   const byId = useMemo(() => new Map(files.map((f, i) => [`f${i}`, f])), [files]);
 
@@ -78,7 +71,7 @@ export default function AutoUploadSheet({
     let cancelled = false;
     (async () => {
       try {
-        // Nur Prüfsumme und Aufnahmedatum – der „Sieht gleich aus“-Vergleich läuft danach im Hintergrund
+        // Nur Prüfsumme und Aufnahmedatum: beim Sichern zählen nur byte-gleiche Fotos als Duplikat
         const all = [...byId];
         const slots: (Analysed | undefined)[] = new Array(all.length);
         let i = 0;
@@ -108,16 +101,6 @@ export default function AutoUploadSheet({
           const content = await loadFolder(target.key).catch(() => null);
           contents.current.set(target.key, content);
           if (cancelled) return;
-          // Gleich aussehende Fotos im selben Monatsordner (dort landet dasselbe Foto wieder – gleiches Aufnahmedatum),
-          // im Hintergrund – Sichern geht sofort
-          looks.current.set(
-            target.key,
-            startLookCheck(
-              groupFiles.map((g) => ({ id: g.id, file: byId.get(g.id)!, md5: g.md5 })),
-              content?.files ?? [],
-              () => setLookTick((t) => t + 1),
-            ),
-          );
         }
         if (cancelled) return;
         setGroups(
@@ -132,8 +115,6 @@ export default function AutoUploadSheet({
     })();
     return () => {
       cancelled = true;
-      for (const c of looks.current.values()) c.abort();
-      looks.current.clear();
     };
   }, [byId]);
 
@@ -149,7 +130,6 @@ export default function AutoUploadSheet({
         startNumber: 1,
         existingNames: content?.files.map((f) => f.name) ?? [],
         knownMd5: new Set(seen),
-        lookDup: new Set(looks.current.get(g.target.key)?.found.keys() ?? []),
         folderBytes: content?.files.reduce((s, f) => s + (f.size ?? 0), 0) ?? 0,
         folderHasSubfolders: (content?.folders.length ?? 0) > 0,
         conflictMode,
@@ -158,8 +138,7 @@ export default function AutoUploadSheet({
       for (const e of plan) if (e.status === "upload") seen.add(e.md5);
       return { ...g, plan };
     });
-    // lookTick: neue Funde aus dem Hintergrund-Vergleich
-  }, [groups, conflictMode, lookTick]);
+  }, [groups, conflictMode]);
 
   const all = planned.flatMap((g) => g.plan);
   const sum = summarize(all);
@@ -188,7 +167,6 @@ export default function AutoUploadSheet({
     setPhase("upload");
     let uploaded = 0;
     let skipped = 0;
-    const lateList: { look: LookCheck; ids: string[] }[] = [];
     const uploadedIds: string[] = [];
     const failed: FailedUpload[] = [];
     const logs: LogInput[] = [];
@@ -197,7 +175,6 @@ export default function AutoUploadSheet({
     let accs = accounts.map((a) => ({ ...a }));
     for (const g of planned) {
       if (!g.plan.some((e) => e.status === "upload")) continue;
-      const look = looks.current.get(g.target.key);
       try {
         const r = await executeUpload({
           target: g.target,
@@ -205,12 +182,9 @@ export default function AutoUploadSheet({
           files: byId,
           accounts: accs,
           onProgress: (p) => setDone(uploaded + skipped + p.done),
-          // Erst jetzt als „sieht gleich aus“ erkannt → doch nicht hochladen
-          skip: (e) => !!look?.found.has(e.id),
         });
         uploaded += r.uploaded.length;
         skipped += r.skipped.length;
-        if (look && r.uploaded.length) lateList.push({ look, ids: r.uploaded.map((u) => u.id) });
         uploadedIds.push(...r.uploaded.map((u) => u.id));
         for (const f of r.failed) failed.push({ ...f, target: g.target, files: byId });
         for (const id of r.accountIds) touched.add(id);
@@ -234,7 +208,6 @@ export default function AutoUploadSheet({
     background.current = Promise.all([writeLogs(logs), touched.size ? syncAccounts([...touched]) : Promise.resolve()]).catch(
       () => undefined,
     );
-    setLate(lateList);
     setResult({ uploaded, failed, media: countMedia(filesOf(uploadedIds)), skipped });
     setPhase("done");
   };
@@ -266,10 +239,6 @@ export default function AutoUploadSheet({
     }
   };
 
-  /** Erst nach dem Sichern als „sieht gleich aus“ erkannt (liegen jetzt doppelt im Monatsordner → unter Duplikate) */
-  const lateLook = late.reduce((n, l) => n + l.ids.filter((id) => l.look.found.has(id)).length, 0);
-  const lateBusy = late.some((l) => !l.look.isDone());
-  const lookBusy = [...looks.current.values()].some((c) => !c.isDone());
 
   const close = async () => {
     setClosing(true);
@@ -368,11 +337,6 @@ export default function AutoUploadSheet({
                 )}
               </div>
 
-              {lookBusy && (
-                <p className="faint small" style={{ textAlign: "center", margin: 0 }}>
-                  Vergleicht im Hintergrund, ob etwas gleich aussieht wie ein Foto im Monatsordner – du kannst schon sichern.
-                </p>
-              )}
 
               <button className="btn primary block" disabled={sum.upload === 0} onClick={start}>
                 <Icon name="upload" size={19} /> {mediaCount(upMedia)} sichern
@@ -403,20 +367,6 @@ export default function AutoUploadSheet({
                 <div className="stat-chips">
                   <span className="stat-chip">
                     <b>{sum.duplicate + result.skipped}</b> waren schon im Pool
-                  </span>
-                </div>
-              )}
-              {lateBusy && (
-                <p className="faint small" style={{ textAlign: "center" }}>
-                  <span className="spinner" /> Vergleicht noch, ob etwas gleich aussieht wie ein Foto im Monatsordner …
-                </p>
-              )}
-              {lateLook > 0 && (
-                <div className="banner warn" style={{ margin: 0, width: "100%" }}>
-                  <Icon name="alert" size={18} />
-                  <span>
-                    {lateLook === 1 ? "1 Foto sieht" : `${lateLook} Fotos sehen`} gleich aus wie eines im Monatsordner – erst nach
-                    dem Sichern erkannt. Unter „Duplikate“ kannst du entscheiden, welches bleibt.
                   </span>
                 </div>
               )}
