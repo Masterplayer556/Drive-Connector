@@ -505,20 +505,24 @@ export interface Snapshot {
 export async function fetchStatistics(): Promise<{ months: MonthStat[]; areas: AreaStat[]; folders: FolderStat[]; snapshots: Snapshot[]; kinds: KindStat[] }> {
   // Fotos/Videos getrennt (neuere Funktionen) – fehlen sie, gilt die alte Statistik ohne Aufteilung
   const [m0, k] = await Promise.all([supabase.rpc("upload_months_media", { p_months: 12 }), supabase.rpc("media_kinds")]);
-  const [m, a, f, s] = await Promise.all([
+  const [m, a, f, s, start] = await Promise.all([
     m0.error ? supabase.rpc("upload_months", { p_months: 12 }) : Promise.resolve(m0),
     supabase.rpc("area_usage"),
     supabase.rpc("top_folders", { p_limit: 8 }),
     supabase.from("usage_snapshots").select("day,usage,quota,files").order("day").limit(400),
+    supabase.rpc("pool_start"),
   ]);
   for (const r of [m, a, f, s]) if (r.error) throw new Error(r.error.message);
+  /** Tag des Erst-Uploads (JJJJ-MM-TT, UTC wie die Tage der Aufzeichnung) – fehlt die Funktion, wird nichts weggelassen */
+  const firstDay = !start.error && typeof start.data === "string" ? new Date(start.data).toISOString().slice(0, 10) : null;
   const num = <T extends object>(rows: T[]) =>
     rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && /^\d+$/.test(v) ? Number(v) : v])) as T);
   return {
     months: num((m.data ?? []) as MonthStat[]),
     areas: num((a.data ?? []) as AreaStat[]),
     folders: num((f.data ?? []) as FolderStat[]),
-    snapshots: num((s.data ?? []) as Snapshot[]),
+    // Speicherverlauf ohne die Tage vor dem Erst-Upload (sonst ist der grosse Sprung alles, was man sieht)
+    snapshots: num((s.data ?? []) as Snapshot[]).filter((x) => !firstDay || x.day >= firstDay),
     kinds: k.error ? [] : num((k.data ?? []) as KindStat[]),
   };
 }
