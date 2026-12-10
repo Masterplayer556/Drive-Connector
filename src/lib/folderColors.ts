@@ -7,43 +7,73 @@ import { folderHue } from "./theme";
 /** Auswahl für die Farbpalette (Farbtöne) */
 export const FOLDER_HUES = [0, 22, 42, 95, 145, 175, 198, 220, 255, 280, 315, 340];
 
+// Auch auf dem Gerät gemerkt: sofort da beim Start und ohne Netz (offline gesicherte Ordner behalten ihre Farbe)
+const STORE_KEY = "drivepool.folderColors";
+
 let colors: Map<string, number> | null = null;
+/** Vom Server geladen (sonst nur der Stand vom Gerät) */
+let fresh = false;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+function stored(): Map<string, number> {
+  if (colors) return colors;
+  try {
+    colors = new Map(Object.entries(JSON.parse(localStorage.getItem(STORE_KEY) ?? "{}") as Record<string, number>));
+  } catch {
+    colors = new Map();
+  }
+  return colors;
+}
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(stored())));
+  } catch {
+    /* ignorieren */
+  }
+}
+
 function load(): Promise<void> {
-  if (colors) return Promise.resolve();
+  stored();
+  if (fresh) return Promise.resolve();
   loading ??= (async () => {
+    await null; // erst nach dem Merken von `loading` – sonst könnte ein sofortiger Fehler es nicht zurücksetzen
     try {
-      const { data } = await supabase.from("folder_colors").select("path_key,hue");
+      const { data, error } = await supabase.from("folder_colors").select("path_key,hue");
+      if (error) throw error;
       colors = new Map((data ?? []).map((r) => [r.path_key as string, r.hue as number]));
+      fresh = true;
+      persist();
+      emit();
     } catch {
-      colors = new Map();
+      // Kein Netz: gemerkte Farben bleiben, beim nächsten Mal wieder versuchen
+      loading = null;
     }
-    emit();
   })();
   return loading;
 }
 
 /** Farbton eines Ordners: eigene Farbe, sonst aus dem Namen. */
 export function hueOf(key: string, name: string): number {
-  return colors?.get(key) ?? folderHue(name);
+  return stored().get(key) ?? folderHue(name);
 }
 
 export function customHue(key: string): number | null {
-  return colors?.get(key) ?? null;
+  return stored().get(key) ?? null;
 }
 
 export async function setFolderHue(key: string, hue: number | null): Promise<void> {
   await load();
   if (hue === null) {
-    colors!.delete(key);
+    stored().delete(key);
+    persist();
     emit();
     const { error } = await supabase.from("folder_colors").delete().eq("path_key", key);
     if (error) throw new Error(error.message);
   } else {
-    colors!.set(key, hue);
+    stored().set(key, hue);
+    persist();
     emit();
     const { error } = await supabase
       .from("folder_colors")
@@ -55,7 +85,7 @@ export async function setFolderHue(key: string, hue: number | null): Promise<voi
 /** Beim Umbenennen/Verschieben die Farbe mitnehmen (auch für Unterordner). */
 export async function moveFolderHues(fromKey: string, toKey: string): Promise<void> {
   await load();
-  const moves = [...colors!].filter(([k]) => k === fromKey || k.startsWith(fromKey + "/"));
+  const moves = [...stored()].filter(([k]) => k === fromKey || k.startsWith(fromKey + "/"));
   for (const [k, h] of moves) {
     await setFolderHue(k, null);
     await setFolderHue(toKey + k.slice(fromKey.length), h);
