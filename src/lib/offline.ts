@@ -2,12 +2,11 @@
 // Vorschau (1600 px) auf dem Gerät sichern, dazu die Ordnerinhalte. Die App zeigt sie dann auch ohne Netz.
 // Videos und Originale kommen nicht mit (zu gross) – sie brauchen weiterhin Netz.
 import { loadFolder } from "./cache";
-import { listUrl, offlineCache, snapshotUrl } from "./offlineStore";
+import { listUrl, OFFLINE_INDEX_KEY as INDEX_KEY, offlineCache, snapshotUrl } from "./offlineStore";
 import { cachedThumbBlob, GRID_SIZE, thumbCacheUrl, VIEW_SIZE } from "./thumbs";
 import { fetchThumbBlobs } from "./thumbSource";
 import type { FolderContent, Item } from "./types";
 
-const INDEX_KEY = "drivepool.offline";
 /** Höchstens so viele Unterordner pro gesichertem Ordner */
 const MAX_FOLDERS = 300;
 const SIZES = [GRID_SIZE, VIEW_SIZE];

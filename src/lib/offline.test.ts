@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { orphanedUrls, photosOf } from "./offline";
+import { offlineView } from "./offlineStore";
 import type { Item } from "./types";
 
 const item = (id: string, mime: string, account = "a"): Item => ({
@@ -22,5 +23,26 @@ describe("orphanedUrls", () => {
   it("behält Bilder, die ein anderer offline Ordner braucht", () => {
     expect(orphanedUrls(["a", "b", "c", "a"], [["b"], ["x", "c"]])).toEqual(["a"]);
     expect(orphanedUrls(["a"], [])).toEqual(["a"]);
+  });
+});
+
+describe("offlineView", () => {
+  const folder = (key: string) => ({ key, name: key.split("/").pop()!, path: key, parts: [] });
+  const content = { folders: [folder("archiv/2024"), folder("archiv/2025")], files: [item("1", "image/jpeg")] };
+
+  it("zeigt im gesicherten Ordner (und darunter) alles", () => {
+    expect(offlineView("archiv/2024", content, ["archiv/2024"])).toBe(content);
+    expect(offlineView("archiv/2024/mai", content, ["archiv/2024"])).toBe(content);
+  });
+  it("zeigt darüber nur den Weg zu gesicherten Ordnern, ohne Fotos", () => {
+    const v = offlineView("archiv", content, ["archiv/2024/mai"]);
+    expect(v.folders.map((f) => f.key)).toEqual(["archiv/2024"]);
+    expect(v.files).toEqual([]);
+    expect(offlineView("", { folders: [folder("archiv"), folder("privat")], files: [] }, ["archiv/2024"]).folders.map((f) => f.key)).toEqual([
+      "archiv",
+    ]);
+  });
+  it("ähnliche Namen zählen nicht als Weg", () => {
+    expect(offlineView("", { folders: [folder("arch")], files: [] }, ["archiv"]).folders).toEqual([]);
   });
 });
