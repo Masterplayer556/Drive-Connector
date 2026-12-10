@@ -511,7 +511,9 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
   const onTapFile = useCallback((f: Item, i: number) => tapFile.current(f, i), []);
 
   // Foto gedrückt halten und auf einen Ordner ziehen → verschieben (im Auswahlmodus: alle ausgewählten)
-  const dragMove = useDragToFolder<{ items: Item[]; folders: LogicalFolder[] }>({
+  // Während des Ziehens: kurz über einem Ordner halten öffnet ihn, „Zurück“ und der Pfad gehen nach oben –
+  // loslassen neben einem Ordner verschiebt dann in den gerade offenen Ordner.
+  const dragMove = useDragToFolder<{ items: Item[]; folders: LogicalFolder[]; from: string }>({
     disabled: viewer !== null,
     begin: (el) => {
       const f = files.find((x) => itemKey(x) === el.dataset.itemKey);
@@ -519,24 +521,44 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
       const group = selectMode && selected.has(itemKey(f));
       const items = group ? selectedItems : [f];
       const folders = group ? selectedFolderList : [];
-      // Nicht in sich selbst oder in einen mitgezogenen Ordner
-      return { payload: { items, folders }, count: items.length + folders.length, exclude: new Set([current.key, ...folders.map((x) => x.key)]) };
+      const from = current.key;
+      // Nicht in einen mitgezogenen Ordner (oder darunter) – und nicht dorthin, wo die Fotos schon liegen
+      const inDragged = (k: string) => folders.some((x) => k === x.key || k.startsWith(`${x.key}/`));
+      return {
+        payload: { items, folders, from },
+        count: items.length + folders.length,
+        canDrop: (k) => !!k && k !== from && !inDragged(k),
+        canOpen: (k) => !inDragged(k),
+      };
     },
-    // Mit einem zweiten Finger weitere Fotos antippen → kommen mit
+    // Mit einem zweiten Finger weitere Fotos antippen → kommen mit (auch aus anderen Ordnern)
     add: (what, el) => {
       const f = files.find((x) => itemKey(x) === el.dataset.itemKey);
       if (!f || what.items.some((x) => itemKey(x) === itemKey(f))) return null;
       const items = [...what.items, f];
-      return { payload: { items, folders: what.folders }, count: items.length + what.folders.length };
+      return { payload: { ...what, items }, count: items.length + what.folders.length };
     },
+    onSpring: (el) => {
+      const s = el.dataset.spring ?? "";
+      if (s === "back") return goTo(stack.length - 2);
+      if (s.startsWith("crumb:")) return goTo(Number(s.slice(6)));
+      const key = el.dataset.springKey ?? el.dataset.dropKey;
+      const name = el.dataset.springName ?? el.dataset.dropName;
+      if (s === "folder" && key !== undefined && name) open({ key, name, path: el.dataset.springPath ?? el.dataset.dropPath ?? "", parts: [] });
+    },
+    // Neben einem Ordner losgelassen → in den gerade offenen Ordner (nicht ganz oben im Drive)
+    here: () => (stack.length > 1 ? current : null),
     onDrop: (what, target) => {
-      // Pfad bis zum Ziel: Unterordner von hier oder ein Ordner weiter oben im Pfad
+      // Pfad bis zum Ziel: Unterordner von hier, ein Ordner weiter oben im Pfad oder der offene Ordner selbst
       const upIndex = stack.findIndex((c) => c.key === target.key);
       const path = upIndex >= 0 ? stack.slice(0, upIndex + 1) : [...stack, target];
-      setDropMove({ ...what, target: path });
+      setDropMove({ items: what.items, folders: what.folders, target: path });
     },
   });
   const draggingKeys = useMemo(() => new Set(dragMove.drag?.payload.items.map(itemKey) ?? []), [dragMove.drag]);
+  const dragFrom = dragMove.drag?.payload.from;
+  const dragHint =
+    dragFrom !== undefined && stack.length > 1 && current.key !== dragFrom ? `Loslassen = nach „${current.name}“` : undefined;
 
   // Ziehen zum Aktualisieren
   const onTouchStart = (e: React.TouchEvent) => {
@@ -574,7 +596,7 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
 
   return (
     <div className="view" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
-      <DragGhost drag={dragMove.drag} />
+      <DragGhost drag={dragMove.drag} hint={dragHint} />
       <div
         className={`ptr ${refreshing ? "spinning" : ""} ${pull ? "dragging" : ""} ${pull >= PULL_TRIGGER ? "armed" : ""}`}
         style={{ ["--pull" as string]: `${refreshing ? 64 : pull}px` }}
@@ -606,7 +628,16 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
           eyebrow={stack.length > 2 ? stack[stack.length - 2].name : "Drive"}
           title={current.name}
           left={
-            <button className="icon-btn" onClick={() => goTo(stack.length - 2)} aria-label="Zurück">
+            <button
+              className="icon-btn"
+              onClick={() => goTo(stack.length - 2)}
+              aria-label="Zurück"
+              // Beim Ziehen: kurz darüber halten = eine Ebene zurück; darauf loslassen = in den Ordner darüber
+              data-spring="back"
+              {...(stack.length > 2
+                ? { "data-drop-key": stack[stack.length - 2].key, "data-drop-path": stack[stack.length - 2].path, "data-drop-name": stack[stack.length - 2].name }
+                : {})}
+            >
               <Icon name="chevronLeft" />
             </button>
           }
@@ -637,7 +668,8 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
                   key={c.key + i}
                   className={`crumb ${i === stack.length - 1 ? "current" : ""}`}
                   onClick={() => goTo(i)}
-                  // Foto hierher ziehen = eine Ebene (oder mehr) nach oben verschieben
+                  // Foto hierher ziehen = eine Ebene (oder mehr) nach oben verschieben; darüber halten = dorthin gehen
+                  {...(i < stack.length - 1 ? { "data-spring": `crumb:${i}` } : {})}
                   {...(i > 0 && i < stack.length - 1 ? { "data-drop-key": c.key, "data-drop-path": c.path, "data-drop-name": c.name } : {})}
                 >
                   {i === 0 ? <Icon name="grid" size={13} /> : null}
@@ -1075,7 +1107,8 @@ function FolderGrid({
           className={`folder ${f.parts.length === 0 ? "pending" : ""} ${select?.keys.has(f.key) ? "selected" : ""}`}
           style={{ ["--i" as string]: i, ["--h" as string]: hueOf(f.key, f.name) }}
           // Ziel für „Foto hierher ziehen“ (nicht, solange der Ordner noch erstellt wird)
-          {...(f.parts.length ? { "data-drop-key": f.key, "data-drop-path": f.path, "data-drop-name": f.name } : {})}
+          // Beim Ziehen darüber halten = Ordner öffnen
+          {...(f.parts.length ? { "data-drop-key": f.key, "data-drop-path": f.path, "data-drop-name": f.name, "data-spring": "folder" } : {})}
           onPointerDown={(e) => {
             void prefetchFolder(f.key).then((c) => c && warmThumbs(c.files));
             if (!onLongPress || f.parts.length === 0) return;
@@ -1234,6 +1267,9 @@ function Insights({ items, onOpenPath }: { items: Insight[]; onOpenPath: (path: 
   );
 }
 
+/** Bereich beim Ziehen öffnen: kurz darüber halten (verschoben wird erst in einem Ordner darin) */
+const springAttrs = (f: LogicalFolder) => ({ "data-spring": "folder", "data-spring-key": f.key, "data-spring-path": f.path, "data-spring-name": f.name });
+
 function RootContent({
   accounts,
   content,
@@ -1309,7 +1345,12 @@ function RootContent({
       ) : (
         <div className="areas stagger">
           {(archiv ?? legacy) && (
-            <button className="area-card archiv" style={{ ["--i" as string]: 0 }} onClick={() => onOpen((archiv ?? legacy)!)}>
+            <button
+              className="area-card archiv"
+              style={{ ["--i" as string]: 0 }}
+              onClick={() => onOpen((archiv ?? legacy)!)}
+              {...springAttrs((archiv ?? legacy)!)}
+            >
               <span className="area-icon">
                 <Icon name="archive" />
               </span>
@@ -1321,7 +1362,7 @@ function RootContent({
             </button>
           )}
           {privat && (
-            <button className="area-card privat" style={{ ["--i" as string]: 1 }} onClick={() => onOpen(privat)}>
+            <button className="area-card privat" style={{ ["--i" as string]: 1 }} onClick={() => onOpen(privat)} {...springAttrs(privat)}>
               <span className="area-icon">
                 <Icon name="lock" />
               </span>

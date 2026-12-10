@@ -298,6 +298,21 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
     if (ok) await removeItems(items);
   };
 
+  /** „Sieht gleich aus“: alle markierten Fotos aller Gruppen auf einmal löschen (das beste bleibt jeweils) */
+  const lookRemoving = lookFocus.flatMap(removing);
+  const lookWasted = lookRemoving.reduce((s, i) => s + (i.size ?? 0), 0);
+  const cleanAllLooks = async () => {
+    if (!lookRemoving.length) return;
+    const n = lookRemoving.length;
+    const ok = await ui.confirm({
+      title: `${n} gleich aussehende${n === 1 ? "s Foto" : " Fotos"} löschen?`,
+      message: `Pro Gruppe bleiben die markierten Fotos erhalten (vorausgewählt das beste). Die anderen landen im Papierkorb (${formatBytes(lookWasted)}).`,
+      confirmLabel: "Alle löschen",
+      danger: true,
+    });
+    if (ok) await removeItems(lookRemoving);
+  };
+
   const accIndex = (id: string) => accounts.findIndex((a) => a.id === id);
 
   const mark = (id: string, value: boolean) => {
@@ -440,6 +455,13 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
             {lookInfo.count > 0 && `${scanned} Fotos geprüft.`}
             {fining > 0 && " Screenshots werden genau verglichen …"}
           </p>
+          {lookFocus.length > 0 && (
+            <div className="stack pad" style={{ marginTop: 10 }}>
+              <button className="btn danger block" disabled={!lookRemoving.length || fining > 0} onClick={cleanAllLooks}>
+                <Icon name="trash" size={18} /> Alle löschen ({lookRemoving.length} · {formatBytes(lookWasted)})
+              </button>
+            </div>
+          )}
           <div className="stagger">{lookFocus.slice(0, shownLook).map((g, gi) => groupCard(g, gi))}</div>
           {shownLook < lookFocus.length && (
             <div className="stack pad">
