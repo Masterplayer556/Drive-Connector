@@ -137,9 +137,12 @@ export default function KontenView({
     if (!connected && !failed) return;
     handled.current = true;
     clearParams("konten");
-    if (failed) ui.toast(failed, "error");
+    // Den Text aus der Adresse nur zeigen, wenn dieses Gerät eben selbst „Konto verbinden“ gestartet hat –
+    // sonst könnte ein fremder Link beliebigen Text als Fehlermeldung der App anzeigen (Phishing)
+    const own = connectStartedRecently();
+    if (failed) ui.toast(own ? failed.slice(0, 300) : "Verbinden mit Google fehlgeschlagen", "error");
     else {
-      ui.toast(`${connected} verbunden`, "ok");
+      ui.toast(own ? `${connected} verbunden` : "Konto verbunden", "ok");
       void sync();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,6 +154,11 @@ export default function KontenView({
       const { url } = await callFunction<{ url: string }>("google-connect", {
         returnTo: window.location.origin + window.location.pathname,
       });
+      try {
+        localStorage.setItem(CONNECT_KEY, String(Date.now()));
+      } catch {
+        /* ohne Speicher: dann eben die allgemeine Meldung */
+      }
       window.location.href = url;
     } catch (e) {
       ui.toast(e instanceof Error ? e.message : String(e), "error");
@@ -256,4 +264,17 @@ export default function KontenView({
       </div>
     </div>
   );
+}
+
+/** Merker: auf diesem Gerät wurde „Konto verbinden“ gestartet (für die Meldung nach der Rückkehr von Google) */
+const CONNECT_KEY = "drivepool-connect-started";
+
+function connectStartedRecently(): boolean {
+  try {
+    const at = Number(localStorage.getItem(CONNECT_KEY));
+    localStorage.removeItem(CONNECT_KEY);
+    return at > 0 && Date.now() - at < 30 * 60_000;
+  } catch {
+    return false;
+  }
 }
