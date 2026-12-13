@@ -30,11 +30,28 @@ function pruneOldAssets() {
     .catch(() => undefined);
 }
 
+/**
+ * Alle Programmteile dieser Version vorab speichern (ausser der grossen KI-Laufzeit .wasm). Sonst kämen
+ * nachgeladene Teile (Foto-Ansicht, Papierkorb …) erst in den Speicher, wenn man sie online einmal öffnet –
+ * und weil beim Update die alten Teile gelöscht werden, fehlte die Foto-Ansicht danach offline.
+ * Einzeln statt addAll: ein Teil, der nicht kommt, verhindert nicht alle anderen.
+ */
+function precacheAssets(c) {
+  if (!ASSETS) return Promise.resolve();
+  const wanted = ASSETS.filter((a) => !a.endsWith(".wasm"));
+  return Promise.all(
+    wanted.map((a) => {
+      const url = new URL(a, self.location).toString();
+      return c.match(url).then((hit) => hit || c.add(url).catch(() => undefined));
+    }),
+  );
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(SHELL))
+      .then((c) => c.addAll(SHELL).then(() => precacheAssets(c)))
       .catch(() => undefined)
       .then(() => self.skipWaiting()),
   );
