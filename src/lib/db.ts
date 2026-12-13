@@ -509,7 +509,9 @@ export async function fetchStatistics(): Promise<{ months: MonthStat[]; areas: A
     m0.error ? supabase.rpc("upload_months", { p_months: 12 }) : Promise.resolve(m0),
     supabase.rpc("area_usage"),
     supabase.rpc("top_folders", { p_limit: 8 }),
-    supabase.from("usage_snapshots").select("day,usage,quota,files").order("day").limit(400),
+    // Die neusten 400 Tage (absteigend holen, unten wieder umdrehen) – aufsteigend mit limit kämen nach
+    // 400 Tagen immer dieselben alten Tage und der Verlauf bliebe stehen
+    supabase.from("usage_snapshots").select("day,usage,quota,files").order("day", { ascending: false }).limit(400),
     supabase.rpc("pool_start"),
   ]);
   for (const r of [m, a, f, s]) if (r.error) throw new Error(r.error.message);
@@ -522,7 +524,9 @@ export async function fetchStatistics(): Promise<{ months: MonthStat[]; areas: A
     areas: num((a.data ?? []) as AreaStat[]),
     folders: num((f.data ?? []) as FolderStat[]),
     // Speicherverlauf ohne die Tage vor dem Erst-Upload (sonst ist der grosse Sprung alles, was man sieht)
-    snapshots: num((s.data ?? []) as Snapshot[]).filter((x) => !firstDay || x.day >= firstDay),
+    snapshots: num((s.data ?? []) as Snapshot[])
+      .reverse()
+      .filter((x) => !firstDay || x.day >= firstDay),
     kinds: k.error ? [] : num((k.data ?? []) as KindStat[]),
   };
 }
