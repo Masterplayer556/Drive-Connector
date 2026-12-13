@@ -92,18 +92,26 @@ export function planUpload(input: PlanInput): PlanEntry[] {
     }
   }
 
-  // 2. Ordner ohne Unterordner: Grenze 15 GB (Regel 4)
+  const tapped = new Set(input.orderMode ? input.order : []);
+
+  // 2. Ordner ohne Unterordner: Grenze 15 GB (Regel 4). Fotos, die wegen eines Namenskonflikts gar nicht
+  //    hochgeladen werden (Modus „überspringen“, siehe Schritt 3), zählen nicht mit.
   if (!input.folderHasSubfolders) {
     let bytes = input.folderBytes;
+    const names = new Set(input.existingNames.map((n) => n.toLowerCase()));
     for (const e of entries) {
       if (e.status !== "upload") continue;
+      const keepsName = !tapped.has(e.id) && pureNumber(e.originalName) === null;
+      if (keepsName && input.conflictMode !== "rename" && names.has(e.originalName.toLowerCase())) continue;
       if (bytes + e.size >= limit) e.status = "limit";
-      else bytes += e.size;
+      else {
+        bytes += e.size;
+        if (keepsName) names.add(e.originalName.toLowerCase());
+      }
     }
   }
 
   // 3. Namen – im Reihenfolge-Modus bekommen nur angetippte Fotos eine Nummer
-  const tapped = new Set(input.orderMode ? input.order : []);
   const taken = new Set(input.existingNames.map((n) => n.toLowerCase()));
   let next = input.startNumber;
   for (const e of entries) {
