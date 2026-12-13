@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { offerUndo, undoAll, undoFileMoves, undoFolderMove, type MovedFile } from "../lib/undo";
 import { invalidateAll, invalidateFolder, loadFolder, patchFolder } from "../lib/cache";
 import { fetchFolderParts, syncAccounts, writeLogs, type LogInput } from "../lib/db";
-import { moveLogicalFolder, PathResolver, pathSegments, SEALED_MESSAGE } from "../lib/folders";
+import { moveLogicalFolder, PartialFolderError, PathResolver, pathSegments, SEALED_MESSAGE } from "../lib/folders";
 import { crossesSealed } from "../lib/placement";
 import { moveWithin } from "../lib/google";
 import { planMove } from "../lib/move";
@@ -124,6 +124,7 @@ export default function MoveSheet({
         const change = await moveLogicalFolder(f, current, accounts);
         undos.push(undoFolderMove(f, current, change));
       } catch (err) {
+        if (err instanceof PartialFolderError) undos.push(undoFolderMove(f, current, err.change));
         errors.push(`${f.name}: ${err instanceof Error ? err.message : String(err)}`);
       }
       setDone((d) => d + 1);

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { offerUndo, undoAll, undoFileRenames, undoFolderRename } from "../lib/undo";
 import { syncAccounts, writeLogs, type LogInput } from "../lib/db";
-import { renameLogicalFolder } from "../lib/folders";
+import { PartialFolderError, renameLogicalFolder } from "../lib/folders";
 import { updateItem } from "../lib/google";
 import { validFolderName, withOriginalName } from "../lib/naming";
 import { planBatchRename } from "../lib/renameplan";
@@ -92,6 +92,7 @@ export default function RenameSheet({
         const change = await renameLogicalFolder(f, s.to); // schreibt selbst ins Protokoll und gleicht ab
         undos.push(undoFolderRename(f, s.to, change));
       } catch (e) {
+        if (e instanceof PartialFolderError) undos.push(undoFolderRename(f, s.to, e.change));
         errors.push(`${s.from}: ${e instanceof Error ? e.message : String(e)}`);
       }
       setDone((d) => d + 1);
