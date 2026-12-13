@@ -6479,6 +6479,35 @@ p {
   gap: 10px;
 }
 
+/* Hülle um jede Karte (Windowed.tsx): weit weg vom Bildschirm nur ein leerer Platzhalter in derselben Höhe.
+   flow-root: die Abstände der Karte zählen zur gemessenen Höhe (sonst springt die Liste beim Wechsel). */
+.windowed {
+  display: flow-root;
+}
+
+/* Den Ausgleich beim Erscheinen einer Karte über dem Bildschirm macht Windowed.tsx selbst – die eigene
+   Korrektur mancher Browser käme sonst dazu, und die Liste spränge um denselben Betrag zurück */
+html:has(.windowed),
+html:has(.windowed) body {
+  overflow-anchor: none;
+}
+
+/* Duplikate: Karten und Kacheln ohne eigene Glas-Unschärfe und ohne Glanz-Ebene. Hunderte weichgezeichnete
+   Karten mit Fotos darunter brauchten auf dem iPhone so viel Grafikspeicher, dass iOS die Seite beendete
+   (beim „Weitere anzeigen“, beim Öffnen eines Fotos – die Seite dahinter wird dabei überblendet – und beim
+   schnellen Scrollen). Dafür etwas dichter gefüllt, wie die Ordner-Kacheln. */
+.dup-group.glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background:
+    var(--lg-fill),
+    rgba(var(--surface-rgb), 0.28);
+}
+
+.dup-group.glass::after {
+  display: none;
+}
+
 .dup-row {
   display: grid;
   grid-auto-flow: column;
@@ -6522,7 +6551,8 @@ p {
   border-radius: 999px;
   color: var(--on-accent);
   background: var(--grad);
-  animation: popIn 0.35s var(--spring) both;
+  /* Kein Aufpoppen beim Erscheinen: Karten kommen beim Scrollen laufend neu dazu */
+  transition: background-color 0.2s ease;
 }
 
 /* Pfad unter der Kachel: ganz zeigen (Ordner, darunter der Dateiname) – lange Pfade brechen um statt abgeschnitten zu werden */
@@ -7554,9 +7584,8 @@ body.drag-moving .drop-spring {
   border: 0;
   border-radius: 50%;
   color: #fff;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* Ohne Weichzeichner: einer pro Kachel kostete auf dem iPhone zu viel Grafikspeicher */
+  background: rgba(0, 0, 0, 0.62);
 }
 .dup-zoom:active {
   transform: scale(0.9);

@@ -14,6 +14,11 @@ const LINK_TTL = 30 * 60_000;
 
 /** Vorschau-Links pro Konto+Ordner kurz merken (sonst bei jedem Paket die Ordnerliste neu abfragen). */
 const linkCache = new Map<string, { at: number; links: Map<string, string> }>();
+/**
+ * Höchstens so viele Ordner merken (zuletzt benutzte bleiben). Ein grosser Ordner hat tausende Links –
+ * ohne Grenze wuchs der Speicher z. B. bei den Duplikaten (Fotos aus vielen Ordnern) immer weiter.
+ */
+const LINK_FOLDERS = 24;
 
 /** Zähler zum Nachprüfen (in der Konsole: drivepoolThumbStats) */
 export const thumbStats = { direct: 0, viaSupabase: 0 };
@@ -48,7 +53,14 @@ async function linksFor(accountId: string, folderId: string | null, ids: string[
   if (fresh && ids.every((id) => fresh.has(id))) return fresh;
   const links = await thumbnailLinks(accountId, folderId, ids.filter((id) => !fresh?.has(id)));
   const merged = new Map([...(fresh ?? []), ...links]);
-  if (folderId) linkCache.set(key, { at: fresh ? hit!.at : Date.now(), links: merged });
+  if (folderId) {
+    linkCache.delete(key); // ans Ende: zuletzt benutzt
+    linkCache.set(key, { at: fresh ? hit!.at : Date.now(), links: merged });
+    for (const old of linkCache.keys()) {
+      if (linkCache.size <= LINK_FOLDERS) break;
+      linkCache.delete(old);
+    }
+  }
   return merged;
 }
 

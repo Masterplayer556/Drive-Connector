@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dupKey, inRandom, lookKey, needsFine, pickOne, qualityFirst, suggestRemoval } from "./duplicates";
+import { dupKey, inRandom, lookKey, mergeSameId, needsFine, pickOne, qualityFirst, suggestRemoval } from "./duplicates";
 import type { Item } from "./types";
 
 const it_ = (id: string, path: string): Item => {
@@ -80,5 +80,32 @@ describe("Duplikate", () => {
   it("Schlüssel einer „Sieht gleich aus“-Gruppe hängt nicht von der Reihenfolge ab", () => {
     expect(lookKey(["b", "a", "b"])).toBe("look:a+b");
     expect(lookKey(["a", "b"])).toBe(lookKey(["b", "a"]));
+  });
+});
+
+describe("Gruppen zusammenlegen", () => {
+  const grp = (id: string, items: Item[], ignored = false) => ({ id, items, total: items.length, ignored });
+  it("gleiche Prüfsumme zweimal (z. B. Grösse fehlt bei einer Kopie) → eine Gruppe, jede Datei einmal", () => {
+    const a = it_("1", "A/x.jpg");
+    const b = it_("2", "A/x (1).jpg");
+    const c = it_("3", "B/x.jpg");
+    const out = mergeSameId([grp("m1", [a, b], true), grp("m2", [a, c]), grp("m1", [b, c], true)]);
+    expect(out.map((g) => g.id)).toEqual(["m1", "m2"]);
+    expect(out[0].items.map(dupKey)).toEqual([a, b, c].map(dupKey));
+    expect(out[0].total).toBe(3);
+    expect(out[0].ignored).toBe(true);
+  });
+  it("„bewusst behalten“ nur, wenn alle Teile es waren", () => {
+    const out = mergeSameId([grp("m", [it_("1", "A/x.jpg"), it_("2", "A/y.jpg")], true), grp("m", [it_("3", "B/x.jpg")], false)]);
+    expect(out[0].ignored).toBe(false);
+  });
+  it("weniger als zwei Kopien (auch nach Entfernen doppelter Einträge) → keine Gruppe", () => {
+    const a = it_("1", "A/x.jpg");
+    expect(mergeSameId([grp("m", [a]), grp("n", [a, a]), grp("o", [])])).toEqual([]);
+  });
+  it("Eingaben bleiben unverändert", () => {
+    const first = grp("m", [it_("1", "A/x.jpg"), it_("2", "A/y.jpg")]);
+    mergeSameId([first, grp("m", [it_("3", "B/x.jpg")])]);
+    expect(first.items).toHaveLength(2);
   });
 });
