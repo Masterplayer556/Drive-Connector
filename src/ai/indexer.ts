@@ -81,10 +81,17 @@ const onSynced = () => {
   syncTimer = setTimeout(() => {
     syncTimer = null;
     pendingRecheck = true;
+    catalogDirty = true;
     wakeAll();
   }, 20_000);
 };
 let pendingRecheck = false;
+/**
+ * Katalog beim nächsten Durchgang frisch aus der Datenbank holen (statt aus dem 10-Minuten-Speicher in catalog.ts)?
+ * Nur nach einem Abgleich, beim Start und auf Knopfdruck – nicht bei jeder Rückkehr in die App (sonst jedes Mal
+ * rund 8 MB und 22 Anfragen, auch wenn längst alles gelernt ist).
+ */
+let catalogDirty = true;
 const onVisible = () => {
   if (document.visibilityState !== "visible") return;
   if (state.turbo) void lockScreen();
@@ -118,6 +125,7 @@ export function startCloudLearning() {
   cloudRun = true;
   held = false;
   pendingRecheck = true;
+  catalogDirty = true;
   wakeAll();
 }
 
@@ -224,7 +232,8 @@ const BATCH = 16;
 /** Ein Durchgang. "wait" = es gäbe noch zu lernen, aber nicht hier/jetzt (Cloud-Modell). */
 async function pass(stopped: () => boolean): Promise<"done" | "wait"> {
   const spec = MODELS[aiModel()];
-  const items = await catalog(true);
+  const items = await catalog(catalogDirty);
+  catalogDirty = false;
   // Cloud-Modell: zuerst holen, was der PC schon gelernt hat
   if (spec.cloud) {
     set({ phase: "syncing" });
@@ -432,6 +441,7 @@ export function startIndexer() {
   window.addEventListener("touchmove", onInput, { passive: true });
   document.addEventListener("visibilitychange", onVisible);
   window.addEventListener("drivepool-synced", onSynced);
+  catalogDirty = true;
   set({ phase: "start", error: null, rate: 0 });
 
   void (async () => {
