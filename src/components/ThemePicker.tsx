@@ -19,6 +19,7 @@ import {
   type ThemePrefs,
 } from "../lib/theme";
 import {
+  relocateWeather,
   setWeatherOn,
   storedWeather,
   WEATHER_EVENT,
@@ -419,12 +420,7 @@ function WeatherRow() {
     window.addEventListener(WEATHER_EVENT, again);
     return () => window.removeEventListener(WEATHER_EVENT, again);
   }, []);
-  const toggle = async (next: boolean) => {
-    setBusy(true);
-    setNote("");
-    const r = await setWeatherOn(next);
-    setBusy(false);
-    setOn(weatherOn());
+  const report = (r: "ok" | "denied" | "error") => {
     if (r === "denied")
       setNote(
         "Standort nicht erlaubt – in den Einstellungen des iPhones für die App freigeben.",
@@ -432,29 +428,54 @@ function WeatherRow() {
     else if (r === "error")
       setNote("Wetter gerade nicht erreichbar – später nochmal versuchen.");
   };
+  const toggle = async (next: boolean) => {
+    setBusy(true);
+    setNote("");
+    const r = await setWeatherOn(next);
+    setBusy(false);
+    setOn(weatherOn());
+    report(r);
+  };
+  const relocate = async () => {
+    setBusy(true);
+    setNote("");
+    const r = await relocateWeather();
+    setBusy(false);
+    report(r);
+  };
   const w = on ? storedWeather() : null;
   return (
-    <label className="switch-row glass" style={{ margin: "10px 18px 0" }}>
-      <span>
-        <strong>Live-Wetter</strong>
-        <div className="muted small">
-          {note ||
-            (busy
-              ? "Standort und Wetter werden abgefragt …"
-              : w
-                ? `Jetzt draussen: ${WEATHER_LABEL[w.kind]}, ${w.temp}°, Wind ${w.wind} km/h`
-                : `Regen, Schnee, Nebel, Gewitter und Sturm vom Standort in ${listNames(WEATHER_THEMES)} (auf etwa 10 km gerundet, über Open-Meteo)`)}
+    <>
+      <label className="switch-row glass" style={{ margin: "10px 18px 0" }}>
+        <span>
+          <strong>Live-Wetter</strong>
+          <div className="muted small">
+            {note ||
+              (busy
+                ? "Standort und Wetter werden abgefragt …"
+                : w
+                  ? `Jetzt draussen: ${WEATHER_LABEL[w.kind]}, ${w.temp}°, Wind ${w.wind} km/h`
+                  : `Regen, Schnee, Nebel, Gewitter und Sturm vom Standort in ${listNames(WEATHER_THEMES)} (auf etwa 10 km gerundet, über Open-Meteo)`)}
+          </div>
+        </span>
+        <span className="switch">
+          <input
+            type="checkbox"
+            checked={on}
+            disabled={busy}
+            onChange={(e) => void toggle(e.target.checked)}
+          />
+          <span />
+        </span>
+      </label>
+      {on && (
+        <div className="pad small" style={{ marginTop: 6 }}>
+          <span className="faint">Der Standort wird nur beim Einschalten bestimmt und gemerkt. </span>
+          <button className="link small" disabled={busy} onClick={() => void relocate()}>
+            Standort aktualisieren
+          </button>
         </div>
-      </span>
-      <span className="switch">
-        <input
-          type="checkbox"
-          checked={on}
-          disabled={busy}
-          onChange={(e) => void toggle(e.target.checked)}
-        />
-        <span />
-      </span>
-    </label>
+      )}
+    </>
   );
 }

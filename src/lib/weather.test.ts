@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseWeather, storedWeather, weatherKind } from "./weather";
+import { parseWeather, refreshWeather, relocateWeather, setWeatherOn, storedPlace, storedWeather, weatherKind } from "./weather";
 
 describe("Live-Wetter", () => {
   it("WMO-Code → Wetter", () => {
@@ -73,6 +73,76 @@ describe("Live-Wetter", () => {
       expect(storedWeather(10)).toBeNull();
       store.set("drivepool.weather.data", "{kaputt");
       expect(storedWeather(10)).toBeNull();
+    });
+  });
+
+  // iPhone-App vom Home-Bildschirm: die Standort-Erlaubnis gilt nur bis zum Schliessen – darum nur einmal fragen
+  describe("Standort nur beim Einschalten", () => {
+    const store = new Map<string, string>();
+    let asked = 0;
+    let deny = false;
+    const urls: string[] = [];
+    beforeEach(() => {
+      store.clear();
+      asked = 0;
+      deny = false;
+      urls.length = 0;
+      vi.stubGlobal("localStorage", {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+        removeItem: (k: string) => void store.delete(k),
+      });
+      vi.stubGlobal("document", { documentElement: { dataset: {} } });
+      vi.stubGlobal("window", { dispatchEvent: () => true });
+      vi.stubGlobal("navigator", {
+        geolocation: {
+          getCurrentPosition: (ok: (p: unknown) => void, fail: (e: unknown) => void) => {
+            asked++;
+            if (deny) fail({ code: 1 });
+            else ok({ coords: { latitude: 47.3769, longitude: 8.5417 } });
+          },
+        },
+      });
+      vi.stubGlobal("fetch", async (url: string) => {
+        urls.push(url);
+        return { ok: true, json: async () => ({ current: { weather_code: 3, temperature_2m: 5, wind_speed_10m: 10 } }) };
+      });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("fragt beim Einschalten, danach nie mehr von selbst", async () => {
+      expect(await setWeatherOn(true)).toBe("ok");
+      expect(asked).toBe(1);
+      expect(storedPlace()).toEqual({ lat: "47.4", lon: "8.5" });
+      // App neu geöffnet, Wetter veraltet → mit dem gemerkten Ort, ohne Nachfrage
+      store.delete("drivepool.weather.data");
+      expect(await refreshWeather()).toBe("ok");
+      expect(await refreshWeather(true)).toBe("ok");
+      expect(asked).toBe(1);
+      expect(urls.at(-1)).toContain("latitude=47.4&longitude=8.5");
+    });
+
+    it("„Standort aktualisieren“ fragt bewusst nochmals", async () => {
+      await setWeatherOn(true);
+      expect(await relocateWeather()).toBe("ok");
+      expect(asked).toBe(2);
+    });
+
+    it("ohne gemerkten Ort (ältere Version) einmal fragen, dann gemerkt", async () => {
+      store.set("drivepool.weather", "1");
+      await refreshWeather();
+      await refreshWeather(true);
+      expect(asked).toBe(1);
+    });
+
+    it("Ausschalten vergisst den Ort; abgelehnt → bleibt aus", async () => {
+      await setWeatherOn(true);
+      await setWeatherOn(false);
+      expect(storedPlace()).toBeNull();
+      deny = true;
+      expect(await setWeatherOn(true)).toBe("denied");
+      expect(store.get("drivepool.weather")).toBeUndefined();
+      expect(storedPlace()).toBeNull();
     });
   });
 });

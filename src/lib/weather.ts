@@ -40,6 +40,12 @@ export const WINDY_KMH = 30;
 
 const ON_KEY = "drivepool.weather";
 const DATA_KEY = "drivepool.weather.data";
+/**
+ * Gemerkter Ort (auf 0.1° gerundet). Eine App auf dem Home-Bildschirm des iPhones vergisst die
+ * Standort-Erlaubnis bei jedem Start – darum wird der Standort nur beim Einschalten (oder auf Wunsch)
+ * bestimmt und danach dieser Ort verwendet. Sonst fragte iOS bei jedem Öffnen nach.
+ */
+const PLACE_KEY = "drivepool.weather.place";
 export const WEATHER_EVENT = "drivepool:weather";
 /** Neu abfragen nach 30 Minuten, nicht mehr verwenden nach 3 Stunden */
 const REFRESH_MS = 30 * 60_000;
@@ -128,6 +134,7 @@ export async function setWeatherOn(
     if (!on) {
       localStorage.removeItem(ON_KEY);
       localStorage.removeItem(DATA_KEY);
+      localStorage.removeItem(PLACE_KEY);
       announce();
       return "ok";
     }
@@ -135,7 +142,7 @@ export async function setWeatherOn(
   } catch {
     return "error";
   }
-  const r = await refreshWeather(true);
+  const r = await refreshWeather(true, true);
   if (r !== "ok") {
     try {
       localStorage.removeItem(ON_KEY);
@@ -157,11 +164,32 @@ const position = () =>
     });
   });
 
+export interface Place {
+  lat: string;
+  lon: string;
+}
+
+/** Gemerkter Ort (null = noch keiner) */
+export function storedPlace(): Place | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PLACE_KEY) ?? "null") as Partial<Place> | null;
+    const ok = (v: unknown) => typeof v === "string" && /^-?\d{1,3}\.\d$/.test(v);
+    return p && ok(p.lat) && ok(p.lon) ? { lat: p.lat!, lon: p.lon! } : null;
+  } catch {
+    return null;
+  }
+}
+
 let running: Promise<"ok" | "denied" | "error"> | null = null;
 
-/** Wetter holen, wenn eingeschaltet und die letzte Abfrage älter als 30 Minuten ist (force: sofort). */
+/**
+ * Wetter holen, wenn eingeschaltet und die letzte Abfrage älter als 30 Minuten ist (force: sofort).
+ * Den Standort fragt es nur ab, wenn `locate` gesetzt ist (Einschalten, „Standort aktualisieren“) oder noch
+ * kein Ort gemerkt ist – sonst gilt der gemerkte Ort, ohne Nachfrage.
+ */
 export function refreshWeather(
   force = false,
+  locate = false,
 ): Promise<"ok" | "denied" | "error"> {
   if (!weatherOn()) return Promise.resolve("ok");
   const last = storedWeather();
@@ -169,15 +197,19 @@ export function refreshWeather(
     return Promise.resolve("ok");
   running ??= (async () => {
     try {
-      let pos: GeolocationPosition;
-      try {
-        pos = await position();
-      } catch (e) {
-        return (e as GeolocationPositionError)?.code === 1 ? "denied" : "error";
+      let place = locate ? null : storedPlace();
+      if (!place) {
+        let pos: GeolocationPosition;
+        try {
+          pos = await position();
+        } catch (e) {
+          return (e as GeolocationPositionError)?.code === 1 ? "denied" : "error";
+        }
+        // auf 0.1° runden (etwa 10 km) – genauer braucht das Wetter nicht
+        place = { lat: pos.coords.latitude.toFixed(1), lon: pos.coords.longitude.toFixed(1) };
+        localStorage.setItem(PLACE_KEY, JSON.stringify(place));
       }
-      // auf 0.1° runden (etwa 10 km) – genauer braucht das Wetter nicht
-      const lat = pos.coords.latitude.toFixed(1);
-      const lon = pos.coords.longitude.toFixed(1);
+      const { lat, lon } = place;
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,temperature_2m,wind_speed_10m&timezone=auto&forecast_days=1`;
       const res = await fetch(url);
       if (!res.ok) return "error";
@@ -193,6 +225,13 @@ export function refreshWeather(
     }
   })();
   return running;
+}
+
+/** Standort neu bestimmen (z. B. umgezogen, in den Ferien) – fragt nach der Erlaubnis */
+export async function relocateWeather(): Promise<"ok" | "denied" | "error"> {
+  const r = await refreshWeather(true, true);
+  announce();
+  return r;
 }
 
 /** Einmal beim Start: gespeichertes Wetter sofort zeigen, dann alle 10 Minuten und beim Zurückkehren in die App nachsehen */
