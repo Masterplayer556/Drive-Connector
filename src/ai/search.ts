@@ -37,12 +37,30 @@ export interface AiResult {
 let vectors: { at: number; model: string; map: Map<string, Float32Array> } | null = null;
 let feedback: Feedback[] | null = null;
 
+/**
+ * Der ganze Index im Arbeitsspeicher kostet bei ~21'000 Fotos rund 43 MB pro Modell (mit Kombi das Doppelte).
+ * Eine Minute nach der letzten Verwendung wieder freigeben – sonst bleibt er nach einer einzigen Suche
+ * bis zum Beenden der App belegt (auf dem iPhone teilen sich App, Lern-Worker und Foto-Ansicht den Speicher).
+ */
+const RELEASE_MS = 60_000;
+let releaseTimer: ReturnType<typeof setTimeout> | null = null;
+function releaseLater() {
+  if (releaseTimer) clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => {
+    releaseTimer = null;
+    vectors = null;
+    partnerVectors = null;
+  }, RELEASE_MS);
+}
+
 /** Index höchstens alle 30 s neu lesen (er wächst nebenbei). */
 async function loadVectors(): Promise<Map<string, Float32Array>> {
   // Neu lesen, wenn älter als 30 s oder das Modell gewechselt hat
   if (!vectors || vectors.model !== aiModel() || Date.now() - vectors.at > 30_000) {
+    vectors = null; // alten Stand nicht festhalten, während der neue gelesen wird
     vectors = { at: Date.now(), model: aiModel(), map: await allVectors() };
   }
+  releaseLater();
   return vectors.map;
 }
 
@@ -51,8 +69,10 @@ let partnerVectors: { at: number; model: ModelId; map: Map<string, Float32Array>
 async function vectorsOf(model: ModelId): Promise<Map<string, Float32Array>> {
   if (model === aiModel()) return loadVectors();
   if (!partnerVectors || partnerVectors.model !== model || Date.now() - partnerVectors.at > 30_000) {
+    partnerVectors = null;
     partnerVectors = { at: Date.now(), model, map: await allVectors(model) };
   }
+  releaseLater();
   return partnerVectors.map;
 }
 
