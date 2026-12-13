@@ -706,9 +706,20 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
         </div>
       )}
       {error && (
-        <div className="banner error" onClick={() => setError(null)}>
+        <div className="banner error">
           <Icon name="alert" size={18} />
-          {error}
+          <span style={{ flex: 1 }}>{error}</span>
+          {/* Wegtippen allein liess ohne gespeicherten Stand nur ein endloses Ladegerüst zurück */}
+          <button
+            className="btn small"
+            onClick={() => {
+              setError(null);
+              invalidateFolder(current.key);
+              reload();
+            }}
+          >
+            Nochmals
+          </button>
         </div>
       )}
 
@@ -724,7 +735,7 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
           />
         ) : (
           <>
-            {!content ? (
+            {!content && error ? null : !content ? (
               <>
                 <FolderSkeleton count={2} />
                 <GridSkeleton />
