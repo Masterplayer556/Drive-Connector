@@ -23,6 +23,8 @@ export interface OfflineFolder {
   /** Videos (nicht offline) */
   videos: number;
   bytes: number;
+  /** Sicherung wurde abgebrochen (Abbrechen, Speicher voll, Netz weg): nur ein Teil ist da */
+  incomplete?: boolean;
 }
 
 export interface OfflineProgress {
@@ -91,10 +93,60 @@ export async function makeOffline(
 ): Promise<OfflineFolder> {
   const cache = await offlineCache();
   if (!cache) throw new Error("Dieser Browser kann nichts offline speichern");
+  /** Vorschaubilder, die in diesem Lauf gespeichert wurden */
+  const written: string[] = [];
+  try {
+    return await saveOffline(cache, folder, onProgress, signal, written);
+  } catch (e) {
+    // Abgebrochen oder gescheitert: schon Gespeichertes trotzdem eintragen – sonst belegt es Platz, und
+    // „Vom Gerät entfernen“ erscheint nicht (es gäbe keinen Eintrag und keine Liste zum Aufräumen)
+    await keepPartial(cache, folder, written).catch(() => undefined);
+    if (e instanceof DOMException && e.name === "QuotaExceededError") {
+      throw new Error("Gerätespeicher voll – „Vom Gerät entfernen“ gibt den schon belegten Platz wieder frei");
+    }
+    throw e;
+  }
+}
+
+async function keepPartial(cache: Cache, folder: { key: string; path: string; name: string }, written: string[]) {
+  const before = await readList(cache, folder.key);
+  const urls = [...new Set([...before, ...written])];
+  const existing = offlineFolders().find((f) => f.key === folder.key);
+  if (!urls.length && !existing) return;
+  await cache.put(listUrl(folder.key), new Response(JSON.stringify(urls), { headers: { "Content-Type": "application/json" } }));
+  // Eine frühere vollständige Sicherung bleibt gültig (ihre Bilder sind alle noch da)
+  if (existing && !existing.incomplete) return;
+  let bytes = 0;
+  for (const url of written) {
+    const res = await cache.match(url);
+    if (res) bytes += Number(res.headers.get("Content-Length")) || 0;
+  }
+  const record: OfflineFolder = {
+    key: folder.key,
+    path: folder.path,
+    name: folder.name,
+    at: new Date().toISOString(),
+    photos: Math.ceil(urls.length / SIZES.length),
+    missing: 0,
+    videos: 0,
+    bytes: (existing?.bytes ?? 0) + bytes,
+    incomplete: true,
+  };
+  saveIndex([...offlineFolders().filter((f) => f.key !== folder.key), record]);
+}
+
+async function saveOffline(
+  cache: Cache,
+  folder: { key: string; path: string; name: string },
+  onProgress: (p: OfflineProgress) => void,
+  signal: { stop: boolean },
+  written: string[],
+): Promise<OfflineFolder> {
   const at = new Date().toISOString();
-  const put = (url: string, body: Blob | string, type: string) => {
+  const put = async (url: string, body: Blob | string, type: string) => {
     const size = typeof body === "string" ? new Blob([body]).size : body.size;
-    return cache.put(url, new Response(body, { headers: { "Content-Type": type, "Content-Length": String(size) } }));
+    await cache.put(url, new Response(body, { headers: { "Content-Type": type, "Content-Length": String(size) } }));
+    if (typeof body !== "string") written.push(url);
   };
 
   // 1. Ordnerinhalte: der Ordner, alle Unterordner und der Weg dorthin (zum Hinnavigieren ohne Netz)

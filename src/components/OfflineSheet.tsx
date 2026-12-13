@@ -29,6 +29,7 @@ function useStorageEstimate(deps: unknown[]): { usage: number; quota: number } |
 function Summary({ f }: { f: OfflineFolder }) {
   return (
     <span className="muted small">
+      {f.incomplete && "Unvollständig – „Aktualisieren“ macht weiter · "}
       {f.photos} Fotos · {formatBytes(f.bytes)} · {formatDateTime(f.at)}
       {f.missing > 0 && ` · ${f.missing} ohne Vorschau`}
       {f.videos > 0 && ` · ${f.videos} Video${f.videos === 1 ? "" : "s"} nur mit Netz`}
