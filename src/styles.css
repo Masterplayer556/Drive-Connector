@@ -340,6 +340,10 @@ p {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
+  /* Langer Name des übergeordneten Ordners: abschneiden wie der Titel, nicht unter die Knöpfe laufen */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .crumbs {
@@ -2894,6 +2898,10 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* Lange Pfade ohne Leerzeichen umbrechen statt aus der Karte zu ragen */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================================================
