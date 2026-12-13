@@ -5,6 +5,7 @@ import { LineSkeleton } from "../components/Skeleton";
 import Thumb from "../components/Thumb";
 import Topbar from "../components/Topbar";
 import { useUI } from "../components/ui";
+import Windowed from "../components/Windowed";
 import { invalidateAll } from "../lib/cache";
 import {
   fetchDuplicates,
@@ -23,14 +24,15 @@ import { applyFine, fineTodo } from "../lib/lookVerify";
 import { DRIVE_PARALLEL, mapPool } from "../lib/pool";
 import { navigate } from "../lib/route";
 import { accountColor } from "../lib/theme";
-import { dupKey as key, inRandom, lookKey, pickOne, qualityFirst, suggestRemoval } from "../lib/duplicates";
+import { dupKey as key, inRandom, lookKey, mergeSameId, pickOne, qualityFirst, suggestRemoval } from "../lib/duplicates";
 import type { Account, Item } from "../lib/types";
 import { AUTO_ROOT } from "./AutoUploadSheet";
 import { useKeepAwake } from "../lib/wakelock";
 
 const Viewer = lazy(() => import("../components/Viewer"));
 
-const PAGE = 20;
+/** So viele Gruppen kommen pro „Weitere anzeigen“ dazu (gezeichnet werden ohnehin nur die nahe am Bildschirm) */
+const PAGE = 30;
 /** So viele noch nicht geprüfte Fotos werden beim Öffnen von selbst geprüft (mehr nur auf Knopfdruck) */
 const AUTO_SCAN = 400;
 const FINE_CACHE = "drivepool.look.fine";
@@ -92,6 +94,14 @@ const sizeOf = (g: Group) => Math.max(0, ...g.items.map((i) => i.size ?? 0));
 const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const folderKeys = (items: Item[]) => items.map((i) => i.parent_key ?? "").sort();
 
+/** Geschätzte Höhe einer Karte (px, mit Abständen), bevor sie das erste Mal gezeichnet wurde */
+function cardEstimate(g: Group): number {
+  const inner = Math.min(window.innerWidth || 390, 920) - 72;
+  const n = Math.max(1, g.items.length);
+  const cell = Math.max(110, (inner - 8 * (n - 1)) / n);
+  return Math.round(cell + 124 + (g.total >= 3 ? 26 : 0));
+}
+
 /** Vorauswahl pro Gruppe: der Vorschlag – sonst alle bis auf eine Kopie. */
 function defaults(groups: Group[]): Record<string, string[]> {
   return Object.fromEntries(
@@ -116,8 +126,10 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
   const lookFocus = useMemo(() => open?.filter((g) => g.look && suggested.get(g.id)?.size) ?? [], [open, suggested]);
   const others = useMemo(() => open?.filter((g) => !suggested.get(g.id)?.size) ?? [], [open, suggested]);
   const [showOthers, setShowOthers] = useState(false);
+  const [shownOthers, setShownOthers] = useState(PAGE);
   const ignored = useMemo(() => all?.filter((g) => g.ignored) ?? [], [all]);
   const [showIgnored, setShowIgnored] = useState(false);
+  const [shownIgnored, setShownIgnored] = useState(PAGE);
   /** Pro Gruppe: diese Kopien kommen weg (der Rest bleibt) */
   const [remove, setRemove] = useState<Record<string, string[]>>({});
   const [shown, setShown] = useState(PAGE);
@@ -133,24 +145,64 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
   /** Screenshots werden gerade genauer verglichen */
   const [fining, setFining] = useState(0);
   const abort = useRef<AbortController | null>(null);
+  /** Ansicht noch offen? Nach dem Verlassen startet nichts Neues mehr (Prüfen, Feinvergleich) */
+  const alive = useRef(false);
+  /** Bricht beim Verlassen die Feinprüfung ab (lädt sonst grosse Vorschauen im Hintergrund weiter) */
+  const life = useRef<AbortController | null>(null);
+  /** Läuft gerade ein Löschen? (Doppeltippen würde dieselben Fotos zweimal in den Papierkorb schicken) */
+  const busy = useRef(false);
   useKeepAwake(!!progress || (!!scan && scan.total > 200)); // Bildschirm bleibt an, solange es läuft
 
   const load = () =>
     fetchDuplicates()
       .then((list) => {
-        const g = list.map((x): Group => ({ id: x.md5, items: x.items, total: x.total, ignored: x.ignored, look: false }));
+        if (!alive.current) return;
+        const g = mergeSameId(
+          list.map((x): Group => {
+            const items = Array.isArray(x.items) ? x.items : [];
+            return { id: x.md5, items, total: items.length, ignored: !!x.ignored, look: false };
+          }),
+        );
         setExact(g);
         setRemove((r) => ({ ...r, ...defaults(g) }));
+        setError(null);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
+      .catch((e) => alive.current && setError(e instanceof Error ? e.message : String(e)));
+
+  // Immer nur ein Lauf gleichzeitig: wird währenddessen nochmals geladen (Prüfen fertig, Löschen …), folgt
+  // ein zweiter Lauf danach. Zwei gleichzeitige Läufe luden die grossen Vorschauen doppelt und konnten sich
+  // gegenseitig mit veraltetem Stand überschreiben.
+  const looksRun = useRef<Promise<void> | null>(null);
+  const looksAgain = useRef(false);
+  const loadLooks = (): Promise<void> => {
+    if (looksRun.current) {
+      looksAgain.current = true;
+      return looksRun.current;
+    }
+    const run = (async () => {
+      try {
+        do {
+          looksAgain.current = false;
+          await loadLooksOnce();
+        } while (looksAgain.current && alive.current);
+      } finally {
+        looksRun.current = null;
+      }
+    })();
+    looksRun.current = run;
+    return run;
+  };
 
   /** Gruppen gleich aussehender Fotos aus den Abbildern auf diesem Gerät (ohne Netz bis auf die Fundstellen). */
-  const loadLooks = async () => {
+  const loadLooksOnce = async () => {
+    if (!alive.current) return;
     const sets = await lookGroups();
     const count = await lookCount();
+    if (!alive.current) return;
     setLookInfo((i) => ({ ...i, count }));
     if (!sets.length) return setLooks([]);
     const [items, ignores] = await Promise.all([fetchItemsByMd5(sets.flat()), fetchLookIgnores()]);
+    if (!alive.current) return;
     const byMd5 = new Map<string, Item[]>();
     for (const it of items) if (it.md5) byMd5.set(it.md5, [...(byMd5.get(it.md5) ?? []), it]);
     // Nur noch eine Datei übrig (Rest gelöscht) → keine Gruppe mehr; byte-gleiche Kopien zeigt die Liste oben
@@ -174,6 +226,7 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
         })
         .sort((a, b) => sizeOf(b) - sizeOf(a));
     const show = (g: Group[]) => {
+      if (!alive.current) return;
       setLooks(g);
       setRemove((r) => ({ ...r, ...defaults(g) }));
     };
@@ -181,11 +234,13 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
     const cache = readFineCache();
     const todo = fineTodo(raw, cache);
     if (!todo.length) return show(build(applyFine(raw, new Map(), cache)));
-    const pending = new Set(fineTodo(raw, cache).map((i) => i.md5));
+    const pending = new Set(todo.map((i) => i.md5));
     show(build(applyFine(raw.filter((its) => !its.some((i) => pending.has(i.md5))), new Map(), cache)));
     setFining((n) => n + 1);
     try {
-      const fine = await fineFor(todo);
+      const signal = life.current?.signal;
+      const fine = await fineFor(todo, signal);
+      if (signal?.aborted || !alive.current) return;
       const checked = applyFine(raw, fine, cache);
       writeFineCache(cache);
       show(build(checked));
@@ -196,6 +251,7 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
 
   /** Fotos prüfen, die noch kein Abbild haben (egal wie alt – der Server weiss, welche fehlen). */
   const runScan = async () => {
+    if (!alive.current) return;
     abort.current?.abort();
     const ac = new AbortController();
     abort.current = ac;
@@ -209,8 +265,11 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
       if (abort.current === ac) {
         abort.current = null;
         setScan(null);
-        const missing = await lookMissingCount().catch(() => null);
-        setLookInfo({ count: await lookCount(), missing });
+        if (alive.current) {
+          const missing = await lookMissingCount().catch(() => null);
+          const count = await lookCount();
+          if (alive.current) setLookInfo({ count, missing });
+        }
       }
     }
   };
@@ -225,19 +284,32 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
   };
 
   useEffect(() => {
+    alive.current = true;
+    const ac = new AbortController();
+    life.current = ac;
+    const stillOpen = () => !ac.signal.aborted;
     void load();
     // Sofort zeigen, was auf dem Gerät schon bekannt ist – dann vom Server nachholen (andere Geräte) und
     // fehlende Fotos prüfen: wenige von selbst, viele erst auf Knopfdruck
     void (async () => {
       await loadLooks().catch(() => undefined);
+      if (!stillOpen()) return;
       const before = await lookCount();
       await syncLook().catch(() => undefined);
+      if (!stillOpen()) return;
       if ((await lookCount()) !== before) await loadLooks().catch(() => undefined);
       const missing = await lookMissingCount().catch(() => null);
-      setLookInfo({ count: await lookCount(), missing });
-      if (missing && missing <= AUTO_SCAN) await runScan();
-    })();
-    return () => abort.current?.abort();
+      const count = await lookCount();
+      // Schon wieder weg? Dann keine Prüfung mehr im Hintergrund starten
+      if (!stillOpen()) return;
+      setLookInfo({ count, missing });
+      if (missing && missing <= AUTO_SCAN && !abort.current) await runScan();
+    })().catch(() => undefined);
+    return () => {
+      alive.current = false;
+      ac.abort();
+      abort.current?.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -256,26 +328,39 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
     });
 
   const removeItems = async (items: Item[]) => {
-    setProgress({ done: 0, total: items.length });
-    const touched = new Set<string>();
+    if (busy.current || !items.length) return;
+    busy.current = true;
+    // Jede Datei nur einmal (dieselbe Kopie kann in zwei Listen stehen)
+    const unique = [...new Map(items.map((i) => [key(i), i])).values()];
+    setProgress({ done: 0, total: unique.length });
     let ok = 0;
-    await mapPool(items, DRIVE_PARALLEL, async (it) => {
-      try {
-        await trashItem(it.account_id, it.drive_id);
-        touched.add(it.account_id);
-        ok++;
-      } catch {
-        /* weiter */
-      }
-      setProgress((p) => (p ? { ...p, done: p.done + 1 } : p));
-    });
-    await writeLog("delete", `Duplikate aufgeräumt: ${ok} Foto(s) in den Papierkorb`, {
-      namen: items.slice(0, 200).map((i) => i.path),
-    });
-    await syncAccounts([...touched]).catch(() => undefined);
-    invalidateAll();
-    setProgress(null);
-    ui.toast(`${ok} Duplikat${ok === 1 ? "" : "e"} entfernt`, "ok");
+    try {
+      const touched = new Set<string>();
+      await mapPool(unique, DRIVE_PARALLEL, async (it) => {
+        try {
+          await trashItem(it.account_id, it.drive_id);
+          touched.add(it.account_id);
+          ok++;
+        } catch {
+          /* weiter */
+        }
+        setProgress((p) => (p ? { ...p, done: p.done + 1 } : p));
+      });
+      await writeLog("delete", `Duplikate aufgeräumt: ${ok} Foto(s) in den Papierkorb`, {
+        namen: unique.slice(0, 200).map((i) => i.path),
+      }).catch(() => undefined);
+      await syncAccounts([...touched]).catch(() => undefined);
+      invalidateAll();
+    } finally {
+      busy.current = false;
+      setProgress(null);
+    }
+    ui.toast(
+      ok === unique.length
+        ? `${ok} Duplikat${ok === 1 ? "" : "e"} entfernt`
+        : `${ok} von ${unique.length} entfernt – der Rest liess sich nicht löschen`,
+      ok === unique.length ? "ok" : "error",
+    );
     await load();
     await loadLooks().catch(() => undefined);
   };
@@ -344,65 +429,74 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
   const folderOf = (it: Item) => (it.path ?? "").split("/").slice(0, -1).join("/") || "Drive";
   const distinctFolders = (g: Group) => new Set(g.items.map((i) => i.parent_key)).size > 1;
 
+  /** Foto gross ansehen – nur, wenn es noch zur Gruppe gehört (die Liste kann sich inzwischen geändert haben) */
+  const openViewer = (g: Group, it: Item) => {
+    const index = g.items.findIndex((x) => key(x) === key(it));
+    if (index >= 0) setViewing({ items: g.items, index });
+  };
+
   const groupCard = (g: Group, gi: number) => {
     const rm = remove[g.id] ?? [];
     const one = g.total >= 3 && rm.length !== 1;
+    // Nur Karten nahe am Bildschirm werden gezeichnet (Windowed) – sonst ein leerer Platzhalter
     return (
-      <section key={g.id} className="card glass dup-group" style={{ ["--i" as string]: gi }}>
-        <div className="row between small">
-          <span className="muted">
-            {g.total}×{g.look ? " · sieht gleich aus" : ` · ${formatBytes(g.items[0]?.size)}`}
-            {g.items.some(inRandom) && " · Random"}
-            {g.unsure && " · nicht sicher, bitte vergleichen"}
-          </span>
-          <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-            {(g.look || distinctFolders(g)) && (
-              <button
-                className="btn small ghost"
-                onClick={() => keepAll(g)}
-                title={g.look ? "Nicht dasselbe Bild oder bewusst doppelt" : "Gehört thematisch in mehrere Ordner"}
-              >
-                <Icon name="check" size={15} /> {g.total === 2 ? "Beide behalten" : "Alle behalten"}
+      <Windowed key={g.id} estimate={cardEstimate(g)} style={{ ["--i" as string]: gi }}>
+        <section className="card glass dup-group">
+          <div className="row between small">
+            <span className="muted">
+              {g.total}×{g.look ? " · sieht gleich aus" : ` · ${formatBytes(g.items[0]?.size)}`}
+              {g.items.some(inRandom) && " · Random"}
+              {g.unsure && " · nicht sicher, bitte vergleichen"}
+            </span>
+            <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+              {(g.look || distinctFolders(g)) && (
+                <button
+                  className="btn small ghost"
+                  onClick={() => keepAll(g)}
+                  title={g.look ? "Nicht dasselbe Bild oder bewusst doppelt" : "Gehört thematisch in mehrere Ordner"}
+                >
+                  <Icon name="check" size={15} /> {g.total === 2 ? "Beide behalten" : "Alle behalten"}
+                </button>
+              )}
+              <button className="btn small" disabled={!rm.length} onClick={() => cleanGroup(g)}>
+                <Icon name="trash" size={15} /> {rm.length} entfernen
               </button>
-            )}
-            <button className="btn small" disabled={!rm.length} onClick={() => cleanGroup(g)}>
-              <Icon name="trash" size={15} /> {rm.length} entfernen
+            </span>
+          </div>
+          {one && (
+            <button className="link small dup-one" onClick={() => setRemove((r) => ({ ...r, [g.id]: [pickOne(g.items, preferOf(g))] }))}>
+              Nur 1 entfernen, {g.total - 1} behalten
             </button>
-          </span>
-        </div>
-        {one && (
-          <button className="link small dup-one" onClick={() => setRemove((r) => ({ ...r, [g.id]: [pickOne(g.items, preferOf(g))] }))}>
-            Nur 1 entfernen, {g.total - 1} behalten
-          </button>
-        )}
-        <div className="dup-row">
-          {g.items.map((it, ii) => {
-            const on = !rm.includes(key(it));
-            const ai = accIndex(it.account_id);
-            return (
-              <div key={key(it)} className="dup-cell">
-                <button className={`dup-item ${on ? "keep" : ""}`} onClick={() => toggle(g, key(it))}>
-                  <Thumb item={it} />
-                  <span className={`dup-keep ${on ? "" : "gone"}`}>{on ? "Behalten" : "Entfernen"}</span>
-                  <span className="dup-path">
-                    <span className="dot" style={{ background: accountColor(ai), color: accountColor(ai) }} />
-                    <span className="dup-path-text">
-                      <span className="dup-folder">{breakable(folderOf(it))}</span>
-                      <span className="dup-file">
-                        {g.look && `${it.width && it.height ? `${it.width}×${it.height} · ` : ""}${formatBytes(it.size)} · `}
-                        {it.name}
+          )}
+          <div className="dup-row">
+            {g.items.map((it) => {
+              const on = !rm.includes(key(it));
+              const ai = accIndex(it.account_id);
+              return (
+                <div key={key(it)} className="dup-cell">
+                  <button className={`dup-item ${on ? "keep" : ""}`} onClick={() => toggle(g, key(it))}>
+                    <Thumb item={it} />
+                    <span className={`dup-keep ${on ? "" : "gone"}`}>{on ? "Behalten" : "Entfernen"}</span>
+                    <span className="dup-path">
+                      <span className="dot" style={{ background: accountColor(ai), color: accountColor(ai) }} />
+                      <span className="dup-path-text">
+                        <span className="dup-folder">{breakable(folderOf(it))}</span>
+                        <span className="dup-file">
+                          {g.look && `${it.width && it.height ? `${it.width}×${it.height} · ` : ""}${formatBytes(it.size)} · `}
+                          {it.name}
+                        </span>
                       </span>
                     </span>
-                  </span>
-                </button>
-                <button className="dup-zoom" onClick={() => setViewing({ items: g.items, index: ii })} aria-label="Gross ansehen und vergleichen">
-                  <Icon name="eye" size={15} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+                  </button>
+                  <button className="dup-zoom" onClick={() => openViewer(g, it)} aria-label="Gross ansehen und vergleichen">
+                    <Icon name="eye" size={15} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </Windowed>
     );
   };
 
@@ -485,7 +579,14 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
             {showOthers ? "Ausblenden" : `Anzeigen (${others.length})`}
           </button>
         </div>
-        {showOthers && <div className="stagger">{others.map((g, gi) => groupCard(g, gi))}</div>}
+        {showOthers && <div className="stagger">{others.slice(0, shownOthers).map((g, gi) => groupCard(g, gi))}</div>}
+        {showOthers && shownOthers < others.length && (
+          <div className="stack pad">
+            <button className="btn block" onClick={() => setShownOthers((n) => n + PAGE)}>
+              Weitere anzeigen ({others.length - shownOthers})
+            </button>
+          </div>
+        )}
       </>
     );
 
@@ -500,30 +601,39 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
           </button>
         </div>
         {showIgnored &&
-          ignored.map((g) => (
-            <section key={g.id} className="card glass stack" style={{ gap: 8 }}>
-              <div className="row between small">
-                <span className="muted">
-                  {g.total}×{g.look ? " · sieht gleich aus" : ` · ${formatBytes(g.items[0]?.size)}`}
-                </span>
-                <button className="btn small ghost" onClick={() => undoKeepAll(g)}>
-                  <Icon name="rotateCcw" size={15} /> Wieder vorschlagen
-                </button>
-              </div>
-              <div className="row" style={{ gap: 10, alignItems: "center" }}>
-                <div style={{ width: 52, height: 52, borderRadius: 10, overflow: "hidden", flexShrink: 0 }}>
-                  <Thumb item={g.items[0]} />
+          ignored.slice(0, shownIgnored).map((g) => (
+            <Windowed key={g.id} estimate={124 + 18 * g.items.length}>
+              <section className="card glass stack dup-group" style={{ gap: 8 }}>
+                <div className="row between small">
+                  <span className="muted">
+                    {g.total}×{g.look ? " · sieht gleich aus" : ` · ${formatBytes(g.items[0]?.size)}`}
+                  </span>
+                  <button className="btn small ghost" onClick={() => undoKeepAll(g)}>
+                    <Icon name="rotateCcw" size={15} /> Wieder vorschlagen
+                  </button>
                 </div>
-                <div className="stack" style={{ gap: 2, minWidth: 0 }}>
-                  {g.items.map((it) => (
-                    <span key={key(it)} className="small dup-folder">
-                      {breakable(folderOf(it))}
-                    </span>
-                  ))}
+                <div className="row" style={{ gap: 10, alignItems: "center" }}>
+                  <div style={{ width: 52, height: 52, borderRadius: 10, overflow: "hidden", flexShrink: 0 }}>
+                    <Thumb item={g.items[0]} />
+                  </div>
+                  <div className="stack" style={{ gap: 2, minWidth: 0 }}>
+                    {g.items.map((it) => (
+                      <span key={key(it)} className="small dup-folder">
+                        {breakable(folderOf(it))}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            </Windowed>
           ))}
+        {showIgnored && shownIgnored < ignored.length && (
+          <div className="stack pad">
+            <button className="btn block" onClick={() => setShownIgnored((n) => n + PAGE)}>
+              Weitere anzeigen ({ignored.length - shownIgnored})
+            </button>
+          </div>
+        )}
       </>
     );
 
@@ -604,6 +714,12 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
             accounts={accounts}
             onIndex={(index) => setViewing((v) => (v ? { ...v, index } : v))}
             onClose={() => setViewing(null)}
+            // Im grossen Bild gelöscht, verschoben oder umbenannt → Listen danach neu laden
+            onChanged={() => {
+              if (!alive.current) return;
+              void load();
+              void loadLooks().catch(() => undefined);
+            }}
           />
         </Suspense>
       )}

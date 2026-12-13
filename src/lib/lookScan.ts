@@ -265,15 +265,30 @@ async function decode(blob: Blob): Promise<{ src: ImageBitmap | HTMLImageElement
 }
 
 /**
+ * Zeichenflächen sofort leeren statt auf die Speicherbereinigung zu warten. Safari auf dem iPhone hat eine
+ * feste Obergrenze für alle Zeichenflächen zusammen – beim Prüfen vieler Fotos (Screenshots in 1024 px)
+ * war sie schnell erreicht, dann scheiterte das Zeichnen oder iOS beendete die Seite.
+ */
+function release(canvases: HTMLCanvasElement[]) {
+  for (const c of canvases) {
+    c.width = 0;
+    c.height = 0;
+  }
+  canvases.length = 0;
+}
+
+/**
  * Auf tw×th verkleinern – in Halbierungsschritten. Ein grosses Foto in einem Schritt auf wenige Punkte zu
  * zeichnen, lässt viele Bildpunkte aus (Safari) – dann passt das Abbild nicht mehr zur Vorschau von Google.
+ * Jede angelegte Zeichenfläche landet in `made` (zum Freigeben mit release()).
  */
-function shrink(src: CanvasImageSource, w: number, h: number, tw: number, th: number): HTMLCanvasElement {
+function shrink(src: CanvasImageSource, w: number, h: number, tw: number, th: number, made: HTMLCanvasElement[]): HTMLCanvasElement {
   let cur: CanvasImageSource = src;
   let cw = w;
   let ch = h;
   while (cw / 2 >= tw && ch / 2 >= th) {
     const c = document.createElement("canvas");
+    made.push(c);
     c.width = Math.max(1, Math.round(cw / 2));
     c.height = Math.max(1, Math.round(ch / 2));
     const x = c.getContext("2d")!;
@@ -285,6 +300,7 @@ function shrink(src: CanvasImageSource, w: number, h: number, tw: number, th: nu
     ch = c.height;
   }
   const out = document.createElement("canvas");
+  made.push(out);
   out.width = tw;
   out.height = th;
   const x = out.getContext("2d", { willReadFrequently: true })!;
@@ -305,14 +321,22 @@ const fit = (w: number, h: number, long: number): [number, number] => {
 
 /** Pixel (RGBA) eines Bildes auf n×n – grosse Bilder erst auf die Vorschaugrösse `thumb` (wie bei Google). */
 function pixelsOf(src: CanvasImageSource, w: number, h: number, thumb: number, n: number): Uint8ClampedArray {
-  let cur: CanvasImageSource = src;
-  let cw = w;
-  let ch = h;
-  if (Math.max(w, h) > thumb * 1.5) {
-    [cw, ch] = fit(w, h, thumb);
-    cur = shrink(src, w, h, cw, ch);
+  const made: HTMLCanvasElement[] = [];
+  try {
+    let cur: CanvasImageSource = src;
+    let cw = w;
+    let ch = h;
+    if (Math.max(w, h) > thumb * 1.5) {
+      [cw, ch] = fit(w, h, thumb);
+      cur = shrink(src, w, h, cw, ch, made);
+    }
+    const ctx = shrink(cur, cw, ch, n, n, made).getContext("2d");
+    if (!ctx) throw new Error("Zeichenfläche nicht verfügbar");
+    // getImageData liefert eine Kopie – die Zeichenflächen dürfen danach gleich weg
+    return ctx.getImageData(0, 0, n, n).data;
+  } finally {
+    release(made);
   }
-  return shrink(cur, cw, ch, n, n).getContext("2d")!.getImageData(0, 0, n, n).data;
 }
 
 export interface LocalLook {
@@ -465,18 +489,24 @@ export async function storeSigs(entries: [string, Sig][]): Promise<void> {
   await putServer(entries, [], true).catch(() => undefined);
 }
 
-/** Feinabbilder (für Screenshots) aus grossen Vorschauen von Google. Schlüssel: Konto|Datei. */
+/**
+ * Feinabbilder (für Screenshots) aus grossen Vorschauen von Google. Schlüssel: Konto|Datei.
+ * `signal` bricht ab (z. B. Duplikate verlassen) – was schon fertig ist, kommt trotzdem zurück.
+ */
 export async function fineFor(
   items: { account_id: string; drive_id: string; parent_drive_id: string | null }[],
+  signal?: AbortSignal,
 ): Promise<Map<string, Uint8Array>> {
   const out = new Map<string, Uint8Array>();
   for (const batch of batchesOf(items, 20)) {
+    if (signal?.aborted) break;
     try {
       const first = batch[0];
       const blobs = await fetchThumbBlobs(first.account_id, first.parent_drive_id, batch.map((b) => b.drive_id), FINE_THUMB, {
         timeout: 60_000,
       });
       for (const it of batch) {
+        if (signal?.aborted) break;
         const blob = blobs.get(it.drive_id);
         const g = blob ? await fineFromBlob(blob) : null;
         if (g) out.set(`${it.account_id}|${it.drive_id}`, g);

@@ -77,6 +77,29 @@ export function suggestRemoval(items: Item[], prefer: (a: Item, b: Item) => numb
   return out;
 }
 
+/**
+ * Gruppen mit derselben Prüfsumme zusammenlegen. Der Server gruppiert nach Prüfsumme + Grösse – fehlt die
+ * Grösse bei einer Kopie, käme dieselbe Datei sonst zweimal (gleicher Schlüssel → Anzeige durcheinander).
+ * Jede Datei nur einmal; „bewusst behalten“ nur, wenn alle Teile es waren. Gruppen mit weniger als zwei
+ * Kopien fallen weg (kein Duplikat).
+ */
+export function mergeSameId<G extends { id: string; items: Item[]; total: number; ignored: boolean }>(groups: G[]): G[] {
+  const byId = new Map<string, G>();
+  for (const g of groups) {
+    const prev = byId.get(g.id);
+    if (!prev) {
+      const items = [...new Map(g.items.map((i) => [dupKey(i), i])).values()];
+      byId.set(g.id, { ...g, items, total: items.length });
+      continue;
+    }
+    const seen = new Set(prev.items.map(dupKey));
+    prev.items.push(...g.items.filter((i) => !seen.has(dupKey(i))));
+    prev.total = prev.items.length;
+    prev.ignored = prev.ignored && g.ignored;
+  }
+  return [...byId.values()].filter((g) => g.items.length >= 2);
+}
+
 /** Wenn nur eine Kopie weg soll: die sinnvollste (Random → doppelt im Ordner → längster Pfad). */
 export function pickOne(items: Item[], prefer?: (a: Item, b: Item) => number): string {
   const s = suggestRemoval(items, prefer);
