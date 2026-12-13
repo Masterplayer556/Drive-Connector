@@ -139,14 +139,22 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
     reload();
   }, [viewer, reload]);
 
+  // Anderer Ordner: Auswahl und gewählte Fotos zum Hochladen gehören zum alten Ordner. Nur hier zurücksetzen,
+  // nicht bei jedem Neuladen – sonst verschwindet eine Auswahl (samt offenem Verschieben-Fenster), sobald im
+  // Hintergrund ein Abgleich fertig wird. Fotos, die es nach dem Neuladen nicht mehr gibt, fallen von selbst
+  // aus `selectedItems` (das nur aus den aktuellen Dateien gebildet wird).
+  useEffect(() => {
+    clearSelection();
+    setSelectMode(false);
+    setUploadFiles(null);
+  }, [current.key]);
+
   // Ordner laden: sofort aus dem Speicher, dann frisch vom Server
   useEffect(() => {
     let cancelled = false;
     const cached = cachedFolder(current.key);
     setContent(cached?.content ?? null);
     setError(null);
-    clearSelection();
-    setSelectMode(false);
 
     loadFolder(current.key)
       .then((c) => {
@@ -844,7 +852,11 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
               onChange={(e) => {
                 const list = e.target.files ? [...e.target.files] : [];
                 e.target.value = "";
-                if (list.length) setUploadFiles(list);
+                if (!list.length) return;
+                // Ohne geladenen Ordner lässt sich kein Upload planen – nicht still merken (sonst öffnet sich das
+                // Fenster später in einem anderen Ordner)
+                if (!content) return ui.toast("Der Ordner ist noch nicht geladen – bitte nochmals versuchen", "error");
+                setUploadFiles(list);
               }}
             />
           </label>
