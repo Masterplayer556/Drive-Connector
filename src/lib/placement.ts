@@ -32,10 +32,21 @@ function mostFree(list: AccountState[]): string | null {
   return best?.id ?? null;
 }
 
+/**
+ * „Ohne Ordner“ in einem offenen Bereich (z. B. „Archiv/Ohne Ordner“): Dateien, die bei Google in keinem Ordner
+ * lagen und darum dort hineingeholt wurden (siehe orphans.ts, ORPHAN_FOLDER). Woher sie stammen, weiss die App
+ * nicht – darum dürfen sie in jeden Bereich einsortiert werden, auch nach Privat oder Claude.
+ */
+export function isUnsortedOrphan(path: string): boolean {
+  const [top, second] = path.toLowerCase().split("/");
+  return !!top && second === "ohne ordner" && !isSealed(areaOf(top));
+}
+
 /** Privat und Claude sind abgeschottet: verlässt ein Verschieben von `from` nach `to` so einen Bereich (oder kommt hinein)? */
 export function crossesSealed(from: string, to: string): boolean {
   const a = areaOf(from);
   const b = areaOf(to);
+  if (a !== b && isUnsortedOrphan(from)) return false;
   return a !== b && (isSealed(a) || isSealed(b));
 }
 
