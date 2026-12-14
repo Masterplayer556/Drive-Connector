@@ -5,6 +5,7 @@ import { FolderTagDots, TagDots } from "../components/TagDots";
 import { tagsOf, useTags } from "../lib/tags";
 import Icon from "../components/Icon";
 import { FolderSkeleton, GridSkeleton } from "../components/Skeleton";
+import Windowed from "../components/Windowed";
 import Thumb from "../components/Thumb";
 import Topbar from "../components/Topbar";
 import { useUI } from "../components/ui";
@@ -44,6 +45,16 @@ const ROOT: Crumb = { name: "Drive", path: "", key: "" };
 const STACK_KEY = "drivepool.stack";
 /** So viele Fotos auf einmal aufbauen (weitere beim Scrollen) */
 const FILE_PAGE = 120;
+/** Kacheln pro Block beim Fenster-Zeichnen grosser Ordner (teilbar durch 3 und 5 Spalten) */
+const GRID_BLOCK = 60;
+
+/** Geschätzte Höhe eines Blocks, solange er noch nie gezeichnet wurde (danach misst Windowed selbst). */
+function blockHeight(cells: number): number {
+  const width = Math.min(document.documentElement.clientWidth, 920) - 36;
+  const cols = window.innerWidth >= 600 ? 5 : 3;
+  const size = (width - (cols - 1) * 4) / cols;
+  return Math.ceil(cells / cols) * (size + 20) + 4;
+}
 
 function loadStack(): Crumb[] {
   try {
@@ -767,8 +778,9 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
                         <span>{files.length}</span>
                       </div>
                     )}
-                    <div className="grid stagger">
-                      {files.slice(0, Math.max(shown, viewer !== null ? viewer + 1 : 0)).map((f, i) => (
+                    {(() => {
+                      const visible = files.slice(0, Math.max(shown, viewer !== null ? viewer + 1 : 0));
+                      const cell = (f: Item, i: number) => (
                         <FileCell
                           key={itemKey(f)}
                           item={f}
@@ -780,8 +792,23 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
                           bind={dragMove.bind}
                           onTap={onTapFile}
                         />
-                      ))}
-                    </div>
+                      );
+                      if (files.length <= GRID_BLOCK * 2) return <div className="grid stagger">{visible.map(cell)}</div>;
+                      // Grosse Ordner: in Blöcken, nur Blöcke in Bildschirmnähe werden gezeichnet (Windowed). Sonst
+                      // lägen nach dem Herunterscrollen tausende Kacheln mit Bildern im Speicher – auf dem iPhone
+                      // beendet iOS dann die Seite.
+                      const blocks: number[] = [];
+                      for (let b = 0; b < visible.length; b += GRID_BLOCK) blocks.push(b);
+                      return (
+                        <div className="grid-blocks">
+                          {blocks.map((b) => (
+                            <Windowed key={b} estimate={blockHeight(Math.min(GRID_BLOCK, visible.length - b))}>
+                              <div className={`grid${b === 0 ? " stagger" : ""}`}>{visible.slice(b, b + GRID_BLOCK).map((f, j) => cell(f, b + j))}</div>
+                            </Windowed>
+                          ))}
+                        </div>
+                      );
+                    })()}
                     {shown < files.length && <div ref={moreRef} className="grid-more" aria-hidden />}
                   </>
                 )}
