@@ -45,6 +45,17 @@ describe("Aufzählungs-Schutz (Regel 16)", () => {
     ]);
   });
 
+  it("Videos stören die Aufzählung nicht (sie stehen immer ganz unten)", () => {
+    // „4C8A….MOV“ läge dem Namen nach zwischen 3 und 5 – steht aber unten bei den Videos
+    expect(guardFolder(files("1.jpg", "3.jpg", "5.jpg", "4C8A1F2E-77B1.MOV", "2_clip.mp4"))).toEqual([]);
+    // nach Dateityp, auch ohne Video-Endung
+    expect(guardFolder([{ name: "1.jpg" }, { name: "9.jpg" }, { name: "4_Film", mime_type: "video/quicktime" }])).toEqual([]);
+    // ein Video mit Zahlen-Namen verlängert die Aufzählung der Fotos nicht
+    expect(guardFolder(files("1.jpg", "5.jpg", "7_Tafel.jpg", "9.mov"))).toEqual([]);
+    // Fotos dazwischen werden weiterhin gefunden
+    expect(guardFolder(files("1.jpg", "5.jpg", "3_Tafel.jpg", "4.mov")).map((r) => r.from)).toEqual(["3_Tafel.jpg"]);
+  });
+
   it("nach dem Umbenennen steht nichts mehr zwischen den Nummern", () => {
     const names = ["1.png", "2.png", "3.png", "10.png", "2 (1).png", "3_alt.png", "½.png", "IMG_1.png"];
     const renamed = new Map(guardFolder(files(...names)).map((x) => [x.from, x.to]));

@@ -28,6 +28,18 @@ export function isSequenceName(name: string): boolean {
   return /^[0-9]{1,9}[a-z]{0,2}$/i.test(splitName(name).base);
 }
 
+/** Endungen von Videos – wie in src/lib/media.ts (VIDEO_EXT) */
+const VIDEO_EXT = /\.(mov|mp4|m4v|avi|mkv|webm|3gp|3g2|hevc|mts|m2ts|wmv|flv|mpg|mpeg)$/i;
+
+/**
+ * Video? Nach Dateityp, sonst nach Endung. Videos stehen in jedem Ordner immer ganz unten, nach allen Fotos
+ * (src/lib/media.ts → videosLast) – sie können eine Aufzählung also weder unterbrechen noch dazu gehören.
+ */
+export function isVideoFile(f: { name: string; mime_type?: string | null }): boolean {
+  if (f.mime_type) return f.mime_type.startsWith("video/");
+  return VIDEO_EXT.test(f.name);
+}
+
 /** Bereich der Aufzählung: erstes und letztes Glied (Zahl oder Zahl+Buchstabe) in Ordner-Reihenfolge (null = keine). */
 export function numberRange(names: Iterable<string>): { lo: string; hi: string } | null {
   let lo: string | null = null;
@@ -66,13 +78,15 @@ export interface GuardRename<T> {
 
 /**
  * Prüft einen ganzen Ordner (alle Konten-Hälften zusammen): welche Fotos stehen zwischen den Nummern,
- * und wie heissen sie danach? Reihenfolge der Rückgabe = Reihenfolge in der Ordneransicht.
+ * und wie heissen sie danach? Videos zählen nicht (stehen immer unten). Reihenfolge der Rückgabe = Reihenfolge in der Ordneransicht.
  */
-export function guardFolder<T extends { name: string }>(files: T[]): GuardRename<T>[] {
-  const range = numberRange(files.map((f) => f.name));
+export function guardFolder<T extends { name: string; mime_type?: string | null }>(files: T[]): GuardRename<T>[] {
+  // Nur Fotos: Videos stehen ohnehin unten (siehe isVideoFile)
+  const photos = files.filter((f) => !isVideoFile(f));
+  const range = numberRange(photos.map((f) => f.name));
   if (!range) return [];
   const taken = new Set(files.map((f) => f.name.toLowerCase()));
-  return files
+  return photos
     .filter((f) => isInTheWay(f.name, range))
     .sort((a, b) => naturalCompare(a.name, b.name))
     .map((f) => ({ file: f, from: f.name, to: outOfTheWayName(f.name, taken) }));
