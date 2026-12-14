@@ -18,7 +18,7 @@ import { movePathPrefs } from "../lib/folders";
 import { cachedFolder, invalidateAll, invalidateFolder, loadFolder, patchFolder, prefetchFolder } from "../lib/cache";
 import { guardFolder } from "../lib/aufzaehlung";
 import { moveOutOfTheWay } from "../lib/aufzaehlungCheck";
-import { countSubtreeFiles, fetchBigFolders, fetchDuplicates, fetchStats, fetchSubtreeFiles, syncAccounts, writeLog } from "../lib/db";
+import { countSubtreeFiles, fetchBigFolders, fetchDuplicates, fetchRemovableDuplicates, fetchStats, fetchSubtreeFiles, syncAccounts, writeLog } from "../lib/db";
 import { suggestRemoval } from "../lib/duplicates";
 import { isScrollLocked } from "../lib/scrollLock";
 import { createLogicalFolder, trashFiles, trashLogicalFolder } from "../lib/folders";
@@ -1200,6 +1200,8 @@ function FolderGrid({
 // Hinweise (Regel 4, 9, 10) – Kennzahlen werden kurz zwischengespeichert
 let insightCache: { at: number; stats: PoolStats; big: BigFolder[] } | null = null;
 
+let rebCache: { at: number; insight: Insight | null } | null = null;
+
 function useInsights(accounts: Account[]): Insight[] {
   const [data, setData] = useState(insightCache);
   useEffect(() => {
@@ -1211,8 +1213,13 @@ function useInsights(accounts: Account[]): Insight[] {
           // Hinweis nur für Duplikate, die die Duplikate-Ansicht auch aufräumen würde (gleicher Ordner,
           // Random-Kopien) – nicht für Fotos, die bewusst in mehreren Ordnern liegen oder behalten wurden
           if (stats.duplicates > 0) {
-            const groups = await fetchDuplicates().catch(() => null);
-            if (groups) stats = { ...stats, duplicates: groups.filter((g) => !g.ignored).reduce((n, g) => n + suggestRemoval(g.items).size, 0) };
+            // Nur die Zahl von der Datenbank (früher: alle Gruppen samt Fotos, über 600 kB)
+            let n = await fetchRemovableDuplicates().catch(() => null);
+            if (n === null) {
+              const groups = await fetchDuplicates().catch(() => null);
+              if (groups) n = groups.filter((g) => !g.ignored).reduce((sum, g) => sum + suggestRemoval(g.items).size, 0);
+            }
+            if (n !== null) stats = { ...stats, duplicates: n };
           }
           insightCache = { at: Date.now(), stats, big };
           setData(insightCache);
@@ -1222,10 +1229,17 @@ function useInsights(accounts: Account[]): Insight[] {
     return () => clearTimeout(t);
   }, [accounts]);
   // Rebalancing (Regel 6): Vorschlag bzw. laufende Ausführung als Hinweis
-  const [reb, setReb] = useState<Insight | null>(null);
+  const [reb, setRebState] = useState<Insight | null>(() => rebCache?.insight ?? null);
   useEffect(() => {
     if (accounts.filter((a) => a.status === "active").length < 2) return;
+    // Wie die übrigen Hinweise: höchstens jede Minute neu rechnen (jede Rückkehr zur Startseite kostete sonst
+    // alle Ordner-Einheiten aus der Datenbank und eine Plan-Berechnung)
+    if (rebCache && Date.now() - rebCache.at < 60_000) return;
     let cancelled = false;
+    const setReb = (insight: Insight | null) => {
+      rebCache = { at: Date.now(), insight };
+      setRebState(insight);
+    };
     // Etwas später: braucht alle Ordner-Einheiten und rechnet einen Plan (beim Start nicht im Weg sein)
     const t = setTimeout(() => {
       loadRebalance(accounts)

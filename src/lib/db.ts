@@ -227,6 +227,16 @@ export interface DuplicateGroup {
   ignored: boolean;
 }
 
+/**
+ * Wie viele Kopien würde die Duplikate-Ansicht aufräumen? Zählt die Datenbank (gleiche Regel wie
+ * suggestRemoval) – statt alle Gruppen samt Fotos zu laden. null = Funktion fehlt (Migration nicht eingespielt).
+ */
+export async function fetchRemovableDuplicates(): Promise<number | null> {
+  const { data, error } = await supabase.rpc("duplicate_removable_count");
+  if (error) return null;
+  return Number(data ?? 0);
+}
+
 export async function fetchDuplicates(): Promise<DuplicateGroup[]> {
   const { data, error } = await supabase.rpc("find_duplicates");
   if (error) throw new Error(error.message);
