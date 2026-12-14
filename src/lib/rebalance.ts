@@ -129,7 +129,12 @@ export function planRebalance(input: {
     if (!limit.has(u.account_id) || u.bytes <= 0 || isLocked(u.parent_key, locks)) continue;
     const { key, label } = blockOf(u, groupFolder);
     const area = areaOf(u.path);
-    const zone: Role = area ?? zoneOf.get(u.account_id) ?? "schule";
+    // Ordner ohne Bereich gehören ins offene Gebiet (KONZEPT: nie in Privat- oder Claude-Konten). Liegt ein Teil
+    // davon trotzdem schon in einem abgeschotteten Konto (Altlast), bleibt er dort – nichts darf heraus. Früher
+    // bestimmte die erste Einheit das Gebiet: dann sollte der offene Teil ins Privat-Konto „eingeordnet“ werden,
+    // was der Server zu Recht ablehnte (Vorschlag, der nie etwas verschob).
+    if (!area && (zoneOf.get(u.account_id) ?? "schule") !== "schule") continue;
+    const zone: Role = area ?? "schule";
     const b = blocks.get(key) ?? { key, label, zone, zoneKnown: !!area, parts: new Map(), total: 0 };
     const list = b.parts.get(u.account_id) ?? [];
     list.push({ account_id: u.account_id, parent_key: u.parent_key, folder_id: u.folder_id, path: u.path, files: u.files, bytes: u.bytes });
