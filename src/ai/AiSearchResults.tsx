@@ -3,7 +3,7 @@ import "./ai.css";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon";
 import Thumb from "../components/Thumb";
-import { TagDots } from "../components/TagSheet";
+import { TagDots } from "../components/TagDots";
 import { SelectCheck, SelectionBar, SelectToggle, useSelection } from "../components/Selection";
 import { useTags } from "../lib/tags";
 import type { Account, Item } from "../lib/types";

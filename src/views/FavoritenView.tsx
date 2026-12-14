@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import Icon from "../components/Icon";
 import { GridSkeleton } from "../components/Skeleton";
 import Thumb from "../components/Thumb";
-import { TagDots } from "../components/TagSheet";
+import { TagDots } from "../components/TagDots";
 import { useTags } from "../lib/tags";
 import Topbar from "../components/Topbar";
 import { fetchFavoriteItems } from "../lib/db";

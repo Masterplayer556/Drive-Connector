@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { searchItems, searchTextInPhotos } from "../lib/db";
 import { allTags, taggedItems, tagHits, useTags } from "../lib/tags";
-import { TagDots } from "./TagSheet";
+import { TagDots } from "./TagDots";
 import { SelectCheck, SelectionBar, SelectToggle, useSelection } from "./Selection";
 import { hueOf, useFolderColors } from "../lib/folderColors";
 import type { Account, Item } from "../lib/types";

@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PoolCarousel from "../components/PoolCarousel";
 import { DragGhost, useDragToFolder } from "../components/DragToFolder";
-import { FolderTagDots, TagDots } from "../components/TagSheet";
+import { FolderTagDots, TagDots } from "../components/TagDots";
 import { tagsOf, useTags } from "../lib/tags";
 import Icon from "../components/Icon";
 import { FolderSkeleton, GridSkeleton } from "../components/Skeleton";
