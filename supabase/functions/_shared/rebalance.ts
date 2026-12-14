@@ -61,12 +61,13 @@ const zoneOfPath = (path: string): string | null => {
   return null;
 };
 
+/** So lange darf ein Lauf brauchen, um einen Plan einzureihen – danach darf ein anderer übernehmen */
+const EXPAND_STALE_MS = 10 * 60_000;
+
 /**
  * Schritte eines Plans in Datei-Aufgaben aufteilen (gesperrte Ordner werden übersprungen).
  * Nur ein Lauf darf das tun: der Plan wird vorher reserviert (queued → running, noch nicht eingereiht).
  */
-/** So lange darf ein Lauf brauchen, um einen Plan einzureihen – danach darf ein anderer übernehmen */
-const EXPAND_STALE_MS = 10 * 60_000;
 
 async function expandPlan(admin: SupabaseClient, plan: { id: string; owner_id: string; steps: Step[] }) {
   const stale = new Date(Date.now() - EXPAND_STALE_MS).toISOString();
@@ -225,11 +226,31 @@ class FolderMaker {
   }
 }
 
+/**
+ * Wo der Quellordner jetzt liegt. Ein Plan kann über mehrere Nächte laufen – wird der Ordner inzwischen
+ * umbenannt oder verschoben, sollen die restlichen Fotos unter dem neuen Pfad landen, nicht im Zielkonto
+ * wieder einen Ordner mit dem alten Namen anlegen (der Ordner wäre sonst zweigeteilt, Regel 1).
+ */
+async function currentPath(admin: SupabaseClient, t: Task, cache: Map<string, string>): Promise<string> {
+  const key = `${t.src_account}|${t.src_folder}`;
+  let path = cache.get(key);
+  if (path === undefined) {
+    const { data } = await admin.from("items").select("path").eq("account_id", t.src_account).eq("drive_id", t.src_folder).maybeSingle();
+    path = (data?.path as string | null) ?? t.path;
+    cache.set(key, path);
+  }
+  if (path !== t.path && zoneOfPath(path) !== zoneOfPath(t.path)) {
+    throw new SkipTask(`Ordner liegt inzwischen in einem anderen Bereich („${path}“)`);
+  }
+  return path;
+}
+
 async function moveOne(
   admin: SupabaseClient,
   t: Task,
-  ctx: { emails: Map<string, string>; shared: Set<string>; folders: FolderMaker },
+  ctx: { emails: Map<string, string>; shared: Set<string>; folders: FolderMaker; paths: Map<string, string> },
 ) {
+  const path = await currentPath(admin, t, ctx.paths);
   const src = (await getAccessToken(admin, t.src_account)).token;
   const dst = (await getAccessToken(admin, t.dst_account)).token;
 
@@ -247,7 +268,7 @@ async function moveOne(
   if (t.md5 && now.md5Checksum && now.md5Checksum !== t.md5) throw new SkipTask("Original wurde inzwischen verändert");
   if (now.trashed) {
     // Nur weitermachen, wenn ein abgebrochener Lauf schon kopiert und das Original weggelegt hat
-    const folder = await ctx.folders.find(t.dst_account, t.path);
+    const folder = await ctx.folders.find(t.dst_account, path);
     const q = folder ? sameNameQuery(folder, t.name) : null;
     const done = q && t.md5
       ? (await gfetch<{ files: { md5Checksum?: string }[] }>(dst, `${DRIVE}/files?${new URLSearchParams({ q, fields: "files(md5Checksum)", pageSize: "10" })}`)).files.some(
@@ -269,7 +290,7 @@ async function moveOne(
   }
 
   // 2. Serverseitige Kopie im Zielkonto – gibt es sie schon (abgebrochener Lauf), wird sie wiederverwendet
-  const parent = await ctx.folders.ensure(t.dst_account, t.owner_id, dst, t.path);
+  const parent = await ctx.folders.ensure(t.dst_account, t.owner_id, dst, path);
   type Copy = { id: string; md5Checksum?: string; size?: string; mimeType?: string };
   const q = sameNameQuery(parent, t.name);
   const existing = t.md5
@@ -326,8 +347,8 @@ async function moveOne(
     parent_drive_id: parent,
     size: Number(copy.size),
     md5: copy.md5Checksum,
-    path: `${t.path}/${t.name}`,
-    parent_key: t.path.toLowerCase(),
+    path: `${path}/${t.name}`,
+    parent_key: path.toLowerCase(),
   });
   await admin.from("shares").delete().eq("account_id", t.src_account).eq("drive_id", t.drive_id);
   await carryOver(admin, t, copy.id);
@@ -433,7 +454,7 @@ export async function runRebalance(admin: SupabaseClient, ownerId: string, deadl
     .order("created_at");
   const { data: accs } = await admin.from("accounts").select("id, email").eq("owner_id", ownerId);
   const emails = new Map((accs ?? []).map((a) => [a.id as string, a.email as string]));
-  const ctx = { emails, shared: new Set<string>(), folders: new FolderMaker(admin) };
+  const ctx = { emails, shared: new Set<string>(), folders: new FolderMaker(admin), paths: new Map<string, string>() };
   const summary: { plan_id: string; total: number; done: number; failed: number; status: string }[] = [];
 
   for (const plan of plans ?? []) {
