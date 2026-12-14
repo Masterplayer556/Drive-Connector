@@ -1,4 +1,4 @@
-import * as art from "./previewArt";
+import type * as PreviewArt from "./previewArt";
 import { THEMES_NEU, type NeuThemeId } from "./themesNeu";
 
 // Designs: Aurora (Standard, Polarnacht), Sunset, Polar (hell, Polartag), Neon, Düne (hell), Botanik (hell), Terminal, Tiefsee, Kosmos.
@@ -39,8 +39,11 @@ const previewRing = (track: string) =>
 export interface ThemePreview {
   bg: string;
   blobs: [string, string, string];
-  /** Muster über dem Hintergrund (Raster, Punkte …) */
-  overlay?: string;
+  /**
+   * Muster über dem Hintergrund (Raster, Punkte …). Als Funktion, wenn es Bilder aus previewArt braucht –
+   * die werden erst geladen, wenn die Design-Auswahl offen ist (rund 37 kB, beim Start unnötig).
+   */
+  overlay?: string | ((art: typeof PreviewArt) => string);
   title: string;
   card: string;
   cardShadow: string;
@@ -299,7 +302,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "linear-gradient(155deg,#e6f3ee 0 50%,#d3e7df 50%)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.crane} 118px 4px / 30px 20px no-repeat, ${art.peaks} center bottom / 100% 14% no-repeat`,
+      overlay: (art) => `${art.crane} 118px 4px / 30px 20px no-repeat, ${art.peaks} center bottom / 100% 14% no-repeat`,
       title: "linear-gradient(100deg,#24212e,#3e3a58)",
       card: "linear-gradient(135deg,#fff 0 50%,#f5f2f8 50%)",
       cardShadow: "0 1px 2px rgba(60,55,80,.12), 0 4px 10px rgba(60,55,80,.08)",
@@ -320,7 +323,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(circle at 74% 14%,rgba(238,140,168,.3) 0 21px,rgba(238,140,168,0) 21.5px),linear-gradient(180deg,#f9e8ee,#fcf3f6 45%,#f6edf5)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.branch} right -16px top -14px / 74px 64px no-repeat`,
+      overlay: (art) => `${art.branch} right -16px top -14px / 74px 64px no-repeat`,
       title: "linear-gradient(100deg,#7a1f48,#a8325f,#7a4aae)",
       card: "linear-gradient(168deg,rgba(255,255,255,.9),rgba(255,240,246,.72))",
       cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(160,60,100,.14)",
@@ -341,7 +344,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(ellipse 110% 85% at 50% 45%,rgba(110,76,40,0) 55%,rgba(110,76,40,.28)),radial-gradient(60% 45% at 0% 0%,rgba(255,150,70,.3),rgba(255,150,70,0) 70%),linear-gradient(180deg,#efe3cc,#eadcbf)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.film} 0 100% / 60px 16px repeat-x`,
+      overlay: (art) => `${art.film} 0 100% / 60px 16px repeat-x`,
       title: "linear-gradient(100deg,#3b2a1e,#6b4a30)",
       card: "linear-gradient(180deg,#fbf5e9,#f7eedd)",
       cardShadow: "inset 0 0 0 1px rgba(59,42,30,.14), 0 3px 8px rgba(90,60,30,.12)",
@@ -362,7 +365,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "linear-gradient(180deg,#bfd3ee,#d9cfe7 24%,#f4c7c8 48%,#ffcfa4 72%,#ffe6bc)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.hills} center bottom / 100% 16% no-repeat, radial-gradient(circle at 50% 98%,#fffbe8 0 8px,#ffc477 13px,rgba(255,196,119,0) 26px), ${art.clouds} 0 6px / 140px 48px repeat-x`,
+      overlay: (art) => `${art.hills} center bottom / 100% 16% no-repeat, radial-gradient(circle at 50% 98%,#fffbe8 0 8px,#ffc477 13px,rgba(255,196,119,0) 26px), ${art.clouds} 0 6px / 140px 48px repeat-x`,
       title: "linear-gradient(100deg,#7a2e3c,#b04a3a,#b8682a)",
       card: "linear-gradient(168deg,rgba(255,255,255,.78),rgba(255,255,255,.52))",
       cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(150,70,90,.14)",
@@ -383,7 +386,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(50% 30% at 80% 10%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#e4eaec,#eef2f3 45%,#e3e9eb)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.pines} center bottom / 100% 30% no-repeat, ${art.pinesFar} center bottom 12% / 100% 30% no-repeat`,
+      overlay: (art) => `${art.pines} center bottom / 100% 30% no-repeat, ${art.pinesFar} center bottom 12% / 100% 30% no-repeat`,
       title: "linear-gradient(100deg,#1d2b2e,#3e605a)",
       card: "linear-gradient(168deg,rgba(255,255,255,.82),rgba(255,255,255,.58))",
       cardShadow: "inset 0 1px 0 #fff, 0 4px 12px rgba(56,74,78,.12)",
@@ -404,7 +407,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(circle at 104% 4%,#e8e8e3 0 9px,rgba(232,232,227,0) 9.5px),radial-gradient(circle at 104% 4%,rgba(232,232,227,0) 0 50px,#e8e8e3 95px),repeating-radial-gradient(circle at 104% 4%,#e8e8e3 0 4px,#d2d2ca 4.5px 5.5px,#e8e8e3 6px),#e8e8e3",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.garden} center bottom / 100% 40% no-repeat`,
+      overlay: (art) => `${art.garden} center bottom / 100% 40% no-repeat`,
       title: "linear-gradient(100deg,#2b2722,#4f4a3c)",
       card: "#fafaf7",
       cardShadow: "inset 0 0 0 1px rgba(63,58,51,.12), 0 3px 8px rgba(70,60,45,.1)",
@@ -425,7 +428,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "linear-gradient(rgba(234,242,255,.16) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(234,242,255,.16) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(234,242,255,.07) 1px,transparent 1px) 0 0/6px 6px,linear-gradient(90deg,rgba(234,242,255,.07) 1px,transparent 1px) 0 0/6px 6px,#1b4680",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.blueGear} right -26px top -26px / 74px 74px no-repeat`,
+      overlay: (art) => `${art.blueGear} right -26px top -26px / 74px 74px no-repeat`,
       title: "linear-gradient(#eaf2ff,#eaf2ff)",
       card: "rgba(25,66,120,.82)",
       cardShadow: "inset 0 0 0 1px rgba(234,242,255,.5)",
@@ -446,7 +449,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(ellipse 60% 14% at 70% 62%,rgba(255,255,255,.07),rgba(255,255,255,0)),radial-gradient(ellipse 70% 16% at 25% 28%,rgba(255,255,255,.06),rgba(255,255,255,0)),radial-gradient(120% 90% at 30% 10%,#36584a,#2b4436 60%,#233a2d)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.doodles} center / cover no-repeat`,
+      overlay: (art) => `${art.doodles} center / cover no-repeat`,
       title: "linear-gradient(#f4f1e8,#f4f1e8)",
       card: "rgba(255,255,255,.045)",
       cardShadow: "inset 0 0 0 1.5px rgba(244,241,232,.6)",
@@ -467,7 +470,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(45% 40% at 85% 6%,rgba(255,200,100,.42),rgba(255,200,100,0) 70%),radial-gradient(circle at 18% 20%,rgba(255,214,130,.5) 0 1.6px,rgba(255,214,130,0) 2.6px),radial-gradient(circle at 60% 12%,rgba(255,214,130,.35) 0 2.4px,rgba(255,214,130,0) 3.8px),radial-gradient(circle at 92% 72%,rgba(255,214,130,.4) 0 2px,rgba(255,214,130,0) 3.2px),radial-gradient(120% 80% at 50% 0%,#15110d,#0b0907 60%,#080605)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.flame} 125px 1px / 6px 12px no-repeat, ${art.candle} 122px 10px / 12px 22px no-repeat`,
+      overlay: (art) => `${art.flame} 125px 1px / 6px 12px no-repeat, ${art.candle} 122px 10px / 12px 22px no-repeat`,
       title: "linear-gradient(100deg,#fff6e2,#ffe2a3,#f2b84b)",
       card: "linear-gradient(165deg,rgba(255,226,163,.13),rgba(255,226,163,.05))",
       cardShadow: "inset 0 1px 0 rgba(255,236,196,.4), inset 0 0 0 .5px rgba(255,226,163,.22)",
@@ -488,7 +491,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(circle at 26% 18%,#ffb347 0 1.2px,rgba(255,179,71,0) 2.2px),radial-gradient(circle at 74% 10%,#ffd27a 0 1px,rgba(255,210,122,0) 1.8px),radial-gradient(circle at 90% 44%,#ff6a3d 0 1.3px,rgba(255,106,61,0) 2.2px),radial-gradient(90% 40% at 50% 100%,rgba(255,50,20,.45),rgba(255,50,20,0) 70%),linear-gradient(180deg,#0b0606,#120707 50%,#1d0807)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.lava} center bottom / 100% 24% no-repeat`,
+      overlay: (art) => `${art.lava} center bottom / 100% 24% no-repeat`,
       title: "linear-gradient(100deg,#ffd0b8,#ff8a5c,#ff3b30)",
       card: "linear-gradient(165deg,rgba(255,110,80,.13),rgba(255,90,60,.05))",
       cardShadow: "inset 0 1px 0 rgba(255,190,170,.4), inset 0 0 0 .5px rgba(255,140,110,.25)",
@@ -509,7 +512,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(circle 9px at 16% 82%,rgba(255,179,92,.5),rgba(255,179,92,0)),radial-gradient(circle 13px at 60% 88%,rgba(91,157,255,.45),rgba(91,157,255,0)),radial-gradient(circle 7px at 86% 76%,rgba(255,95,95,.5),rgba(255,95,95,0)),radial-gradient(circle 6px at 40% 70%,rgba(255,240,200,.45),rgba(255,240,200,0)),linear-gradient(180deg,#0c141f,#122033 45%,#182638)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.rain} 0 0 / 66px 96px repeat`,
+      overlay: (art) => `${art.rain} 0 0 / 66px 96px repeat`,
       title: "linear-gradient(100deg,#f2f7fd,#b8d8ff)",
       card: "linear-gradient(165deg,rgba(210,228,250,.2),rgba(210,228,250,.08))",
       cardShadow: "inset 0 1px 0 rgba(225,238,255,.4), inset 0 0 0 .5px rgba(210,228,250,.25)",
@@ -530,7 +533,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "radial-gradient(110% 70% at 50% -10%,#3a271c,#1e1410 60%,#160e0b)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.cup} 112px 9px / 34px 20px no-repeat`,
+      overlay: (art) => `${art.cup} 112px 9px / 34px 20px no-repeat`,
       title: "linear-gradient(100deg,#fff4e4,#f1dfc8,#d9ae7a)",
       card: "linear-gradient(180deg,rgba(214,166,110,.24),rgba(214,166,110,.06) 50%,rgba(241,223,200,.05))",
       cardShadow: "inset 0 1px 0 rgba(241,214,176,.4), inset 0 0 0 .5px rgba(214,166,110,.25)",
@@ -551,7 +554,7 @@ export const THEMES: ThemeInfo[] = [
     preview: {
       bg: "repeating-linear-gradient(90deg,rgba(255,240,225,.035) 0 1px,rgba(255,255,255,0) 1px 3px),radial-gradient(120% 70% at 30% -10%,#3a3330,#201c1a 55%,#161312)",
       blobs: ["transparent", "transparent", "transparent"],
-      overlay: `${art.gear} right -30px top -30px / 80px 80px no-repeat, ${art.gearSmall} right 34px top -12px / 34px 34px no-repeat`,
+      overlay: (art) => `${art.gear} right -30px top -30px / 80px 80px no-repeat, ${art.gearSmall} right 34px top -12px / 34px 34px no-repeat`,
       title: "linear-gradient(100deg,#f8d6bc,#e0956a,#f3c29e)",
       card: "linear-gradient(165deg,rgba(255,240,225,.12),rgba(255,240,225,.04))",
       cardShadow: "inset 0 1px 0 rgba(255,222,196,.45), inset 0 0 0 .5px rgba(255,255,255,.12)",
@@ -670,8 +673,46 @@ export function currentTheme(): ThemeId {
   return id && THEMES.some((t) => t.id === id) ? id : "aurora";
 }
 
+// Die Designs aus designs.css und designs-neu.css (zusammen über 600 kB CSS) werden erst geladen, wenn eines
+// davon gewählt ist – beim Start nicht für alle rund 40 Designs, von denen eines sichtbar ist.
+const DESIGNS_CSS = new Set<string>(["aquarell", "blaupause", "espresso", "glut", "kerze", "kirschbluete", "kreide", "kupfer", "morgenrot", "nebel", "origami", "regen", "sepia", "zen"]);
+const DESIGNS_NEU_CSS = new Set<string>(["gluehwurm", "herbst", "kintsugi", "lavendel", "marmor", "pool", "tropen", "zitrone"]);
+const cssLoaded = new Set<string>();
+// Je ein eigener import() pro Datei – in einem gemeinsamen Ausdruck (a ? import(x) : import(y)) hängt Vite
+// beim Bauen nur eine der beiden Dateien an
+const CSS_LOADERS: Record<"designs" | "neu", () => Promise<unknown>> = {
+  designs: () => import("../designs.css"),
+  neu: () => import("../designs-neu.css"),
+};
+
+/** Das Stylesheet eines Designs laden (sofort erledigt bei den Grunddesigns aus styles.css). */
+export function loadThemeCss(id: ThemeId): Promise<void> {
+  const file: "designs" | "neu" | null = DESIGNS_CSS.has(id) ? "designs" : DESIGNS_NEU_CSS.has(id) ? "neu" : null;
+  if (!file || cssLoaded.has(file)) return Promise.resolve();
+  return CSS_LOADERS[file]().then(
+    () => void cssLoaded.add(file),
+    () => undefined, // ohne Netz und ohne Speicher: dann eben ohne die Szene (Farben kommen trotzdem)
+  );
+}
+const cssReady = (id: ThemeId) => {
+  const file = DESIGNS_CSS.has(id) ? "designs" : DESIGNS_NEU_CSS.has(id) ? "neu" : null;
+  return !file || cssLoaded.has(file);
+};
+
+let wanted: ThemeId | null = null;
+
 export function applyTheme(prefs: ThemePrefs, animate = false) {
   const id = resolveTheme(prefs);
+  wanted = id;
+  // Stylesheet erst laden, dann umschalten – sonst blitzt das Design kurz ohne seine Szene auf
+  if (!cssReady(id)) {
+    void loadThemeCss(id).then(() => wanted === id && setTheme(id, animate));
+    return;
+  }
+  setTheme(id, animate);
+}
+
+function setTheme(id: ThemeId, animate: boolean) {
   const root = document.documentElement;
   if (animate) {
     root.classList.add("theme-switching");

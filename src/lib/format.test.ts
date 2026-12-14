@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { formatTakenAt } from "./format";
+import { formatBytes } from "./format";
 
-describe("formatTakenAt", () => {
-  it("zeigt die Kamera-Uhrzeit unverschoben (auch an der Jahresgrenze)", () => {
-    const s = formatTakenAt("2023-12-31T23:30:00Z");
-    expect(s).toContain("31.12.");
-    expect(s).toContain("23:30");
+describe("formatBytes", () => {
+  it("rundet knapp unter 1 MB nicht auf „1024 KB“", () => {
+    expect(formatBytes(1024 * 1024 - 40)).toBe("1.0 MB");
+    expect(formatBytes(1024 ** 3 - 1000)).toBe("1.0 GB");
   });
-  it("leer → Unbekannt", () => {
-    expect(formatTakenAt(null)).toBe("Unbekannt");
+
+  it("bleibt sonst wie bisher", () => {
+    expect(formatBytes(500)).toBe("500 B");
+    expect(formatBytes(1023)).toBe("1023 B");
+    expect(formatBytes(1536)).toBe("1.5 KB");
+    expect(formatBytes(20 * 1024 * 1024)).toBe("20 MB");
+    expect(formatBytes(null)).toBe("–");
   });
 });

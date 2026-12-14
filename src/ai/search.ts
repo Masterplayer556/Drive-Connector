@@ -7,7 +7,7 @@ import { aiModel, kombi } from "./flag";
 import { embedConcepts, embedText } from "./engine";
 import { conceptVocabulary, nameWords } from "./dict";
 import { expandNameKeys, FOLDER_KEY, folderKey, isFolderKey, learnedNames, prototypeOf, rankByName } from "./names";
-import { inFolder, parseQuery } from "./query";
+import { inFolder, inRange, parseQuery, type TimeRange } from "./query";
 import { frequentConcepts, pickCards, sample, type Term } from "./train";
 import { allTags, inheritsTag, loadFolderTags, loadTags, markerColor, tagHits, tagKey } from "../lib/tags";
 import { applyFeedback, fuse, rank, scoreAll, spread, type Adjust, type Hit } from "./rank";
@@ -25,6 +25,8 @@ export interface AiResult {
   /** Filter aus dem Suchtext („O: Ferien“, „Video“, „#Tag“) */
   folder: string | null;
   video: boolean;
+  /** Zeitraum aus dem Suchtext („gestern“, „März 2025“), sonst null */
+  when: TimeRange | null;
   tag: string | null;
   /** Nur gefiltert, ohne Beschreibung → neueste zuerst, keine 👍/👎 */
   filterOnly: boolean;
@@ -37,12 +39,30 @@ export interface AiResult {
 let vectors: { at: number; model: string; map: Map<string, Float32Array> } | null = null;
 let feedback: Feedback[] | null = null;
 
+/**
+ * Der ganze Index im Arbeitsspeicher kostet bei ~21'000 Fotos rund 43 MB pro Modell (mit Kombi das Doppelte).
+ * Eine Minute nach der letzten Verwendung wieder freigeben – sonst bleibt er nach einer einzigen Suche
+ * bis zum Beenden der App belegt (auf dem iPhone teilen sich App, Lern-Worker und Foto-Ansicht den Speicher).
+ */
+const RELEASE_MS = 60_000;
+let releaseTimer: ReturnType<typeof setTimeout> | null = null;
+function releaseLater() {
+  if (releaseTimer) clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => {
+    releaseTimer = null;
+    vectors = null;
+    partnerVectors = null;
+  }, RELEASE_MS);
+}
+
 /** Index höchstens alle 30 s neu lesen (er wächst nebenbei). */
 async function loadVectors(): Promise<Map<string, Float32Array>> {
   // Neu lesen, wenn älter als 30 s oder das Modell gewechselt hat
   if (!vectors || vectors.model !== aiModel() || Date.now() - vectors.at > 30_000) {
+    vectors = null; // alten Stand nicht festhalten, während der neue gelesen wird
     vectors = { at: Date.now(), model: aiModel(), map: await allVectors() };
   }
+  releaseLater();
   return vectors.map;
 }
 
@@ -51,8 +71,10 @@ let partnerVectors: { at: number; model: ModelId; map: Map<string, Float32Array>
 async function vectorsOf(model: ModelId): Promise<Map<string, Float32Array>> {
   if (model === aiModel()) return loadVectors();
   if (!partnerVectors || partnerVectors.model !== model || Date.now() - partnerVectors.at > 30_000) {
+    partnerVectors = null;
     partnerVectors = { at: Date.now(), model, map: await allVectors(model) };
   }
+  releaseLater();
   return partnerVectors.map;
 }
 
@@ -104,7 +126,7 @@ export const privateAccounts = (accounts: { id: string; role: string }[], keep?:
   new Set(accounts.filter((a) => (a.role === "privat" || a.role === "claude") && a.role !== keep).map((a) => a.id));
 
 export async function aiSearch(query: string, { exclude }: { exclude?: Set<string> } = {}): Promise<AiResult> {
-  const { text, folder, video, tag } = parseQuery(query);
+  const { text, folder, video, tag, when } = parseQuery(query);
   // Bisherige Bewertungen wirken immer – der Schalter in den Einstellungen blendet nur die 👍/👎-Knöpfe aus
   const [all, fb, items] = await Promise.all([loadVectors(), feedback ?? allFeedback().catch(() => []), catalog()]);
   feedback = fb;
@@ -113,17 +135,18 @@ export async function aiSearch(query: string, { exclude }: { exclude?: Set<strin
   const [tagged, tagFolders] = tag ? await Promise.all([loadTags(), loadFolderTags()]) : [null, []];
   const hasTag = (it: Item) =>
     !tag || (tagged?.get(tagKey(it)) ?? []).some((t) => t.toLowerCase() === tag.toLowerCase()) || inheritsTag(it.path, tag, tagFolders);
-  const allowed = (it: Item) => (!folder || inFolder(it.path, folder)) && (!video || !!it.mime_type?.startsWith("video/")) && hasTag(it);
+  const allowed = (it: Item) =>
+    (!folder || inFolder(it.path, folder)) && (!video || !!it.mime_type?.startsWith("video/")) && hasTag(it) && (!when || inRange(it, when));
   let map = without(all, exclude);
-  if (folder || video || tag) map = new Map([...map].filter(([k]) => { const it = items.get(k); return !!it && allowed(it); }));
-  const base = { folder, video, tag, votes: new Map<string, 1 | -1>(), names: [] as AiResult["names"], tagHelp: [] as AiResult["tagHelp"] };
+  if (folder || video || tag || when) map = new Map([...map].filter(([k]) => { const it = items.get(k); return !!it && allowed(it); }));
+  const base = { folder, video, tag, when, votes: new Map<string, 1 | -1>(), names: [] as AiResult["names"], tagHelp: [] as AiResult["tagHelp"] };
 
   // Nur Filter, keine Beschreibung → alle passenden Fotos/Videos, neueste zuerst (auch noch nicht gelernte)
   if (!text) {
     const hidden = exclude ?? new Set<string>();
     const list = [...items.values()]
       .filter((it) => allowed(it) && !hidden.has(it.account_id))
-      .sort((a, b) => (b.taken_at ?? "").localeCompare(a.taken_at ?? ""));
+      .sort((a, b) => (b.taken_at ?? b.created_time ?? "").localeCompare(a.taken_at ?? a.created_time ?? ""));
     return { ...base, items: list.slice(0, 60), english: "", indexed: list.length, q: new Float32Array(0), filterOnly: true };
   }
 

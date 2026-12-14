@@ -1,10 +1,11 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PoolCarousel from "../components/PoolCarousel";
 import { DragGhost, useDragToFolder } from "../components/DragToFolder";
-import { FolderTagDots, TagDots } from "../components/TagSheet";
+import { FolderTagDots, TagDots } from "../components/TagDots";
 import { tagsOf, useTags } from "../lib/tags";
 import Icon from "../components/Icon";
 import { FolderSkeleton, GridSkeleton } from "../components/Skeleton";
+import Windowed from "../components/Windowed";
 import Thumb from "../components/Thumb";
 import Topbar from "../components/Topbar";
 import { useUI } from "../components/ui";
@@ -18,12 +19,13 @@ import { movePathPrefs } from "../lib/folders";
 import { cachedFolder, invalidateAll, invalidateFolder, loadFolder, patchFolder, prefetchFolder } from "../lib/cache";
 import { guardFolder } from "../lib/aufzaehlung";
 import { moveOutOfTheWay } from "../lib/aufzaehlungCheck";
-import { countSubtreeFiles, fetchBigFolders, fetchDuplicates, fetchStats, fetchSubtreeFiles, syncAccounts, writeLog } from "../lib/db";
+import { countSubtreeFiles, fetchBigFolders, fetchDuplicates, fetchRemovableDuplicates, fetchStats, fetchSubtreeFiles, syncAccounts, writeLog } from "../lib/db";
 import { suggestRemoval } from "../lib/duplicates";
 import { isScrollLocked } from "../lib/scrollLock";
 import { createLogicalFolder, trashFiles, trashLogicalFolder } from "../lib/folders";
 import { formatBytes, formatDateTime } from "../lib/format";
 import { renameItem } from "../lib/google";
+import { supabase } from "../lib/supabase";
 import { warmThumbs } from "../lib/thumbs";
 import { childKey, childPath, validFolderName } from "../lib/naming";
 import { navigate } from "../lib/route";
@@ -44,6 +46,16 @@ const ROOT: Crumb = { name: "Drive", path: "", key: "" };
 const STACK_KEY = "drivepool.stack";
 /** So viele Fotos auf einmal aufbauen (weitere beim Scrollen) */
 const FILE_PAGE = 120;
+/** Kacheln pro Block beim Fenster-Zeichnen grosser Ordner (teilbar durch 3 und 5 Spalten) */
+const GRID_BLOCK = 60;
+
+/** Geschätzte Höhe eines Blocks, solange er noch nie gezeichnet wurde (danach misst Windowed selbst). */
+function blockHeight(cells: number): number {
+  const width = Math.min(document.documentElement.clientWidth, 920) - 36;
+  const cols = window.innerWidth >= 600 ? 5 : 3;
+  const size = (width - (cols - 1) * 4) / cols;
+  return Math.ceil(cells / cols) * (size + 20) + 4;
+}
 
 function loadStack(): Crumb[] {
   try {
@@ -139,14 +151,22 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
     reload();
   }, [viewer, reload]);
 
+  // Anderer Ordner: Auswahl und gewählte Fotos zum Hochladen gehören zum alten Ordner. Nur hier zurücksetzen,
+  // nicht bei jedem Neuladen – sonst verschwindet eine Auswahl (samt offenem Verschieben-Fenster), sobald im
+  // Hintergrund ein Abgleich fertig wird. Fotos, die es nach dem Neuladen nicht mehr gibt, fallen von selbst
+  // aus `selectedItems` (das nur aus den aktuellen Dateien gebildet wird).
+  useEffect(() => {
+    clearSelection();
+    setSelectMode(false);
+    setUploadFiles(null);
+  }, [current.key]);
+
   // Ordner laden: sofort aus dem Speicher, dann frisch vom Server
   useEffect(() => {
     let cancelled = false;
     const cached = cachedFolder(current.key);
     setContent(cached?.content ?? null);
     setError(null);
-    clearSelection();
-    setSelectMode(false);
 
     loadFolder(current.key)
       .then((c) => {
@@ -698,9 +718,20 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
         </div>
       )}
       {error && (
-        <div className="banner error" onClick={() => setError(null)}>
+        <div className="banner error">
           <Icon name="alert" size={18} />
-          {error}
+          <span style={{ flex: 1 }}>{error}</span>
+          {/* Wegtippen allein liess ohne gespeicherten Stand nur ein endloses Ladegerüst zurück */}
+          <button
+            className="btn small"
+            onClick={() => {
+              setError(null);
+              invalidateFolder(current.key);
+              reload();
+            }}
+          >
+            Nochmals
+          </button>
         </div>
       )}
 
@@ -716,7 +747,7 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
           />
         ) : (
           <>
-            {!content ? (
+            {!content && error ? null : !content ? (
               <>
                 <FolderSkeleton count={2} />
                 <GridSkeleton />
@@ -748,8 +779,9 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
                         <span>{files.length}</span>
                       </div>
                     )}
-                    <div className="grid stagger">
-                      {files.slice(0, Math.max(shown, viewer !== null ? viewer + 1 : 0)).map((f, i) => (
+                    {(() => {
+                      const visible = files.slice(0, Math.max(shown, viewer !== null ? viewer + 1 : 0));
+                      const cell = (f: Item, i: number) => (
                         <FileCell
                           key={itemKey(f)}
                           item={f}
@@ -761,8 +793,23 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
                           bind={dragMove.bind}
                           onTap={onTapFile}
                         />
-                      ))}
-                    </div>
+                      );
+                      if (files.length <= GRID_BLOCK * 2) return <div className="grid stagger">{visible.map(cell)}</div>;
+                      // Grosse Ordner: in Blöcken, nur Blöcke in Bildschirmnähe werden gezeichnet (Windowed). Sonst
+                      // lägen nach dem Herunterscrollen tausende Kacheln mit Bildern im Speicher – auf dem iPhone
+                      // beendet iOS dann die Seite.
+                      const blocks: number[] = [];
+                      for (let b = 0; b < visible.length; b += GRID_BLOCK) blocks.push(b);
+                      return (
+                        <div className="grid-blocks">
+                          {blocks.map((b) => (
+                            <Windowed key={b} estimate={blockHeight(Math.min(GRID_BLOCK, visible.length - b))}>
+                              <div className={`grid${b === 0 ? " stagger" : ""}`}>{visible.slice(b, b + GRID_BLOCK).map((f, j) => cell(f, b + j))}</div>
+                            </Windowed>
+                          ))}
+                        </div>
+                      );
+                    })()}
                     {shown < files.length && <div ref={moreRef} className="grid-more" aria-hidden />}
                   </>
                 )}
@@ -844,7 +891,11 @@ export default function DriveView({ accounts }: { accounts: Account[] }) {
               onChange={(e) => {
                 const list = e.target.files ? [...e.target.files] : [];
                 e.target.value = "";
-                if (list.length) setUploadFiles(list);
+                if (!list.length) return;
+                // Ohne geladenen Ordner lässt sich kein Upload planen – nicht still merken (sonst öffnet sich das
+                // Fenster später in einem anderen Ordner)
+                if (!content) return ui.toast("Der Ordner ist noch nicht geladen – bitte nochmals versuchen", "error");
+                setUploadFiles(list);
               }}
             />
           </label>
@@ -1175,7 +1226,9 @@ function FolderGrid({
 }
 
 // Hinweise (Regel 4, 9, 10) – Kennzahlen werden kurz zwischengespeichert
-let insightCache: { at: number; stats: PoolStats; big: BigFolder[] } | null = null;
+let insightCache: { at: number; stats: PoolStats; big: BigFolder[]; orphans?: number } | null = null;
+
+let rebCache: { at: number; insight: Insight | null } | null = null;
 
 function useInsights(accounts: Account[]): Insight[] {
   const [data, setData] = useState(insightCache);
@@ -1188,10 +1241,21 @@ function useInsights(accounts: Account[]): Insight[] {
           // Hinweis nur für Duplikate, die die Duplikate-Ansicht auch aufräumen würde (gleicher Ordner,
           // Random-Kopien) – nicht für Fotos, die bewusst in mehreren Ordnern liegen oder behalten wurden
           if (stats.duplicates > 0) {
-            const groups = await fetchDuplicates().catch(() => null);
-            if (groups) stats = { ...stats, duplicates: groups.filter((g) => !g.ignored).reduce((n, g) => n + suggestRemoval(g.items).size, 0) };
+            // Nur die Zahl von der Datenbank (früher: alle Gruppen samt Fotos, über 600 kB)
+            let n = await fetchRemovableDuplicates().catch(() => null);
+            if (n === null) {
+              const groups = await fetchDuplicates().catch(() => null);
+              if (groups) n = groups.filter((g) => !g.ignored).reduce((sum, g) => sum + suggestRemoval(g.items).size, 0);
+            }
+            if (n !== null) stats = { ...stats, duplicates: n };
           }
-          insightCache = { at: Date.now(), stats, big };
+          // Dateien ohne Ordner (unsichtbar) – nur die Anzahl
+          const { count: orphans } = await supabase
+            .from("items")
+            .select("drive_id", { count: "exact", head: true })
+            .is("parent_drive_id", null)
+            .eq("is_folder", false);
+          insightCache = { at: Date.now(), stats, big, orphans: orphans ?? 0 };
           setData(insightCache);
         })
         .catch(() => undefined);
@@ -1199,10 +1263,17 @@ function useInsights(accounts: Account[]): Insight[] {
     return () => clearTimeout(t);
   }, [accounts]);
   // Rebalancing (Regel 6): Vorschlag bzw. laufende Ausführung als Hinweis
-  const [reb, setReb] = useState<Insight | null>(null);
+  const [reb, setRebState] = useState<Insight | null>(() => rebCache?.insight ?? null);
   useEffect(() => {
     if (accounts.filter((a) => a.status === "active").length < 2) return;
+    // Wie die übrigen Hinweise: höchstens jede Minute neu rechnen (jede Rückkehr zur Startseite kostete sonst
+    // alle Ordner-Einheiten aus der Datenbank und eine Plan-Berechnung)
+    if (rebCache && Date.now() - rebCache.at < 60_000) return;
     let cancelled = false;
+    const setReb = (insight: Insight | null) => {
+      rebCache = { at: Date.now(), insight };
+      setRebState(insight);
+    };
     // Etwas später: braucht alle Ordner-Einheiten und rechnet einen Plan (beim Start nicht im Weg sein)
     const t = setTimeout(() => {
       loadRebalance(accounts)
@@ -1228,7 +1299,20 @@ function useInsights(accounts: Account[]): Insight[] {
       clearTimeout(t);
     };
   }, [accounts]);
-  return useMemo(() => [...computeInsights(accounts, data?.stats ?? null, data?.big ?? []), ...(reb ? [reb] : [])], [accounts, data, reb]);
+  return useMemo(() => {
+    const orphans: Insight[] = data?.orphans
+      ? [
+          {
+            id: "orphans",
+            level: "warn",
+            title: `${data.orphans.toLocaleString("de-CH")} Dateien ohne Ordner`,
+            text: "Sie belegen Speicher, erscheinen aber nirgends in der App – unter Konten in einen Ordner holen.",
+            action: { kind: "route", to: "konten" },
+          },
+        ]
+      : [];
+    return [...computeInsights(accounts, data?.stats ?? null, data?.big ?? []), ...orphans, ...(reb ? [reb] : [])];
+  }, [accounts, data, reb]);
 }
 
 const INSIGHT_ICON = { crit: "alert", warn: "alert", info: "info" } as const;

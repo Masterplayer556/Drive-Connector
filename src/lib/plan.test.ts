@@ -111,6 +111,29 @@ describe("planUpload", () => {
     expect(r.map((e) => e.status)).toEqual(["upload", "limit", "upload"]);
   });
 
+  it("übersprungene Namenskonflikte zählen nicht zur 15-GB-Grenze", () => {
+    const r = planUpload({
+      ...base,
+      limitBytes: 100,
+      folderBytes: 50,
+      existingNames: ["IMG_1.jpg"],
+      files: [f("a", "IMG_1.jpg", 30), f("b", "IMG_2.jpg", 30)],
+    });
+    expect(r.map((e) => `${e.originalName}:${e.status}`)).toEqual(["IMG_1.jpg:conflict", "IMG_2.jpg:upload"]);
+  });
+
+  it("beim Umbenennen von Konflikten zählen sie zur Grenze", () => {
+    const r = planUpload({
+      ...base,
+      conflictMode: "rename",
+      limitBytes: 100,
+      folderBytes: 50,
+      existingNames: ["IMG_1.jpg"],
+      files: [f("a", "IMG_1.jpg", 30), f("b", "IMG_2.jpg", 30)],
+    });
+    expect(r.map((e) => e.status)).toEqual(["upload", "limit"]);
+  });
+
   it("ignoriert die Grenze bei Ordnern mit Unterordnern", () => {
     const r = planUpload({ ...base, limitBytes: 100, folderBytes: 200, folderHasSubfolders: true, files: [f("a", "a.jpg")] });
     expect(r[0].status).toBe("upload");

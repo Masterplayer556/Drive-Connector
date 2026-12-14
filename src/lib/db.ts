@@ -227,6 +227,16 @@ export interface DuplicateGroup {
   ignored: boolean;
 }
 
+/**
+ * Wie viele Kopien würde die Duplikate-Ansicht aufräumen? Zählt die Datenbank (gleiche Regel wie
+ * suggestRemoval) – statt alle Gruppen samt Fotos zu laden. null = Funktion fehlt (Migration nicht eingespielt).
+ */
+export async function fetchRemovableDuplicates(): Promise<number | null> {
+  const { data, error } = await supabase.rpc("duplicate_removable_count");
+  if (error) return null;
+  return Number(data ?? 0);
+}
+
 export async function fetchDuplicates(): Promise<DuplicateGroup[]> {
   const { data, error } = await supabase.rpc("find_duplicates");
   if (error) throw new Error(error.message);
@@ -427,6 +437,37 @@ export async function fetchFavoriteKeys(): Promise<Set<string>> {
   return new Set((data ?? []).map((f) => `${f.account_id}|${f.drive_id}`));
 }
 
+/** Fotos und Videos aus einem Zeitraum (Aufnahmedatum, ohne dieses das Hochladedatum), neueste zuerst. */
+export async function fetchItemsBetween(from: number, to: number, limit = 300): Promise<Item[]> {
+  const a = new Date(from).toISOString();
+  const b = new Date(to).toISOString();
+  const { data, error } = await supabase
+    .from("items")
+    .select(`${ITEM_COLS},created_time`)
+    .eq("is_folder", false)
+    .not("path", "is", null)
+    .or(`and(taken_at.gte."${a}",taken_at.lt."${b}"),and(taken_at.is.null,created_time.gte."${a}",created_time.lt."${b}")`)
+    .order("taken_at", { ascending: false, nullsFirst: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Item[];
+}
+
+/** Die zuletzt hinzugefügten Fotos und Videos (nach Erstelldatum bei Google), über alle Ordner und Konten. */
+export async function fetchRecentItems(limit = 300): Promise<Item[]> {
+  const { data, error } = await supabase
+    .from("items")
+    .select(`${ITEM_COLS},created_time`)
+    .eq("is_folder", false)
+    .not("path", "is", null)
+    .not("created_time", "is", null)
+    .or("mime_type.like.image/*,mime_type.like.video/*")
+    .order("created_time", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Item[];
+}
+
 export async function fetchFavoriteItems(): Promise<Item[]> {
   const { data, error } = await supabase.rpc("favorite_items");
   if (error) throw new Error(error.message);
@@ -509,7 +550,9 @@ export async function fetchStatistics(): Promise<{ months: MonthStat[]; areas: A
     m0.error ? supabase.rpc("upload_months", { p_months: 12 }) : Promise.resolve(m0),
     supabase.rpc("area_usage"),
     supabase.rpc("top_folders", { p_limit: 8 }),
-    supabase.from("usage_snapshots").select("day,usage,quota,files").order("day").limit(400),
+    // Die neusten 400 Tage (absteigend holen, unten wieder umdrehen) – aufsteigend mit limit kämen nach
+    // 400 Tagen immer dieselben alten Tage und der Verlauf bliebe stehen
+    supabase.from("usage_snapshots").select("day,usage,quota,files").order("day", { ascending: false }).limit(400),
     supabase.rpc("pool_start"),
   ]);
   for (const r of [m, a, f, s]) if (r.error) throw new Error(r.error.message);
@@ -522,7 +565,9 @@ export async function fetchStatistics(): Promise<{ months: MonthStat[]; areas: A
     areas: num((a.data ?? []) as AreaStat[]),
     folders: num((f.data ?? []) as FolderStat[]),
     // Speicherverlauf ohne die Tage vor dem Erst-Upload (sonst ist der grosse Sprung alles, was man sieht)
-    snapshots: num((s.data ?? []) as Snapshot[]).filter((x) => !firstDay || x.day >= firstDay),
+    snapshots: num((s.data ?? []) as Snapshot[])
+      .reverse()
+      .filter((x) => !firstDay || x.day >= firstDay),
     kinds: k.error ? [] : num((k.data ?? []) as KindStat[]),
   };
 }

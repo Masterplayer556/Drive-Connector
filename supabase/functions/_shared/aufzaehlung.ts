@@ -21,10 +21,11 @@ function splitName(name: string): { base: string; ext: string } {
 /**
  * Teil der Aufzählung: Name ohne Endung ist eine Zahl, optional mit ein oder zwei Buchstaben dahinter –
  * „5.jpg“, „0080.png“, „1a“, „3b.PNG“, „12ab.jpg“. Nicht: „12_Tafel“, „12a1“, „1d25cf91…“, „IMG_0008“.
- * Dieselbe Regel steht als Regex in der Datenbank (numbered_folder_files): ^[0-9]{1,15}[a-z]{0,2}(\.[^.]*)?$ (ohne Gross/Klein)
+ * Höchstens 9 Ziffern – längere Namen sind Zeitstempel (z. B. „1701432000000.jpg“), keine Aufzählung.
+ * Dieselbe Regel steht als Regex in der Datenbank (numbered_folder_files, pure_number): ^[0-9]{1,9}[a-z]{0,2}(\.[^.]*)?$ (ohne Gross/Klein)
  */
 export function isSequenceName(name: string): boolean {
-  return /^[0-9]{1,15}[a-z]{0,2}$/i.test(splitName(name).base);
+  return /^[0-9]{1,9}[a-z]{0,2}$/i.test(splitName(name).base);
 }
 
 /** Bereich der Aufzählung: erstes und letztes Glied (Zahl oder Zahl+Buchstabe) in Ordner-Reihenfolge (null = keine). */

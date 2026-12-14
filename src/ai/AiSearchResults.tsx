@@ -3,7 +3,7 @@ import "./ai.css";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon";
 import Thumb from "../components/Thumb";
-import { TagDots } from "../components/TagSheet";
+import { TagDots } from "../components/TagDots";
 import { SelectCheck, SelectionBar, SelectToggle, useSelection } from "../components/Selection";
 import { useTags } from "../lib/tags";
 import type { Account, Item } from "../lib/types";
@@ -111,8 +111,13 @@ export default function AiSearchResults({
         </p>
       )}
       {error && <p className="muted small">KI-Suche nicht möglich: {error}</p>}
-      {result && !busy && (result.folder || result.video || result.tag) && (
+      {result && !busy && (result.folder || result.video || result.tag || result.when) && (
         <div className="ai-filters">
+          {result.when && (
+            <span className="ai-filter">
+              <Icon name="calendar" size={12} /> {result.when.label}
+            </span>
+          )}
           {result.tag && (
             <span className="ai-filter">
               <Icon name="tag" size={12} /> {result.tag}
@@ -159,7 +164,8 @@ export default function AiSearchResults({
           <p className="faint small ai-understood">
             {result.indexed.toLocaleString("de-CH")} {result.video ? "Videos" : "Fotos und Videos"}
             {result.folder && ` in Ordnern mit „${result.folder}“`}
-            {result.tag && ` mit #${result.tag}`} · neueste zuerst
+            {result.tag && ` mit #${result.tag}`}
+            {result.when && ` aus ${result.when.label}`} · neueste zuerst
             {result.indexed > items.length && ` (die ersten ${items.length})`}
           </p>
         ) : (

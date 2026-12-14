@@ -1,5 +1,5 @@
 // Ordner anlegen (Pfade in einem Konto sicherstellen), Ordner und Fotos löschen.
-import { createFolder, moveWithin, trashItem, updateItem } from "./google";
+import { createFolder, FOLDER_MIME, moveWithin, queryIds, trashItem, updateItem } from "./google";
 import { customHue, moveFolderHues, setFolderHue } from "./folderColors";
 import { folderHue } from "./theme";
 import { supabase } from "./supabase";
@@ -34,6 +34,9 @@ export class PathResolver {
       let id = this.cache.get(key);
       if (!id) {
         id = (await findFolderInAccount(accountId, path))?.drive_id;
+        // Noch nicht im Index – vielleicht aber schon bei Google (z. B. angelegt, Abgleich danach gescheitert):
+        // dann diesen nehmen statt einen zweiten gleichnamigen Ordner anzulegen
+        if (!id) id = await findFolderInDrive(accountId, seg, parent);
         if (!id) {
           id = (await createFolder(accountId, seg, parent)).id;
           this.created.push({ accountId, path });
@@ -44,6 +47,41 @@ export class PathResolver {
     }
     return parent;
   }
+}
+
+/** Gleichnamigen Ordner direkt bei Google suchen (nur im angegebenen Elternordner, nicht im Papierkorb). */
+async function findFolderInDrive(accountId: string, name: string, parentId: string): Promise<string | undefined> {
+  const q = `name = '${name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}' and '${parentId}' in parents and mimeType = '${FOLDER_MIME}' and trashed = false`;
+  return (await queryIds(accountId, q, 1).catch(() => []))[0];
+}
+
+/**
+ * Abgleich nach einer Änderung. Scheitert nur er (Edge Function kurz nicht erreichbar), war die Aktion bei
+ * Google trotzdem erfolgreich – kein Fehler melden; der nächste Abgleich holt den Stand nach.
+ */
+function syncQuietly(accountIds: string[]): Promise<void> {
+  return syncAccounts([...new Set(accountIds)]).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
+/**
+ * Nicht alle Teile eines Ordners liessen sich ändern (z. B. ein Konto antwortet mit Fehler). `change` enthält,
+ * was trotzdem geändert wurde – damit lässt es sich rückgängig machen.
+ */
+export class PartialFolderError extends Error {
+  constructor(
+    message: string,
+    readonly change: FolderChange,
+  ) {
+    super(message);
+    this.name = "PartialFolderError";
+  }
+}
+
+function partialMessage(action: string, failed: string[], total: number): string {
+  return `${action} nur in ${total - failed.length} von ${total} Konten geklappt – ${failed.join("; ")}`;
 }
 
 export const SEALED_MESSAGE = "Privat und Claude sind abgeschottet – nichts kann hinein- oder herausverschoben werden";
@@ -61,19 +99,32 @@ export async function createLogicalFolder(parent: Crumb, name: string, accounts:
   const resolver = new PathResolver(accounts);
   await resolver.ensure(accountId, pathSegments(path));
   const email = accounts.find((a) => a.id === accountId)?.email;
-  await writeLog("folder", `Ordner „${path}“ erstellt`, { account: email, created: resolver.created });
-  await syncAccounts([accountId]);
+  await writeLog("folder", `Ordner „${path}“ erstellt`, { account: email, created: resolver.created }).catch(() => undefined);
+  await syncQuietly([accountId]);
   return path;
 }
 
 /** Logischen Ordner in allen Konten in den Papierkorb verschieben. */
 export async function trashLogicalFolder(folder: LogicalFolder): Promise<void> {
   const parts = await fetchFolderParts(folder.path);
-  for (const p of parts) await trashItem(p.account_id, p.drive_id);
-  await writeLog("delete", `Ordner „${folder.path}“ in den Papierkorb verschoben`, {
-    konten: parts.length,
-  });
-  await syncAccounts([...new Set(parts.map((p) => p.account_id))]);
+  const done: Item[] = [];
+  const failed: string[] = [];
+  for (const p of parts) {
+    try {
+      await trashItem(p.account_id, p.drive_id);
+      done.push(p);
+    } catch (e) {
+      failed.push(e instanceof Error ? e.message : String(e));
+    }
+  }
+  if (done.length) {
+    await writeLog("delete", `Ordner „${folder.path}“ in den Papierkorb verschoben`, {
+      konten: done.length,
+      ...(failed.length ? { fehler: failed } : {}),
+    }).catch(() => undefined);
+    await syncQuietly(done.map((p) => p.account_id));
+  }
+  if (failed.length) throw new Error(done.length ? partialMessage("Löschen", failed, parts.length) : failed[0]);
 }
 
 /** Fotos in den Papierkorb verschieben. */
@@ -94,8 +145,8 @@ export async function trashFiles(items: Item[]): Promise<{ ok: number; failed: s
       message: `${ok} Foto(s) in den Papierkorb verschoben`,
       details: { namen: items.map((i) => i.path ?? i.name), fehler: failed },
     },
-  ]);
-  await syncAccounts([...new Set(items.map((i) => i.account_id))]);
+  ]).catch(() => undefined);
+  await syncQuietly(items.map((i) => i.account_id));
   return { ok, failed };
 }
 
@@ -120,15 +171,34 @@ export async function renameLogicalFolder(folder: LogicalFolder, name: string): 
   const parentPath = folder.path.split("/").slice(0, -1).join("/");
   const newPath = childPath(parentPath, name);
   const merged = await existsOtherThan(newPath, parts);
-  for (const p of parts) await updateItem(p.account_id, p.drive_id, { name });
-  if (!merged) {
+  const renamed: Item[] = [];
+  const failed: string[] = [];
+  for (const p of parts) {
+    try {
+      await updateItem(p.account_id, p.drive_id, { name });
+      renamed.push(p);
+    } catch (e) {
+      failed.push(e instanceof Error ? e.message : String(e));
+    }
+  }
+  if (!renamed.length) throw new Error(failed[0] ?? "Ordner nicht gefunden");
+  // Einstellungen am Pfad nur mitnehmen, wenn der ganze Ordner jetzt so heisst
+  if (!merged && !failed.length) {
     // Farbe ohne eigene Wahl kommt aus dem Namen → festhalten, damit der Ordner seine Farbe behält
     if (customHue(folder.key) === null) await setFolderHue(folder.key, folderHue(folder.name)).catch(() => undefined);
     await movePathPrefs(folder.key, newPath.toLowerCase()).catch(() => undefined);
   }
-  await writeLog("rename", `Ordner „${folder.path}“ → „${name}“`, { konten: parts.length });
-  await syncAccounts([...new Set(parts.map((p) => p.account_id))]);
-  return { parts: parts.map((p) => ({ account_id: p.account_id, drive_id: p.drive_id, from: p.parent_drive_id, to: p.parent_drive_id })), merged };
+  await writeLog("rename", `Ordner „${folder.path}“ → „${name}“`, {
+    konten: renamed.length,
+    ...(failed.length ? { fehler: failed } : {}),
+  }).catch(() => undefined);
+  await syncQuietly(renamed.map((p) => p.account_id));
+  const change: FolderChange = {
+    parts: renamed.map((p) => ({ account_id: p.account_id, drive_id: p.drive_id, from: p.parent_drive_id, to: p.parent_drive_id })),
+    merged,
+  };
+  if (failed.length) throw new PartialFolderError(partialMessage("Umbenennen", failed, parts.length), change);
+  return change;
 }
 
 /**
@@ -143,18 +213,30 @@ export async function moveLogicalFolder(folder: LogicalFolder, target: Crumb, ac
   const merged = await existsOtherThan(childPath(target.path, folder.name), parts);
   const resolver = new PathResolver(accounts);
   const moved: FolderChange["parts"] = [];
+  const failed: string[] = [];
   for (const p of parts) {
-    if (!p.parent_drive_id) throw new Error("Ursprungsordner unbekannt");
-    const parent = await resolver.ensure(p.account_id, pathSegments(target.path));
-    if (parent !== p.parent_drive_id) {
-      await moveWithin(p.account_id, p.drive_id, parent, p.parent_drive_id);
-      moved.push({ account_id: p.account_id, drive_id: p.drive_id, from: p.parent_drive_id, to: parent });
+    try {
+      if (!p.parent_drive_id) throw new Error("Ursprungsordner unbekannt");
+      const parent = await resolver.ensure(p.account_id, pathSegments(target.path));
+      if (parent !== p.parent_drive_id) {
+        await moveWithin(p.account_id, p.drive_id, parent, p.parent_drive_id);
+        moved.push({ account_id: p.account_id, drive_id: p.drive_id, from: p.parent_drive_id, to: parent });
+      }
+    } catch (e) {
+      failed.push(e instanceof Error ? e.message : String(e));
     }
   }
-  if (!merged) await movePathPrefs(folder.key, childPath(target.path, folder.name).toLowerCase()).catch(() => undefined);
-  await writeLog("move", `Ordner „${folder.path}“ nach „${target.path || "Drive"}“ verschoben`, { konten: parts.length, created: resolver.created });
-  await syncAccounts([...new Set(parts.map((p) => p.account_id))]);
-  return { parts: moved, merged };
+  if (failed.length && !moved.length) throw new Error(failed[0]);
+  if (!merged && !failed.length) await movePathPrefs(folder.key, childPath(target.path, folder.name).toLowerCase()).catch(() => undefined);
+  await writeLog("move", `Ordner „${folder.path}“ nach „${target.path || "Drive"}“ verschoben`, {
+    konten: moved.length,
+    created: resolver.created,
+    ...(failed.length ? { fehler: failed } : {}),
+  }).catch(() => undefined);
+  await syncQuietly(parts.map((p) => p.account_id));
+  const change: FolderChange = { parts: moved, merged };
+  if (failed.length) throw new PartialFolderError(partialMessage("Verschieben", failed, parts.length), change);
+  return change;
 }
 
 /** Einstellungen, die am Pfad hängen (Farbe, Sperre, Gruppenregel), beim Umbenennen/Verschieben mitnehmen. */

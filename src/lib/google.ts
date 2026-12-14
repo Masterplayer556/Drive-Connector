@@ -258,6 +258,16 @@ export function trashItem(accountId: string, id: string): Promise<DriveFile> {
   });
 }
 
+/** Einer Datei ohne Elternordner einen geben (Dateien ohne Ordner, siehe orphans.ts). */
+export function addParent(accountId: string, id: string, parent: string): Promise<DriveFile> {
+  const p = new URLSearchParams({ addParents: parent, fields: "id,parents" });
+  return driveJson(accountId, `${DRIVE}/files/${encodeURIComponent(id)}?${p}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+}
+
 /** Innerhalb desselben Kontos verschieben (ändert nur den Elternordner, nicht den Namen). */
 export function moveItem(accountId: string, id: string, newParent: string, oldParent: string): Promise<DriveFile> {
   const p = new URLSearchParams({ addParents: newParent, removeParents: oldParent, fields: "id,parents" });

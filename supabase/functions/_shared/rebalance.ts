@@ -4,7 +4,7 @@
 // 3. Vergleich von MD5 und Grösse
 // 4. Erst bei Übereinstimmung kommt das Original in den Papierkorb (Google löscht nach 30 Tagen endgültig)
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { DRIVE, FOLDER_MIME, getAccessToken, gfetch } from "./google.ts";
+import { DRIVE, FOLDER_MIME, getAccessToken, gfetch, isTransient } from "./google.ts";
 import { HttpError } from "./http.ts";
 
 interface StepUnit {
@@ -21,6 +21,7 @@ interface Step {
 }
 interface Task {
   id: number;
+  attempts?: number;
   plan_id: string;
   owner_id: string;
   src_account: string;
@@ -36,6 +37,9 @@ type Log = (msg: string) => void;
 
 /** Aufgabe nicht ausführen: das Original hat sich seit dem Plan verändert (verschoben, umbenannt, gelöscht …). */
 class SkipTask extends Error {}
+
+/** So oft wird eine Aufgabe bei vorübergehenden Google-Fehlern höchstens versucht */
+const MAX_TASK_ATTEMPTS = 4;
 
 /** Drive-Abfrage: nicht gelöschte Dateien dieses Namens im Ordner */
 const sameNameQuery = (folder: string, name: string) =>
@@ -57,18 +61,37 @@ const zoneOfPath = (path: string): string | null => {
   return null;
 };
 
+/** So lange darf ein Lauf brauchen, um einen Plan einzureihen – danach darf ein anderer übernehmen */
+const EXPAND_STALE_MS = 10 * 60_000;
+
 /**
  * Schritte eines Plans in Datei-Aufgaben aufteilen (gesperrte Ordner werden übersprungen).
  * Nur ein Lauf darf das tun: der Plan wird vorher reserviert (queued → running, noch nicht eingereiht).
  */
+
 async function expandPlan(admin: SupabaseClient, plan: { id: string; owner_id: string; steps: Step[] }) {
+  const stale = new Date(Date.now() - EXPAND_STALE_MS).toISOString();
   const { data: claimed } = await admin
     .from("rebalance_plans")
-    .update({ status: "running", expanded: false })
+    .update({ status: "running", expanded: false, claimed_at: new Date().toISOString() })
     .eq("id", plan.id)
-    .eq("status", "queued")
+    // neu, oder ein früherer Lauf ist beim Einreihen hängen geblieben (abgebrochen, Fehler)
+    .or(`status.eq.queued,and(status.eq.running,expanded.eq.false,or(claimed_at.is.null,claimed_at.lt.${stale}))`)
     .select("id");
   if (!claimed?.length) return 0; // ein anderer Lauf reiht gerade ein
+  try {
+    return await expandClaimed(admin, plan);
+  } catch (e) {
+    // Halb eingereiht: wieder freigeben, damit der nächste Lauf von vorn beginnt (statt für immer zu hängen)
+    await admin.from("rebalance_tasks").delete().eq("plan_id", plan.id).eq("status", "pending");
+    await admin.from("rebalance_plans").update({ status: "queued", expanded: false, claimed_at: null }).eq("id", plan.id);
+    throw e;
+  }
+}
+
+async function expandClaimed(admin: SupabaseClient, plan: { id: string; owner_id: string; steps: Step[] }) {
+  // Reste eines abgebrochenen Einreihens weg (sonst stünden Fotos doppelt in der Liste)
+  await admin.from("rebalance_tasks").delete().eq("plan_id", plan.id).eq("status", "pending");
   const { data: lockRows } = await admin.from("folder_locks").select("path_key").eq("owner_id", plan.owner_id);
   const locks = (lockRows ?? []).map((l) => l.path_key as string);
   // Privat und Claude sind abgeschottet: nie zwischen Konten verschiedener Gebiete verschieben
@@ -203,11 +226,51 @@ class FolderMaker {
   }
 }
 
+/**
+ * Wo der Quellordner jetzt liegt. Ein Plan kann über mehrere Nächte laufen – wird der Ordner inzwischen
+ * umbenannt oder verschoben, sollen die restlichen Fotos unter dem neuen Pfad landen, nicht im Zielkonto
+ * wieder einen Ordner mit dem alten Namen anlegen (der Ordner wäre sonst zweigeteilt, Regel 1).
+ */
+async function currentPath(admin: SupabaseClient, t: Task, cache: Map<string, string>): Promise<string> {
+  const key = `${t.src_account}|${t.src_folder}`;
+  let path = cache.get(key);
+  if (path === undefined) {
+    const { data } = await admin.from("items").select("path").eq("account_id", t.src_account).eq("drive_id", t.src_folder).maybeSingle();
+    path = (data?.path as string | null) ?? t.path;
+    cache.set(key, path);
+  }
+  if (path !== t.path && zoneOfPath(path) !== zoneOfPath(t.path)) {
+    throw new SkipTask(`Ordner liegt inzwischen in einem anderen Bereich („${path}“)`);
+  }
+  return path;
+}
+
+/** Tags des Quellordners auch an den Ordner im Zielkonto hängen (vorhandene bleiben). */
+async function copyFolderTags(admin: SupabaseClient, t: Task, dstFolder: string) {
+  const { data } = await admin
+    .from("item_tags")
+    .select("tag")
+    .eq("owner_id", t.owner_id)
+    .eq("account_id", t.src_account)
+    .eq("drive_id", t.src_folder);
+  if (!data?.length) return;
+  const rows = data.map((r) => ({ owner_id: t.owner_id, account_id: t.dst_account, drive_id: dstFolder, tag: r.tag }));
+  const { error } = await admin.from("item_tags").upsert(rows, { onConflict: "owner_id,account_id,drive_id,tag", ignoreDuplicates: true });
+  if (error) console.error("Ordner-Tags mitnehmen", t.src_folder, error.message);
+}
+
 async function moveOne(
   admin: SupabaseClient,
   t: Task,
-  ctx: { emails: Map<string, string>; shared: Set<string>; folders: FolderMaker },
+  ctx: {
+    emails: Map<string, string>;
+    shared: Set<string>;
+    folders: FolderMaker;
+    paths: Map<string, string>;
+    tagged: Set<string>;
+  },
 ) {
+  const path = await currentPath(admin, t, ctx.paths);
   const src = (await getAccessToken(admin, t.src_account)).token;
   const dst = (await getAccessToken(admin, t.dst_account)).token;
 
@@ -225,7 +288,7 @@ async function moveOne(
   if (t.md5 && now.md5Checksum && now.md5Checksum !== t.md5) throw new SkipTask("Original wurde inzwischen verändert");
   if (now.trashed) {
     // Nur weitermachen, wenn ein abgebrochener Lauf schon kopiert und das Original weggelegt hat
-    const folder = await ctx.folders.find(t.dst_account, t.path);
+    const folder = await ctx.folders.find(t.dst_account, path);
     const q = folder ? sameNameQuery(folder, t.name) : null;
     const done = q && t.md5
       ? (await gfetch<{ files: { md5Checksum?: string }[] }>(dst, `${DRIVE}/files?${new URLSearchParams({ q, fields: "files(md5Checksum)", pageSize: "10" })}`)).files.some(
@@ -247,7 +310,13 @@ async function moveOne(
   }
 
   // 2. Serverseitige Kopie im Zielkonto – gibt es sie schon (abgebrochener Lauf), wird sie wiederverwendet
-  const parent = await ctx.folders.ensure(t.dst_account, t.owner_id, dst, t.path);
+  const parent = await ctx.folders.ensure(t.dst_account, t.owner_id, dst, path);
+  // Ordner-Tags gelten für den ganzen Ordner – auch der neue Teil im Zielkonto bekommt sie (einmal pro Ordner)
+  const tagKey = `${t.src_folder}>${parent}`;
+  if (!ctx.tagged.has(tagKey)) {
+    await copyFolderTags(admin, t, parent);
+    ctx.tagged.add(tagKey);
+  }
   type Copy = { id: string; md5Checksum?: string; size?: string; mimeType?: string };
   const q = sameNameQuery(parent, t.name);
   const existing = t.md5
@@ -304,8 +373,8 @@ async function moveOne(
     parent_drive_id: parent,
     size: Number(copy.size),
     md5: copy.md5Checksum,
-    path: `${t.path}/${t.name}`,
-    parent_key: t.path.toLowerCase(),
+    path: `${path}/${t.name}`,
+    parent_key: path.toLowerCase(),
   });
   await admin.from("shares").delete().eq("account_id", t.src_account).eq("drive_id", t.drive_id);
   await carryOver(admin, t, copy.id);
@@ -391,6 +460,8 @@ async function cleanup(admin: SupabaseClient, planId: string, emails: Map<string
           body: JSON.stringify({ trashed: true }),
         });
         await admin.from("items").delete().eq("account_id", r.src_account).eq("drive_id", r.src_folder);
+        // Seine Tags hängen schon am Ordner im Zielkonto (copyFolderTags) – hier nur noch verwaist
+        await admin.from("item_tags").delete().eq("account_id", r.src_account).eq("drive_id", r.src_folder);
       }
     } catch (e) {
       console.error("Aufräumen", r.src_folder, e);
@@ -405,18 +476,28 @@ async function cleanup(admin: SupabaseClient, planId: string, emails: Map<string
 export async function runRebalance(admin: SupabaseClient, ownerId: string, deadline: number, log: Log = () => {}) {
   const { data: plans } = await admin
     .from("rebalance_plans")
-    .select("id, owner_id, steps, status, total, expanded")
+    .select("id, owner_id, steps, status, total, expanded, claimed_at")
     .eq("owner_id", ownerId)
     .in("status", ["queued", "running"])
     .order("created_at");
   const { data: accs } = await admin.from("accounts").select("id, email").eq("owner_id", ownerId);
   const emails = new Map((accs ?? []).map((a) => [a.id as string, a.email as string]));
-  const ctx = { emails, shared: new Set<string>(), folders: new FolderMaker(admin) };
+  const ctx = { emails, shared: new Set<string>(), folders: new FolderMaker(admin), paths: new Map<string, string>(), tagged: new Set<string>() };
   const summary: { plan_id: string; total: number; done: number; failed: number; status: string }[] = [];
 
   for (const plan of plans ?? []) {
-    if (plan.status === "queued") log(`Plan ${plan.id}: ${await expandPlan(admin, plan)} Dateien eingereiht`);
-    else if (!plan.expanded) continue; // ein anderer Lauf reiht gerade ein
+    const stuck =
+      plan.status === "running" && !plan.expanded && (!plan.claimed_at || Date.parse(plan.claimed_at) < Date.now() - EXPAND_STALE_MS);
+    if (plan.status === "queued" || stuck) {
+      try {
+        log(`Plan ${plan.id}: ${await expandPlan(admin, plan)} Dateien eingereiht`);
+      } catch (e) {
+        log(`Plan ${plan.id}: Einreihen gescheitert, nächster Lauf versucht es nochmals – ${e instanceof Error ? e.message : String(e)}`);
+        continue;
+      }
+      const { data: now } = await admin.from("rebalance_plans").select("expanded").eq("id", plan.id).single();
+      if (!now?.expanded) continue; // ein anderer Lauf reiht gerade ein
+    } else if (!plan.expanded) continue; // ein anderer Lauf reiht gerade ein
     for (;;) {
       if (Date.now() > deadline) break;
       // Aufgaben exklusiv reservieren – parallele Läufe bekommen nie dieselben Fotos
@@ -433,10 +514,14 @@ export async function runRebalance(admin: SupabaseClient, ownerId: string, deadl
               const newId = await moveOne(admin, t, ctx);
               await admin.from("rebalance_tasks").update({ status: "done", new_id: newId, updated_at: new Date().toISOString() }).eq("id", t.id);
             } catch (e) {
+              // Google bremst oder hat einen Aussetzer (auch nach den Wiederholungen in gfetch): später nochmals
+              // statt „fehlgeschlagen“ – sonst bliebe z. B. eine schon geprüfte Kopie als Duplikat liegen, wenn
+              // nur das Wegräumen des Originals scheiterte. Der nächste Versuch nimmt die vorhandene Kopie.
+              const retry = !(e instanceof SkipTask) && isTransient(e) && (t.attempts ?? 1) < MAX_TASK_ATTEMPTS;
               await admin
                 .from("rebalance_tasks")
                 .update({
-                  status: e instanceof SkipTask ? "skipped" : "failed",
+                  status: retry ? "pending" : e instanceof SkipTask ? "skipped" : "failed",
                   error: e instanceof Error ? e.message : String(e),
                   updated_at: new Date().toISOString(),
                 })

@@ -84,3 +84,11 @@ describe("Aufzählungs-Schutz (Regel 16)", () => {
     expect(r[0].renames.map((x) => [x.file.account_id, x.to])).toEqual([["B", "Foto_17_Tafel.png"]]);
   });
 });
+
+describe("Zeitstempel-Namen", () => {
+  it("gehören nicht zur Aufzählung", () => {
+    expect(isSequenceName("1701432000000.jpg")).toBe(false);
+    expect(isSequenceName("12a.jpg")).toBe(true);
+    expect(numberRange(["1.jpg", "50.jpg", "1701432000000.jpg"])).toEqual({ lo: "1.jpg", hi: "50.jpg" });
+  });
+});

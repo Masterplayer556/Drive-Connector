@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { offerUndo, undoAll, undoFileMoves, undoFolderMove, type MovedFile } from "../lib/undo";
 import { invalidateAll, invalidateFolder, loadFolder, patchFolder } from "../lib/cache";
 import { fetchFolderParts, syncAccounts, writeLogs, type LogInput } from "../lib/db";
-import { moveLogicalFolder, PathResolver, pathSegments, SEALED_MESSAGE } from "../lib/folders";
+import { moveLogicalFolder, PartialFolderError, PathResolver, pathSegments, SEALED_MESSAGE } from "../lib/folders";
 import { crossesSealed } from "../lib/placement";
 import { moveWithin } from "../lib/google";
 import { planMove } from "../lib/move";
@@ -45,6 +45,8 @@ export default function MoveSheet({
   useKeepAwake(phase === "run"); // Bildschirm bleibt an, solange es läuft
   const [done, setDone] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
+  /** Wie viele Einträge (Ordner und Fotos) tatsächlich verschoben wurden – für den Abschluss-Bildschirm */
+  const [okCount, setOkCount] = useState(0);
   const movedTo = useRef(new Map<string, Partial<Item>>());
 
   useEffect(() => {
@@ -119,11 +121,14 @@ export default function MoveSheet({
     const undos: (() => Promise<void>)[] = [];
     const movedFiles: MovedFile[] = [];
     // 1. Ordner (samt Inhalt) – jeder Teil bleibt in seinem Konto
+    let okFolders = 0;
     for (const f of folderTodo) {
       try {
         const change = await moveLogicalFolder(f, current, accounts);
         undos.push(undoFolderMove(f, current, change));
+        okFolders++;
       } catch (err) {
+        if (err instanceof PartialFolderError) undos.push(undoFolderMove(f, current, err.change));
         errors.push(`${f.name}: ${err instanceof Error ? err.message : String(err)}`);
       }
       setDone((d) => d + 1);
@@ -140,6 +145,7 @@ export default function MoveSheet({
     };
     if (!todo.length) {
       invalidateFolder(current.key);
+      setOkCount(okFolders);
       setFailed(errors);
       setPhase("done");
       offer();
@@ -217,6 +223,7 @@ export default function MoveSheet({
       invalidateFolder(current.key);
       for (const k of new Set(items.map((i) => i.parent_key ?? ""))) invalidateFolder(k);
     } finally {
+      setOkCount(okFolders + movedFiles.length);
       setFailed(errors);
       setPhase("done");
       offer();
@@ -233,7 +240,9 @@ export default function MoveSheet({
             <div className="muted small ellipsis">
               {what} verschieben nach …
             </div>
-            <h2 className="ellipsis">{phase === "done" ? "Verschoben" : current.key ? current.name : "Ziel wählen"}</h2>
+            <h2 className="ellipsis">
+              {phase === "done" ? (okCount === 0 ? "Nicht verschoben" : "Verschoben") : current.key ? current.name : "Ziel wählen"}
+            </h2>
           </div>
           {phase !== "run" && (
             <button className="icon-btn" onClick={() => onClose(phase === "done", movedTo.current)} aria-label="Schliessen">
@@ -333,12 +342,22 @@ export default function MoveSheet({
           {phase === "run" && <Ring value={done} total={total} label="verschoben" />}
           {phase === "done" && (
             <>
-              <div className="done-check">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-              </div>
-              <h2 style={{ textAlign: "center" }}>Nach „{current.path}“ verschoben</h2>
+              {okCount > 0 ? (
+                <div className="done-check">
+                  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </div>
+              ) : (
+                <Icon name="alert" size={48} />
+              )}
+              <h2 style={{ textAlign: "center" }}>
+                {okCount === 0
+                  ? "Nichts verschoben"
+                  : failed.length
+                    ? `${okCount} von ${okCount + failed.length} nach „${current.path}“ verschoben`
+                    : `Nach „${current.path}“ verschoben`}
+              </h2>
               {failed.length > 0 && (
                 <div className="banner error" style={{ margin: 0, width: "100%", display: "block" }}>
                   <ul className="names">

@@ -6,13 +6,13 @@ import { answerVideoTokenRequests } from "./lib/google";
 import { reloadOnce } from "./lib/reload";
 import { initDeviceBackup } from "./lib/deviceBackup";
 import { initScrollLock } from "./lib/scrollLock";
-import { initTheme } from "./lib/theme";
+import { initTheme, loadThemeCss, readPrefs, resolveTheme } from "./lib/theme";
 import { initWeather } from "./lib/weather";
 import "./styles.css";
-import "./designs.css";
-import "./designs-neu.css";
 
 initDeviceBackup(); // vor allem anderen: frisch eingerichtetes Gerät erkennen (Gerätesicherung)
+// Das Stylesheet des gewählten Designs vor dem ersten Zeichnen (die übrigen Designs erst bei Bedarf)
+await loadThemeCss(resolveTheme(readPrefs()));
 initTheme();
 initWeather();
 initScrollLock();

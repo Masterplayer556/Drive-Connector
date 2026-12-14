@@ -40,18 +40,23 @@ export default function PapierkorbView({ accounts }: { accounts: Account[] }) {
   const active = accounts.filter((a) => a.status === "active");
 
   const load = async () => {
+    setError(null);
     try {
-      const [list, quotas, settings] = await Promise.all([
+      const [trash, quotas, settings] = await Promise.all([
         loadTrash(accounts),
         Promise.all(active.map((a) => getQuota(a.id).catch(() => null))),
         fetchSettings().catch(() => ({ trash_auto_days: null })),
       ]);
-      setEntries(list);
+      setEntries(trash.entries);
+      // Ein Konto mit Fehler: die anderen trotzdem zeigen, das Konto im Banner nennen
+      if (trash.failed.length) setError(`Papierkorb nicht lesbar: ${trash.failed.map((f) => `${f.email} (${f.error})`).join(", ")}`);
       setTrashBytes(quotas.reduce((s, q) => s + (q?.trash ?? 0), 0));
       setPerAccount(new Map(active.map((a, i) => [a.id, quotas[i]?.trash ?? 0])));
       setAutoDays(settings.trash_auto_days);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      // Kein endloses Ladegerüst: lieber leer mit Fehler und „Nochmals versuchen“
+      setEntries((list) => list ?? []);
     }
   };
 
@@ -214,7 +219,10 @@ export default function PapierkorbView({ accounts }: { accounts: Account[] }) {
       {error && (
         <div className="banner error">
           <Icon name="alert" size={18} />
-          {error}
+          <span style={{ flex: 1 }}>{error}</span>
+          <button className="btn small" onClick={() => void load()}>
+            Nochmals versuchen
+          </button>
         </div>
       )}
 

@@ -44,7 +44,10 @@ function openDb(spec: ModelSpec): Promise<IDBDatabase> {
       tx.objectStore("vectors").clear();
       tx.objectStore("skip").clear();
       tx.objectStore("meta").put(spec.version, "version");
-      await new Promise((res) => (tx.oncomplete = res));
+      await new Promise<void>((res, rej) => {
+        tx.oncomplete = () => res();
+        tx.onerror = tx.onabort = () => rej(tx.error ?? new Error("IndexedDB abgebrochen"));
+      });
     }
     return db;
   });
@@ -80,7 +83,8 @@ export async function putSkips(keys: string[], model: ModelId = aiModel()) {
   for (const k of keys) tx.objectStore("skip").put({ at: Date.now(), n: 99 } satisfies Skip, k);
   await new Promise((res, rej) => {
     tx.oncomplete = res;
-    tx.onerror = () => rej(tx.error);
+    // Speicher voll o. ä.: der Browser bricht ab und meldet oft nur „abort“ (nie „error“) – sonst hinge das Promise
+    tx.onerror = tx.onabort = () => rej(tx.error ?? new Error("IndexedDB abgebrochen"));
   });
 }
 
@@ -140,7 +144,7 @@ export function syncFeedback(): Promise<void> {
       for (const id of deleteLocal) tx.objectStore("feedback").delete(id);
       await new Promise((res, rej) => {
         tx.oncomplete = res;
-        tx.onerror = () => rej(tx.error);
+        tx.onerror = tx.onabort = () => rej(tx.error ?? new Error("IndexedDB abgebrochen"));
       });
     }
     if (upload.length) await uploadFeedback(upload);
@@ -178,7 +182,7 @@ export async function removeKeys(keys: string[]) {
   }
   await new Promise((res, rej) => {
     tx.oncomplete = res;
-    tx.onerror = () => rej(tx.error);
+    tx.onerror = tx.onabort = () => rej(tx.error ?? new Error("IndexedDB abgebrochen"));
   });
 }
 
@@ -245,6 +249,6 @@ export async function putVectors(entries: [string, Float32Array][], model: Model
   for (const [k, v] of entries) tx.objectStore("vectors").put(v, k);
   await new Promise((res, rej) => {
     tx.oncomplete = res;
-    tx.onerror = () => rej(tx.error);
+    tx.onerror = tx.onabort = () => rej(tx.error ?? new Error("IndexedDB abgebrochen"));
   });
 }

@@ -41,6 +41,7 @@ const EinrichtungView = lazy(() => import("./views/EinrichtungView"));
 const DuplikateView = lazy(() => import("./views/DuplikateView"));
 const PapierkorbView = lazy(() => import("./views/PapierkorbView"));
 const FavoritenView = lazy(() => import("./views/FavoritenView"));
+const NeuView = lazy(() => import("./views/NeuView"));
 const StatistikView = lazy(() => import("./views/StatistikView"));
 const RegalView = lazy(() => import("./views/RegalView"));
 const LinksView = lazy(() => import("./views/LinksView"));
@@ -233,6 +234,7 @@ function Shell() {
     "duplikate",
     "papierkorb",
     "favoriten",
+    "neu",
     "statistik",
     "links",
     "geteilt",
@@ -316,6 +318,7 @@ function Shell() {
             {route.name === "favoriten" && (
               <FavoritenView accounts={accounts} />
             )}
+            {route.name === "neu" && <NeuView accounts={accounts} />}
             {route.name === "statistik" && (
               <StatistikView accounts={accounts} />
             )}

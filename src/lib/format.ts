@@ -7,6 +7,11 @@ export function formatBytes(bytes: number | null | undefined): string {
     v /= 1024;
     i++;
   }
+  // Nach dem Runden könnte 1024 stehen (z. B. 1023.96 KB) → eine Einheit höher: „1.0 MB“
+  if (i > 0 && i < units.length - 1 && Number(v.toFixed(v >= 10 ? 0 : 1)) >= 1024) {
+    v /= 1024;
+    i++;
+  }
   return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 

@@ -32,6 +32,8 @@ export interface Item {
   description: string | null;
   path: string | null;
   parent_key: string | null;
+  /** Bei Google erstellt (hochgeladen) – nur wo abgefragt, z. B. „Zuletzt hinzugefügt“ */
+  created_time?: string | null;
 }
 
 /** Ein Ordner im Frontend – kann aus mehreren physischen Ordnern (Konten) bestehen. */

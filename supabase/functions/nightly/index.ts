@@ -38,6 +38,9 @@ Deno.serve(async (req) => {
     const unfinished: string[] = [];
     // Konten, deren Index heute Nacht nicht ganz aktuell ist – dort benennt der Aufzählungs-Schutz nichts um
     const stale = new Set<string>();
+    // Dazu Konten ohne Zugriff (Status Fehler): werden gar nicht abgeglichen, ihr Index ist also veraltet
+    const { data: inactive } = await admin.from("accounts").select("id").eq("owner_id", ownerId).neq("status", "active");
+    for (const a of inactive ?? []) stale.add(a.id as string);
     for (const acc of (accounts ?? []) as Account[]) {
       if (timeLeft() < 20_000) {
         failed.push(`${acc.email}: übersprungen (Zeitlimit)`);

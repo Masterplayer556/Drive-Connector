@@ -10,12 +10,23 @@ export interface TrashEntry {
   file: TrashFile;
 }
 
-export async function loadTrash(accounts: Account[]): Promise<TrashEntry[]> {
+/**
+ * Papierkörbe aller aktiven Konten. Scheitert eines (Token, Google-Fehler), kommen die anderen trotzdem –
+ * die gescheiterten stehen in `failed`.
+ */
+export async function loadTrash(accounts: Account[]): Promise<{ entries: TrashEntry[]; failed: { email: string; error: string }[] }> {
   const active = accounts.filter((a) => a.status === "active");
-  const lists = await Promise.all(
+  const results = await Promise.allSettled(
     active.map((a) => listTrash(a.id).then((files) => files.map((file) => ({ account: a, file })))),
   );
-  return lists.flat().sort((x, y) => (y.file.trashedTime ?? "").localeCompare(x.file.trashedTime ?? ""));
+  const entries: TrashEntry[] = [];
+  const failed: { email: string; error: string }[] = [];
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") entries.push(...r.value);
+    else failed.push({ email: active[i].email, error: r.reason instanceof Error ? r.reason.message : String(r.reason) });
+  });
+  entries.sort((x, y) => (y.file.trashedTime ?? "").localeCompare(x.file.trashedTime ?? ""));
+  return { entries, failed };
 }
 
 /** Für die Vorschaubild-Kachel. */
@@ -74,8 +85,13 @@ async function noteSeen(accounts: Account[], entries: TrashEntry[]): Promise<Map
 /** Löscht Einträge, die länger als `days` Tage im Papierkorb liegen. */
 export async function purgeOlderThan(accounts: Account[], days: number): Promise<{ count: number; bytes: number }> {
   const cutoff = Date.now() - days * 86_400_000;
-  const all = await loadTrash(accounts);
-  const seen = await noteSeen(accounts, all);
+  const { entries: all, failed } = await loadTrash(accounts);
+  // Nur Konten, deren Papierkorb gelesen werden konnte – sonst sähen deren Einträge in trash_seen veraltet aus
+  const unread = new Set(failed.map((f) => f.email));
+  const seen = await noteSeen(
+    accounts.filter((a) => !unread.has(a.email)),
+    all,
+  );
   const old = all.filter((e) => {
     const t = trashedSince(e.file, seen.get(`${e.account.id}|${e.file.id}`));
     return t !== null && t < cutoff;

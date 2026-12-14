@@ -167,6 +167,25 @@ describe("planRebalance", () => {
     expect(r.steps[0]).toMatchObject({ block: "claude/notizen", from: "a", to: "c", reason: "einordnen" });
   });
 
+  it("schlägt für Ordner ohne Bereich nie ein Privat-Konto vor (Teil im Privat-Konto bleibt, wo er ist)", () => {
+    const GB = 1024 ** 3;
+    const p = planRebalance({
+      accounts: [
+        { id: "P", email: "p", limit: 15 * GB, usage: 1 * GB, role: "privat" },
+        { id: "S", email: "s", limit: 15 * GB, usage: 14.5 * GB, role: "schule" },
+      ],
+      units: [
+        { account_id: "P", parent_key: "random", path: "Random", folder_id: "fP0001", files: 10, bytes: 3 * GB },
+        { account_id: "S", parent_key: "random", path: "Random", folder_id: "fS0001", files: 100, bytes: 0.5 * GB },
+      ],
+      minBytes: 0,
+    });
+    for (const st of p.steps) {
+      expect(st.to).not.toBe("P");
+      expect(st.from).not.toBe("P");
+    }
+  });
+
   it("holt Ordner aus dem falschen Gebiet ins richtige (Privat-Ordner im Archiv-Konto)", () => {
     const p = planRebalance({
       accounts: [

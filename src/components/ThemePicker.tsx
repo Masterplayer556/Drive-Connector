@@ -32,8 +32,29 @@ import Icon from "./Icon";
 const nameOf = (id: ThemeId) => THEMES.find((t) => t.id === id)?.name ?? id;
 
 /** Kleine Ansicht der Startseite im jeweiligen Design: Titel, Speicher-Karte mit Ring, Archiv & Privat. */
+type Art = typeof import("../lib/previewArt");
+let artModule: Art | null = null;
+let artLoading: Promise<Art> | null = null;
+
+/** Bilder für die Design-Vorschauen – erst laden, wenn eine Vorschau gezeigt wird. */
+function usePreviewArt(): Art | null {
+  const [art, setArt] = useState(artModule);
+  useEffect(() => {
+    if (artModule) return;
+    let alive = true;
+    artLoading ??= import("../lib/previewArt").then((m) => (artModule = m));
+    artLoading.then((m) => alive && setArt(m)).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return art;
+}
+
 export function ThemePreview({ t }: { t: ThemeInfo }) {
   const p = t.preview;
+  const art = usePreviewArt();
+  const overlay = typeof p.overlay === "function" ? (art ? p.overlay(art) : undefined) : p.overlay;
   const r = p.radius;
   return (
     <div className={`theme-preview tp-${t.id}`} style={{ background: p.bg }}>
@@ -64,9 +85,7 @@ export function ThemePreview({ t }: { t: ThemeInfo }) {
           background: p.blobs[2],
         }}
       />
-      {p.overlay && (
-        <span className="tp-overlay" style={{ background: p.overlay }} />
-      )}
+      {overlay && <span className="tp-overlay" style={{ background: overlay }} />}
       <span className="tp-title" style={{ background: p.title }} />
       <span
         className="tp-card"

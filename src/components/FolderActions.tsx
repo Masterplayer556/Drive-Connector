@@ -4,7 +4,7 @@ import { useAiEnabled } from "../ai/flag"; // KI-SUCHE
 import { tagsOf, useTags } from "../lib/tags";
 import { isOfflineFolder } from "../lib/offline";
 import { customHue, FOLDER_HUES, hueOf, setFolderHue, useFolderColors } from "../lib/folderColors";
-import { moveLogicalFolder, renameLogicalFolder, SEALED_MESSAGE } from "../lib/folders";
+import { moveLogicalFolder, PartialFolderError, renameLogicalFolder, SEALED_MESSAGE } from "../lib/folders";
 import { childPath, validFolderName } from "../lib/naming";
 import { crossesSealed } from "../lib/placement";
 import type { Account, LogicalFolder } from "../lib/types";
@@ -73,6 +73,11 @@ export default function FolderActions({
       onChanged();
       onClose();
     } catch (e) {
+      // Nur ein Teil umbenannt: das Geänderte lässt sich trotzdem rückgängig machen
+      if (e instanceof PartialFolderError) {
+        offerUndo(`„${folder.name}“ teilweise umbenannt`, undoFolderRename(folder, name, e.change));
+        onChanged();
+      }
       ui.toast(e instanceof Error ? e.message : String(e), "error");
     } finally {
       setBusy(false);
@@ -126,6 +131,10 @@ export default function FolderActions({
             onChanged();
             onClose();
           } catch (e) {
+            if (e instanceof PartialFolderError) {
+              offerUndo(`„${folder.name}“ teilweise verschoben`, undoFolderMove(folder, target, e.change));
+              onChanged();
+            }
             ui.toast(e instanceof Error ? e.message : String(e), "error");
             setBusy(false);
           }

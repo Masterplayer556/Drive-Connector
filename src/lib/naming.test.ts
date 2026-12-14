@@ -69,3 +69,11 @@ describe("withOriginalName", () => {
     expect(withOriginalName("Notiz\nOriginalname: IMG_1.jpg", "3.jpg")).toBe("Notiz\nOriginalname: IMG_1.jpg");
   });
 });
+
+describe("Zeitstempel sind keine Aufzählung", () => {
+  it("13-stellige Namen (Downloads) zählen nicht als reine Zahl", () => {
+    expect(pureNumber("1701432000000.jpg")).toBeNull();
+    expect(maxNumber(["1.jpg", "2.jpg", "1701432000000.jpg"])).toBe(2);
+    expect(pureNumber("123456789.jpg")).toBe(123456789);
+  });
+});
