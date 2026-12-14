@@ -52,18 +52,51 @@ export function exchangeCode(code: string): Promise<TokenResponse> {
   });
 }
 
-/** Ruft eine Google-API auf und gibt JSON zurück. */
+const RATE_REASONS = new Set(["rateLimitExceeded", "userRateLimitExceeded"]);
+
+/**
+ * Darf der Aufruf wiederholt werden? Wie src/lib/retry.ts in der App:
+ * - gebremst (429 / 403 mit Rate-Limit-Grund): immer – Google hat ihn gar nicht ausgeführt
+ * - Server-Aussetzer (500–504): nur ohne POST (sonst entstünde z. B. eine Kopie doppelt)
+ */
+async function shouldRetry(res: Response, method: string): Promise<boolean> {
+  if (res.status === 429) return true;
+  if (res.status >= 500 && res.status <= 504) return method.toUpperCase() !== "POST";
+  if (res.status !== 403) return false;
+  const body = await res.clone().json().catch(() => null);
+  return ((body?.error?.errors ?? []) as { reason?: string }[]).some((e) => RATE_REASONS.has(e.reason ?? ""));
+}
+
+function backoffMs(attempt: number, res: Response): number {
+  const after = Number(res.headers.get("Retry-After"));
+  if (Number.isFinite(after) && after > 0) return Math.min(after * 1000, 20_000);
+  return Math.round(800 * 2 ** attempt * (0.75 + Math.random() * 0.5));
+}
+
+/** Vorübergehender Fehler (Google bremst, Aussetzer, Zeitüberschreitung) – ein späterer Versuch kann klappen. */
+export function isTransient(e: unknown): boolean {
+  if (e instanceof HttpError) return e.status === 429 || (e.status >= 500 && e.status <= 504) || /rate ?limit/i.test(e.message);
+  return e instanceof DOMException || e instanceof TypeError; // Zeitüberschreitung, Netz
+}
+
+/** Ruft eine Google-API auf und gibt JSON zurück. Bremst Google oder hat einen Aussetzer, wird kurz gewartet und wiederholt. */
 export async function gfetch<T = Record<string, unknown>>(token: string, url: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(30_000), // nie endlos auf Google warten
-    ...init,
-    headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) {
+  const method = init.method ?? "GET";
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(30_000), // nie endlos auf Google warten
+      ...init,
+      headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) return (await res.json()) as T;
+    if (attempt < 3 && (await shouldRetry(res, method))) {
+      await res.body?.cancel().catch(() => undefined);
+      await new Promise((r) => setTimeout(r, backoffMs(attempt, res)));
+      continue;
+    }
     const body = await res.json().catch(() => ({}));
     throw new HttpError(res.status, `Google ${res.status}: ${body?.error?.message ?? res.statusText}`);
   }
-  return (await res.json()) as T;
 }
 
 const memTokens = new Map<string, { token: string; expiresAt: string }>();

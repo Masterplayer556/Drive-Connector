@@ -4,7 +4,7 @@
 // 3. Vergleich von MD5 und Grösse
 // 4. Erst bei Übereinstimmung kommt das Original in den Papierkorb (Google löscht nach 30 Tagen endgültig)
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { DRIVE, FOLDER_MIME, getAccessToken, gfetch } from "./google.ts";
+import { DRIVE, FOLDER_MIME, getAccessToken, gfetch, isTransient } from "./google.ts";
 import { HttpError } from "./http.ts";
 
 interface StepUnit {
@@ -21,6 +21,7 @@ interface Step {
 }
 interface Task {
   id: number;
+  attempts?: number;
   plan_id: string;
   owner_id: string;
   src_account: string;
@@ -36,6 +37,9 @@ type Log = (msg: string) => void;
 
 /** Aufgabe nicht ausführen: das Original hat sich seit dem Plan verändert (verschoben, umbenannt, gelöscht …). */
 class SkipTask extends Error {}
+
+/** So oft wird eine Aufgabe bei vorübergehenden Google-Fehlern höchstens versucht */
+const MAX_TASK_ATTEMPTS = 4;
 
 /** Drive-Abfrage: nicht gelöschte Dateien dieses Namens im Ordner */
 const sameNameQuery = (folder: string, name: string) =>
@@ -61,14 +65,32 @@ const zoneOfPath = (path: string): string | null => {
  * Schritte eines Plans in Datei-Aufgaben aufteilen (gesperrte Ordner werden übersprungen).
  * Nur ein Lauf darf das tun: der Plan wird vorher reserviert (queued → running, noch nicht eingereiht).
  */
+/** So lange darf ein Lauf brauchen, um einen Plan einzureihen – danach darf ein anderer übernehmen */
+const EXPAND_STALE_MS = 10 * 60_000;
+
 async function expandPlan(admin: SupabaseClient, plan: { id: string; owner_id: string; steps: Step[] }) {
+  const stale = new Date(Date.now() - EXPAND_STALE_MS).toISOString();
   const { data: claimed } = await admin
     .from("rebalance_plans")
-    .update({ status: "running", expanded: false })
+    .update({ status: "running", expanded: false, claimed_at: new Date().toISOString() })
     .eq("id", plan.id)
-    .eq("status", "queued")
+    // neu, oder ein früherer Lauf ist beim Einreihen hängen geblieben (abgebrochen, Fehler)
+    .or(`status.eq.queued,and(status.eq.running,expanded.eq.false,or(claimed_at.is.null,claimed_at.lt.${stale}))`)
     .select("id");
   if (!claimed?.length) return 0; // ein anderer Lauf reiht gerade ein
+  try {
+    return await expandClaimed(admin, plan);
+  } catch (e) {
+    // Halb eingereiht: wieder freigeben, damit der nächste Lauf von vorn beginnt (statt für immer zu hängen)
+    await admin.from("rebalance_tasks").delete().eq("plan_id", plan.id).eq("status", "pending");
+    await admin.from("rebalance_plans").update({ status: "queued", expanded: false, claimed_at: null }).eq("id", plan.id);
+    throw e;
+  }
+}
+
+async function expandClaimed(admin: SupabaseClient, plan: { id: string; owner_id: string; steps: Step[] }) {
+  // Reste eines abgebrochenen Einreihens weg (sonst stünden Fotos doppelt in der Liste)
+  await admin.from("rebalance_tasks").delete().eq("plan_id", plan.id).eq("status", "pending");
   const { data: lockRows } = await admin.from("folder_locks").select("path_key").eq("owner_id", plan.owner_id);
   const locks = (lockRows ?? []).map((l) => l.path_key as string);
   // Privat und Claude sind abgeschottet: nie zwischen Konten verschiedener Gebiete verschieben
@@ -405,7 +427,7 @@ async function cleanup(admin: SupabaseClient, planId: string, emails: Map<string
 export async function runRebalance(admin: SupabaseClient, ownerId: string, deadline: number, log: Log = () => {}) {
   const { data: plans } = await admin
     .from("rebalance_plans")
-    .select("id, owner_id, steps, status, total, expanded")
+    .select("id, owner_id, steps, status, total, expanded, claimed_at")
     .eq("owner_id", ownerId)
     .in("status", ["queued", "running"])
     .order("created_at");
@@ -415,8 +437,18 @@ export async function runRebalance(admin: SupabaseClient, ownerId: string, deadl
   const summary: { plan_id: string; total: number; done: number; failed: number; status: string }[] = [];
 
   for (const plan of plans ?? []) {
-    if (plan.status === "queued") log(`Plan ${plan.id}: ${await expandPlan(admin, plan)} Dateien eingereiht`);
-    else if (!plan.expanded) continue; // ein anderer Lauf reiht gerade ein
+    const stuck =
+      plan.status === "running" && !plan.expanded && (!plan.claimed_at || Date.parse(plan.claimed_at) < Date.now() - EXPAND_STALE_MS);
+    if (plan.status === "queued" || stuck) {
+      try {
+        log(`Plan ${plan.id}: ${await expandPlan(admin, plan)} Dateien eingereiht`);
+      } catch (e) {
+        log(`Plan ${plan.id}: Einreihen gescheitert, nächster Lauf versucht es nochmals – ${e instanceof Error ? e.message : String(e)}`);
+        continue;
+      }
+      const { data: now } = await admin.from("rebalance_plans").select("expanded").eq("id", plan.id).single();
+      if (!now?.expanded) continue; // ein anderer Lauf reiht gerade ein
+    } else if (!plan.expanded) continue; // ein anderer Lauf reiht gerade ein
     for (;;) {
       if (Date.now() > deadline) break;
       // Aufgaben exklusiv reservieren – parallele Läufe bekommen nie dieselben Fotos
@@ -433,10 +465,14 @@ export async function runRebalance(admin: SupabaseClient, ownerId: string, deadl
               const newId = await moveOne(admin, t, ctx);
               await admin.from("rebalance_tasks").update({ status: "done", new_id: newId, updated_at: new Date().toISOString() }).eq("id", t.id);
             } catch (e) {
+              // Google bremst oder hat einen Aussetzer (auch nach den Wiederholungen in gfetch): später nochmals
+              // statt „fehlgeschlagen“ – sonst bliebe z. B. eine schon geprüfte Kopie als Duplikat liegen, wenn
+              // nur das Wegräumen des Originals scheiterte. Der nächste Versuch nimmt die vorhandene Kopie.
+              const retry = !(e instanceof SkipTask) && isTransient(e) && (t.attempts ?? 1) < MAX_TASK_ATTEMPTS;
               await admin
                 .from("rebalance_tasks")
                 .update({
-                  status: e instanceof SkipTask ? "skipped" : "failed",
+                  status: retry ? "pending" : e instanceof SkipTask ? "skipped" : "failed",
                   error: e instanceof Error ? e.message : String(e),
                   updated_at: new Date().toISOString(),
                 })
