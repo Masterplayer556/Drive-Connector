@@ -5,19 +5,24 @@
 // besten (dem, das bleibt) Bildpunkt für Bildpunkt verglichen – in der Auflösung des kleineren der beiden
 // (höchstens PIXEL_MAX, normale Handyfotos also in voller Auflösung).
 //
-// Gemessen wird in kleinen Blöcken (4×4 Punkte) der mittlere Unterschied je Farbkanal, mit Vorzeichen:
-// Rauschen vom Neu-Komprimieren hebt sich im Block weitgehend auf, ein echter Unterschied nicht. Der Wert
-// wird an der Struktur des Blocks gemessen (in Gras und Laub rauscht JPEG stärker als im Himmel). Dazu zwei
-// Gesamtwerte: Verrutschen (ganzes Bild verschoben, gedreht) und Helligkeit/Farbe (bearbeitete Kopie).
+// Gemessen wird in kleinen Blöcken (4×4 Punkte) der mittlere Unterschied, mit Vorzeichen: Rauschen vom
+// Neu-Komprimieren hebt sich im Block weitgehend auf, ein echter Unterschied nicht. Der Wert wird an der
+// Struktur des Blocks gemessen (in Gras und Laub rauscht JPEG stärker als im Himmel). Helligkeit und Farbe
+// getrennt: JPEG speichert Farbe nur in halber Auflösung und viel gröber – bei stark komprimierten Kopien
+// (WhatsApp & Co.) rauscht die Farbe an Kanten so stark wie eine echte kleine Änderung. Kleine Änderungen
+// (Punkt, Augen zu, Serienbild, Text) zeigen sich aber in der Helligkeit; die Farbe hat nur eine weite Grenze.
+// Dazu zwei Gesamtwerte: Verrutschen (ganzes Bild verschoben, gedreht) und Helligkeit/Farbe des ganzen Bildes.
 //
 // Drei Urteile – „gleich“ nur mit klarem Abstand:
 //   same      jeder Block innerhalb des Rauschens einer guten Kopie → darf vorausgewählt werden
 //   different deutlicher Unterschied → gehört nicht in die Gruppe
 //   unsure    dazwischen (z. B. stark komprimierte WhatsApp-Kopie) → selbst vergleichen, nichts vorausgewählt
 //
-// Schwellen an 16 Testfotos (je 18 Varianten: neu gespeichert, verkleinert, WebP … gegen Punkt 3 px,
-// retuschierte Stelle, Serienbild, Augen zu, 1 px verschoben, 4 % heller, Screenshots mit anderer Uhrzeit)
-// in voller Auflösung und über Googles Vorschauen: keine einzige veränderte Variante wurde „gleich“.
+// Schwellen an 16 Testfotos: gute Kopien (neu gespeichert, verkleinert, WebP …) und Paare wie in einer echten
+// Sammlung (zwei WhatsApp-Kopien in 1280/1600/2048 px, weitergeleitet, 800 px …) gegen Punkt 3 px, Augen zu,
+// Serienbild, kleiner Text, 1 px verschoben, 4 % heller, Screenshots mit anderer Uhrzeit. „Gleich“ wurde keine
+// sichtbare Änderung – nur unsichtbare (2-px-Punkt hell auf hell, Retusche in der Farbe der Umgebung), die im
+// Rauschen einer stark komprimierten Kopie grundsätzlich nicht zu erkennen sind.
 
 /** Höchstens so gross (längste Seite) wird verglichen – grössere Bilder werden dafür verkleinert */
 export const PIXEL_MAX = 4096;
@@ -30,15 +35,22 @@ const STRIPE = 256;
 /** Zusätzliche Zeilen über/unter einem Streifen beim Verkleinern (sonst Nähte zwischen den Streifen) */
 const MARGIN = 4;
 
-/** Bis hierher (Blockwert, an der Struktur gemessen) ist es dasselbe Bild */
-export const SAME_K = 2.5;
+/** Bis hierher (Helligkeit je Block, an der Struktur gemessen) ist es dasselbe Bild */
+export const SAME_K = 2.6;
+/**
+ * Strenger über Googles Vorschauen (beide neu komprimiert, Original nicht ladbar): dort lag ein dunkler
+ * 3-px-Punkt eines 3000-px-Fotos bei 2,2–2,7.
+ */
+export const SAME_K_THUMB = 2.0;
 /** Ab hier sicher anders */
-export const DIFF_K = 24;
-/** Verrutscht? 99,9 % der 8×8-Blöcke bis hierher → nein */
+export const DIFF_K = 16;
+/** Farbe je Block: weite Grenze (Farbe rauscht bei JPEG viel stärker) */
+export const SAME_KC = 8;
+/** Verrutscht? 99,9 % der 8×8-Blöcke (Helligkeit) bis hierher → nein */
 export const SAME_SPREAD = 6;
 export const DIFF_SPREAD = 20;
 /** Gesamthelligkeit/-farbe (0–255) */
-export const SAME_SHIFT = 1;
+export const SAME_SHIFT = 1.5;
 export const DIFF_SHIFT = 3;
 
 export type Verdict = "same" | "different" | "unsure";
@@ -48,8 +60,10 @@ export type Spot = [x: number, y: number];
 
 export interface PixelResult {
   verdict: Verdict;
-  /** Grösster Blockwert (an der Struktur gemessen) */
+  /** Grösster Blockwert der Helligkeit (an der Struktur gemessen) */
   k: number;
+  /** Grösster Blockwert der Farbe */
+  kc: number;
   /** 99,9 %-Wert der 8×8-Blöcke (verrutscht?) */
   spread: number;
   /** Grösste Abweichung der Gesamthelligkeit eines Farbkanals */
@@ -59,10 +73,10 @@ export interface PixelResult {
 }
 
 /** Urteil aus den Messwerten */
-export function judge(k: number, spread: number, shift: number): Verdict {
-  if (!(k >= 0) || !(spread >= 0) || !(shift >= 0)) return "unsure"; // NaN: nicht messbar
+export function judge(k: number, spread: number, shift: number, kc = 0, sameK = SAME_K): Verdict {
+  if (!(k >= 0) || !(spread >= 0) || !(shift >= 0) || !(kc >= 0)) return "unsure"; // NaN: nicht messbar
   if (k > DIFF_K || spread > DIFF_SPREAD || shift > DIFF_SHIFT) return "different";
-  if (k <= SAME_K && spread <= SAME_SPREAD && shift <= SAME_SHIFT) return "same";
+  if (k <= sameK && kc <= SAME_KC && spread <= SAME_SPREAD && shift <= SAME_SHIFT) return "same";
   return "unsure";
 }
 
@@ -100,12 +114,15 @@ export class PixelCompare {
   private n8 = 0;
   private best: { k: number; x: number; y: number }[] = [];
   private kMax = 0;
+  private kcMax = 0;
   private cols4: number[];
   private cols8: number[];
 
   constructor(
     readonly w: number,
     readonly h: number,
+    /** Grenze für „gleich“ (Helligkeit) */
+    private sameK = SAME_K,
   ) {
     this.cols4 = starts(w, BLOCK);
     this.cols8 = starts(w, 8);
@@ -122,12 +139,12 @@ export class PixelCompare {
       this.sum[2] += a[i + 2] - b[i + 2];
     }
     this.count += rows * w;
-    // 4×4-Blöcke: Unterschied, an der Struktur gemessen (das ruhigere der beiden Bilder zählt)
+    // 4×4-Blöcke: Unterschied in Helligkeit und Farbe, an der Struktur gemessen (das ruhigere Bild zählt)
     for (const by of starts(rows, BLOCK)) {
       for (const bx of this.cols4) {
-        let r = 0;
-        let g = 0;
-        let bl = 0;
+        let dy = 0;
+        let dcb = 0;
+        let dcr = 0;
         let sa = 0;
         let sa2 = 0;
         let sb = 0;
@@ -135,9 +152,12 @@ export class PixelCompare {
         for (let y = by; y < by + BLOCK; y++) {
           let i = (y * w + bx) * 4;
           for (let x = 0; x < BLOCK; x++, i += 4) {
-            r += a[i] - b[i];
-            g += a[i + 1] - b[i + 1];
-            bl += a[i + 2] - b[i + 2];
+            const r = a[i] - b[i];
+            const g = a[i + 1] - b[i + 1];
+            const bl = a[i + 2] - b[i + 2];
+            dy += 0.299 * r + 0.587 * g + 0.114 * bl;
+            dcb += -0.1687 * r - 0.3313 * g + 0.5 * bl;
+            dcr += 0.5 * r - 0.4187 * g - 0.0813 * bl;
             const la = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2];
             const lb = 0.299 * b[i] + 0.587 * b[i + 1] + 0.114 * b[i + 2];
             sa += la;
@@ -147,29 +167,28 @@ export class PixelCompare {
           }
         }
         const n = BLOCK * BLOCK;
-        const d = Math.max(Math.abs(r), Math.abs(g), Math.abs(bl)) / n;
         const va = Math.max(0, sa2 / n - (sa / n) ** 2);
         const vb = Math.max(0, sb2 / n - (sb / n) ** 2);
-        const k = d / (2 + 0.25 * Math.sqrt(Math.min(va, vb)));
+        const norm = n * (2 + 0.25 * Math.sqrt(Math.min(va, vb)));
+        const k = Math.abs(dy) / norm;
+        const kc = Math.max(Math.abs(dcb), Math.abs(dcr)) / norm;
         if (k > this.kMax) this.kMax = k;
-        this.remember(k, bx + BLOCK / 2, y0 + by + BLOCK / 2);
+        if (kc > this.kcMax) this.kcMax = kc;
+        // Auffällige Stellen: Helligkeit, Farbe mit ihrer weiteren Grenze gewichtet
+        this.remember(Math.max(k, (kc * SAME_K) / SAME_KC), bx + BLOCK / 2, y0 + by + BLOCK / 2);
       }
     }
-    // 8×8-Blöcke: ist das ganze Bild verrutscht?
+    // 8×8-Blöcke (Helligkeit): ist das ganze Bild verrutscht?
     for (const by of starts(rows, 8)) {
       for (const bx of this.cols8) {
-        let r = 0;
-        let g = 0;
-        let bl = 0;
+        let dy = 0;
         for (let y = by; y < by + 8; y++) {
           let i = (y * w + bx) * 4;
           for (let x = 0; x < 8; x++, i += 4) {
-            r += a[i] - b[i];
-            g += a[i + 1] - b[i + 1];
-            bl += a[i + 2] - b[i + 2];
+            dy += 0.299 * (a[i] - b[i]) + 0.587 * (a[i + 1] - b[i + 1]) + 0.114 * (a[i + 2] - b[i + 2]);
           }
         }
-        if (this.n8 < this.b8.length) this.b8[this.n8++] = Math.max(Math.abs(r), Math.abs(g), Math.abs(bl)) / 64;
+        if (this.n8 < this.b8.length) this.b8[this.n8++] = Math.abs(dy) / 64;
       }
     }
   }
@@ -190,6 +209,7 @@ export class PixelCompare {
     const b8 = this.b8.subarray(0, this.n8).sort();
     const spread = b8.length && this.n8 ? b8[Math.min(b8.length - 1, Math.floor(0.999 * b8.length))] : NaN;
     const k = this.count ? this.kMax : NaN;
+    const kc = this.count ? this.kcMax : NaN;
     // Bis zu 3 auseinanderliegende Stellen, die auffälligste zuerst
     const spots: Spot[] = [];
     const far = 0.08 * Math.max(this.w, this.h);
@@ -198,7 +218,7 @@ export class PixelCompare {
       if (spots.some(([x, y]) => Math.hypot(x * this.w - c.x, y * this.h - c.y) < far)) continue;
       spots.push([round3(c.x / this.w), round3(c.y / this.h)]);
     }
-    return { verdict: judge(k, spread, shift), k, spread, shift, spots };
+    return { verdict: judge(k, spread, shift, kc, this.sameK), k, kc, spread, shift, spots };
   }
 }
 
@@ -319,7 +339,13 @@ const pause = () => new Promise<void>((r) => setTimeout(r, 0));
  * Zwei Bilddateien Bildpunkt für Bildpunkt vergleichen – in der Grösse des kleineren (höchstens `max`).
  * Wirft, wenn sich eines nicht lesen lässt.
  */
-export async function comparePictures(a: Blob, b: Blob, max = PIXEL_MAX, signal?: AbortSignal): Promise<PixelResult> {
+export async function comparePictures(
+  a: Blob,
+  b: Blob,
+  max = PIXEL_MAX,
+  signal?: AbortSignal,
+  sameK = SAME_K,
+): Promise<PixelResult> {
   const open: { close(): void }[] = [];
   try {
     const ba = await decodeImage(a);
@@ -327,14 +353,14 @@ export async function comparePictures(a: Blob, b: Blob, max = PIXEL_MAX, signal?
     const bb = await decodeImage(b);
     open.push(bb);
     if (!sameAspect(ba.width, ba.height, bb.width, bb.height)) {
-      return { verdict: "different", k: Infinity, spread: Infinity, shift: 0, spots: [] };
+      return { verdict: "different", k: Infinity, kc: Infinity, spread: Infinity, shift: 0, spots: [] };
     }
     const [w, h] = compareSize(ba.width, ba.height, bb.width, bb.height, max);
     const ra = new Reader(ba, w, h);
     open.push(ra);
     const rb = new Reader(bb, w, h);
     open.push(rb);
-    const cmp = new PixelCompare(w, h);
+    const cmp = new PixelCompare(w, h, sameK);
     for (const [y0, y1] of stripes(h)) {
       if (signal?.aborted) throw new DOMException("abgebrochen", "AbortError");
       cmp.add(ra.rows(y0, y1), rb.rows(y0, y1), y0, y1);
