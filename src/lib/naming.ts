@@ -13,10 +13,14 @@ export function splitExt(name: string): { base: string; ext: string } {
   return { base: name.slice(0, i), ext: name.slice(i) };
 }
 
-/** Zahl, wenn der Name (ohne Endung) nur aus Ziffern besteht – z. B. "0080.png" → 80. */
+/**
+ * Zahl, wenn der Name (ohne Endung) nur aus Ziffern besteht – z. B. "0080.png" → 80. Höchstens 9 Ziffern:
+ * längere sind Zeitstempel (z. B. „1701432000000.jpg“ aus Browser- oder Chat-Downloads), keine Aufzählung –
+ * sonst ginge die Nummerierung des Ordners bei 1701432000001 weiter.
+ */
 export function pureNumber(name: string): number | null {
   const { base } = splitExt(name);
-  return /^[0-9]{1,15}$/.test(base) ? Number(base) : null;
+  return /^[0-9]{1,9}$/.test(base) ? Number(base) : null;
 }
 
 /** Höchste reine Zahl unter den Namen, 0 wenn keine. */
