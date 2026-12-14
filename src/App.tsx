@@ -46,7 +46,6 @@ const RandomCleanupView = lazy(() => import("./ai/RandomCleanupView")); // KI-SU
 const StatistikView = lazy(() => import("./views/StatistikView"));
 const RegalView = lazy(() => import("./views/RegalView"));
 const LinksView = lazy(() => import("./views/LinksView"));
-const GeteiltView = lazy(() => import("./views/GeteiltView"));
 const DesignView = lazy(() => import("./views/DesignView"));
 const AbschottungView = lazy(() => import("./views/AbschottungView"));
 const AufzaehlungView = lazy(() => import("./views/AufzaehlungView"));
@@ -239,7 +238,6 @@ function Shell() {
     "aufraeumen",
     "statistik",
     "links",
-    "geteilt",
     "regal",
     "design",
     "pruefung",
@@ -327,7 +325,6 @@ function Shell() {
             )}
             {route.name === "regal" && <RegalView accounts={accounts} />}
             {route.name === "links" && <LinksView accounts={accounts} />}
-            {route.name === "geteilt" && <GeteiltView accounts={accounts} params={route.params} />}
             {route.name === "design" && <DesignView />}
             {route.name === "pruefung" && <AbschottungView />}
             {route.name === "aufzaehlung" && <AufzaehlungView />}
