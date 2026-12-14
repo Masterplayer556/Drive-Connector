@@ -65,4 +65,15 @@ describe("crossesSealed", () => {
     expect(crossesSealed("Anderes", "Claude")).toBe(true);
     expect(crossesSealed("Privat/X", "Claude/Y")).toBe(true);
   });
+  it("„Ohne Ordner“ aus einem offenen Bereich darf überallhin einsortiert werden", () => {
+    // Herkunft unbekannt (bei Google ohne Ordner) → auch nach Privat oder Claude
+    expect(crossesSealed("Archiv/Ohne Ordner", "Privat/Ohne Ordner")).toBe(false);
+    expect(crossesSealed("Archiv/Ohne Ordner/IMG_1.jpg", "Privat/Fotos/IMG_1.jpg")).toBe(false);
+    expect(crossesSealed("Schule/Ohne Ordner", "Claude/Ohne Ordner")).toBe(false);
+    // … aber nur dieser Ordner und nur heraus aus einem offenen Bereich
+    expect(crossesSealed("Archiv/Ohne Ordner 2", "Privat/X")).toBe(true);
+    expect(crossesSealed("Archiv/Fotos/Ohne Ordner", "Privat/X")).toBe(true);
+    expect(crossesSealed("Privat/Ohne Ordner", "Archiv/X")).toBe(true);
+    expect(crossesSealed("Archiv/X", "Privat/Ohne Ordner")).toBe(true);
+  });
 });
