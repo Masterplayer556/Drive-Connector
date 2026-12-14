@@ -437,6 +437,21 @@ export async function fetchFavoriteKeys(): Promise<Set<string>> {
   return new Set((data ?? []).map((f) => `${f.account_id}|${f.drive_id}`));
 }
 
+/** Die zuletzt hinzugefügten Fotos und Videos (nach Erstelldatum bei Google), über alle Ordner und Konten. */
+export async function fetchRecentItems(limit = 300): Promise<Item[]> {
+  const { data, error } = await supabase
+    .from("items")
+    .select(`${ITEM_COLS},created_time`)
+    .eq("is_folder", false)
+    .not("path", "is", null)
+    .not("created_time", "is", null)
+    .or("mime_type.like.image/*,mime_type.like.video/*")
+    .order("created_time", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Item[];
+}
+
 export async function fetchFavoriteItems(): Promise<Item[]> {
   const { data, error } = await supabase.rpc("favorite_items");
   if (error) throw new Error(error.message);

@@ -268,6 +268,13 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           onClick={() => navigate("favoriten")}
         />
         <Item
+          icon="calendar"
+          bg="linear-gradient(135deg,#fbbf24,#f97316)"
+          title="Zuletzt hinzugefügt"
+          sub="Neue Fotos aus allen Ordnern, auch von ausserhalb der App"
+          onClick={() => navigate("neu")}
+        />
+        <Item
           icon="share"
           bg="linear-gradient(135deg,#a78bfa,#6366f1)"
           title="Mit mir geteilt"
