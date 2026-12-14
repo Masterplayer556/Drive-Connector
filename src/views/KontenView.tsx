@@ -16,6 +16,7 @@ import type { Account, Role } from "../lib/types";
 import { fetchGrowth, healthOf } from "../lib/health";
 import { inactivityOf } from "../lib/inactivity";
 import { adoptOrphans, fetchOrphans, orphanPath, type Orphan } from "../lib/orphans";
+import { fetchDuplicateFolders, mergeDuplicateFolders, type DuplicateFolder } from "../lib/folderMerge";
 
 /** Ampel pro Konto: Zugriff, letzter Abgleich, Füllstand und wann es beim aktuellen Tempo voll ist. */
 function HealthLight({ account, added30, ready }: { account: Account; added30: number; ready: boolean }) {
@@ -87,6 +88,44 @@ function OrphanHint({ account, accounts, files, onDone }: { account: Account; ac
   );
 }
 
+/** Ordner, die es im selben Konto mehrfach gibt – ein Knopf führt sie zusammen. */
+function DuplicateFoldersHint({ groups, onDone }: { groups: DuplicateFolder[]; onDone: () => void }) {
+  const ui = useUI();
+  const [status, setStatus] = useState<string | null>(null);
+  const extra = groups.reduce((n, g) => n + g.drive_ids.length - 1, 0);
+  const run = async () => {
+    const ok = await ui.confirm({
+      title: "Doppelte Ordner zusammenführen?",
+      message: `${groups.map((g) => `„${g.path}“ (${g.drive_ids.length}×)`).join(", ")}. Der Inhalt kommt jeweils in den Ordner mit dem meisten Inhalt (im selben Konto, nichts wird kopiert), die leeren Doppel in den Papierkorb.`,
+      confirmLabel: "Zusammenführen",
+    });
+    if (!ok) return;
+    setStatus("Starte …");
+    try {
+      const r = await mergeDuplicateFolders(setStatus);
+      if (r.failed.length) ui.toast(`${r.merged} zusammengeführt, Fehler: ${r.failed[0]}`, "error");
+      else ui.toast(`${r.merged} doppelte Ordner zusammengeführt (${r.moved} Einträge verschoben)`, "ok");
+      invalidateAll();
+      onDone();
+    } catch (e) {
+      ui.toast(e instanceof Error ? e.message : String(e), "error");
+    } finally {
+      setStatus(null);
+    }
+  };
+  return (
+    <div className="banner warn">
+      <Icon name="folder" size={18} />
+      <span style={{ flex: 1 }}>
+        {status ?? `${extra} Ordner gibt es doppelt im selben Konto (z. B. „${groups[0].path}“)`}
+      </span>
+      <button className="btn small" disabled={status !== null} onClick={run}>
+        Zusammenführen
+      </button>
+    </div>
+  );
+}
+
 /** Google-Login für genau dieses Konto (Kontoauswahl mit vorausgefüllter Adresse), danach Drive. */
 const googleLoginUrl = (email: string) =>
   `https://accounts.google.com/AccountChooser?${new URLSearchParams({ Email: email, continue: "https://drive.google.com/drive/my-drive" })}`;
@@ -151,6 +190,11 @@ export default function KontenView({
   const [growth, setGrowth] = useState<Map<string, number> | null>(null);
   useEffect(() => {
     fetchGrowth().then(setGrowth).catch(() => setGrowth(new Map()));
+  }, [accounts]);
+  const [dupFolders, setDupFolders] = useState<DuplicateFolder[]>([]);
+  const loadDupFolders = () => fetchDuplicateFolders().then(setDupFolders).catch(() => undefined);
+  useEffect(() => {
+    void loadDupFolders();
   }, [accounts]);
   const [orphans, setOrphans] = useState<Map<string, Orphan[]>>(new Map());
   const loadOrphans = () => fetchOrphans().then(setOrphans).catch(() => undefined);
@@ -262,6 +306,8 @@ export default function KontenView({
           </div>
         </section>
       )}
+
+      {dupFolders.length > 0 && <DuplicateFoldersHint groups={dupFolders} onDone={() => void loadDupFolders()} />}
 
       <div className="stagger">
         {accounts.map((a, i) => (
