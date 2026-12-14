@@ -6,7 +6,7 @@
 // Welche Fotos noch fehlen, sagt der Server (look_missing) – unabhängig vom Erstelldatum, so rutscht auch ein
 // Foto mit altem Datum (über die Drive-App hochgeladen, in den Pool verschoben) nicht mehr durch.
 // Die Abbilder entstehen aus kleinen Vorschaubildern direkt von Google (wie die Kacheln im Drive).
-import { decodeSig, encodeSig, FINE, FINE_THUMB, fineGrid, groupLookalikes, LOOK_VERSION, signature, SOURCE, type Sig } from "./lookalike";
+import { decodeSig, encodeSig, groupLookalikes, LOOK_VERSION, signature, SOURCE, type Sig } from "./lookalike";
 import { supabase } from "./supabase";
 import { fetchThumbBlobs } from "./thumbSource";
 
@@ -363,20 +363,6 @@ export async function sigFromBlob(blob: Blob): Promise<Sig | null> {
   return (await lookFromBlob(blob))?.sig ?? null;
 }
 
-/** Feinabbild (für Screenshots) aus einer grossen Vorschau oder der Datei. */
-export async function fineFromBlob(blob: Blob): Promise<Uint8Array | null> {
-  const d = await decode(blob);
-  if (!d) return null;
-  try {
-    if (!d.w || !d.h) return null;
-    return fineGrid(pixelsOf(d.src, d.w, d.h, FINE_THUMB, FINE));
-  } catch {
-    return null;
-  } finally {
-    d.done();
-  }
-}
-
 // ---- Prüfen ----
 
 export interface ScanProgress {
@@ -487,35 +473,6 @@ export async function storeSigs(entries: [string, Sig][]): Promise<void> {
   if (!entries.length) return;
   await putLocal(entries).catch(() => undefined);
   await putServer(entries, [], true).catch(() => undefined);
-}
-
-/**
- * Feinabbilder (für Screenshots) aus grossen Vorschauen von Google. Schlüssel: Konto|Datei.
- * `signal` bricht ab (z. B. Duplikate verlassen) – was schon fertig ist, kommt trotzdem zurück.
- */
-export async function fineFor(
-  items: { account_id: string; drive_id: string; parent_drive_id: string | null }[],
-  signal?: AbortSignal,
-): Promise<Map<string, Uint8Array>> {
-  const out = new Map<string, Uint8Array>();
-  for (const batch of batchesOf(items, 20)) {
-    if (signal?.aborted) break;
-    try {
-      const first = batch[0];
-      const blobs = await fetchThumbBlobs(first.account_id, first.parent_drive_id, batch.map((b) => b.drive_id), FINE_THUMB, {
-        timeout: 60_000,
-      });
-      for (const it of batch) {
-        if (signal?.aborted) break;
-        const blob = blobs.get(it.drive_id);
-        const g = blob ? await fineFromBlob(blob) : null;
-        if (g) out.set(`${it.account_id}|${it.drive_id}`, g);
-      }
-    } catch {
-      /* fehlt → gilt als „nicht sicher“ */
-    }
-  }
-  return out;
 }
 
 /** Gruppen gleich aussehender Fotos als Listen von Prüfsummen (jede Gruppe: mindestens 2 verschiedene Dateien). */
