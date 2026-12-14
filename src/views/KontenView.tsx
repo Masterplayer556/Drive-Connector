@@ -15,6 +15,7 @@ import { accountColor } from "../lib/theme";
 import type { Account, Role } from "../lib/types";
 import { fetchGrowth, healthOf } from "../lib/health";
 import { inactivityOf } from "../lib/inactivity";
+import { adoptOrphans, fetchOrphans, orphanPath, type Orphan } from "../lib/orphans";
 
 /** Ampel pro Konto: Zugriff, letzter Abgleich, Füllstand und wann es beim aktuellen Tempo voll ist. */
 function HealthLight({ account, added30, ready }: { account: Account; added30: number; ready: boolean }) {
@@ -40,6 +41,49 @@ function HealthLight({ account, added30, ready }: { account: Account; added30: n
         </span>
       )}
     </button>
+  );
+}
+
+/**
+ * Dateien ohne Ordner (bei Google ohne Elternordner): in der App unsichtbar, belegen aber Speicher.
+ * Ein Tipp holt sie in „<Bereich>/Ohne Ordner“ desselben Kontos.
+ */
+function OrphanHint({ account, accounts, files, onDone }: { account: Account; accounts: Account[]; files: Orphan[]; onDone: () => void }) {
+  const ui = useUI();
+  const [done, setDone] = useState<number | null>(null);
+  const bytes = files.reduce((s, f) => s + Number(f.size ?? 0), 0);
+  const path = orphanPath(account);
+  const run = async () => {
+    const ok = await ui.confirm({
+      title: `${files.length.toLocaleString("de-CH")} Dateien in „${path}“ holen?`,
+      message:
+        "Diese Dateien gehören dir, liegen bei Google aber in keinem Ordner (z. B. weil ein fremder Ordner gelöscht wurde) – darum zeigt die App sie nirgends. Sie werden nur in einen Ordner gehängt, nichts wird kopiert oder gelöscht.",
+      confirmLabel: "In Ordner holen",
+    });
+    if (!ok) return;
+    setDone(0);
+    try {
+      const r = await adoptOrphans(account, accounts, files, setDone);
+      if (r.failed.length) ui.toast(`${r.ok} geholt, ${r.failed.length} nicht: ${r.failed[0]}`, "error");
+      else ui.toast(`${r.ok} Dateien liegen jetzt in „${path}“`, "ok");
+      invalidateAll();
+      onDone();
+    } catch (e) {
+      ui.toast(e instanceof Error ? e.message : String(e), "error");
+    } finally {
+      setDone(null);
+    }
+  };
+  return (
+    <div className="banner warn" style={{ margin: 0 }}>
+      <Icon name="alert" size={18} />
+      <span style={{ flex: 1 }}>
+        {files.length.toLocaleString("de-CH")} Dateien ({formatBytes(bytes)}) ohne Ordner – in der App unsichtbar
+      </span>
+      <button className="btn small" disabled={done !== null} onClick={run}>
+        {done !== null ? `${done} / ${files.length}` : "In Ordner holen"}
+      </button>
+    </div>
   );
 }
 
@@ -107,6 +151,11 @@ export default function KontenView({
   const [growth, setGrowth] = useState<Map<string, number> | null>(null);
   useEffect(() => {
     fetchGrowth().then(setGrowth).catch(() => setGrowth(new Map()));
+  }, [accounts]);
+  const [orphans, setOrphans] = useState<Map<string, Orphan[]>>(new Map());
+  const loadOrphans = () => fetchOrphans().then(setOrphans).catch(() => undefined);
+  useEffect(() => {
+    void loadOrphans();
   }, [accounts]);
   const handled = useRef(false);
 
@@ -241,6 +290,9 @@ export default function KontenView({
               />
             </div>
             <LoginReminder account={a} onMarked={reload} />
+            {a.status === "active" && (orphans.get(a.id)?.length ?? 0) > 0 && (
+              <OrphanHint account={a} accounts={accounts} files={orphans.get(a.id)!} onDone={() => void loadOrphans()} />
+            )}
             {a.status === "error" && (
               <>
                 <div className="error small">{a.status_message ?? "Fehler"}</div>

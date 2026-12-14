@@ -25,6 +25,7 @@ import { isScrollLocked } from "../lib/scrollLock";
 import { createLogicalFolder, trashFiles, trashLogicalFolder } from "../lib/folders";
 import { formatBytes, formatDateTime } from "../lib/format";
 import { renameItem } from "../lib/google";
+import { supabase } from "../lib/supabase";
 import { warmThumbs } from "../lib/thumbs";
 import { childKey, childPath, validFolderName } from "../lib/naming";
 import { navigate } from "../lib/route";
@@ -1225,7 +1226,7 @@ function FolderGrid({
 }
 
 // Hinweise (Regel 4, 9, 10) – Kennzahlen werden kurz zwischengespeichert
-let insightCache: { at: number; stats: PoolStats; big: BigFolder[] } | null = null;
+let insightCache: { at: number; stats: PoolStats; big: BigFolder[]; orphans?: number } | null = null;
 
 let rebCache: { at: number; insight: Insight | null } | null = null;
 
@@ -1248,7 +1249,13 @@ function useInsights(accounts: Account[]): Insight[] {
             }
             if (n !== null) stats = { ...stats, duplicates: n };
           }
-          insightCache = { at: Date.now(), stats, big };
+          // Dateien ohne Ordner (unsichtbar) – nur die Anzahl
+          const { count: orphans } = await supabase
+            .from("items")
+            .select("drive_id", { count: "exact", head: true })
+            .is("parent_drive_id", null)
+            .eq("is_folder", false);
+          insightCache = { at: Date.now(), stats, big, orphans: orphans ?? 0 };
           setData(insightCache);
         })
         .catch(() => undefined);
@@ -1292,7 +1299,20 @@ function useInsights(accounts: Account[]): Insight[] {
       clearTimeout(t);
     };
   }, [accounts]);
-  return useMemo(() => [...computeInsights(accounts, data?.stats ?? null, data?.big ?? []), ...(reb ? [reb] : [])], [accounts, data, reb]);
+  return useMemo(() => {
+    const orphans: Insight[] = data?.orphans
+      ? [
+          {
+            id: "orphans",
+            level: "warn",
+            title: `${data.orphans.toLocaleString("de-CH")} Dateien ohne Ordner`,
+            text: "Sie belegen Speicher, erscheinen aber nirgends in der App – unter Konten in einen Ordner holen.",
+            action: { kind: "route", to: "konten" },
+          },
+        ]
+      : [];
+    return [...computeInsights(accounts, data?.stats ?? null, data?.big ?? []), ...orphans, ...(reb ? [reb] : [])];
+  }, [accounts, data, reb]);
 }
 
 const INSIGHT_ICON = { crit: "alert", warn: "alert", info: "info" } as const;
