@@ -2,7 +2,7 @@
 // Bevorzugt die Originaldateien – Googles Vorschauen sind neu komprimiert, darin gehen feine Unterschiede
 // im Rauschen unter. Nur wenn das Original zu gross ist oder sich nicht lesen lässt, die grosse Vorschau.
 import { downloadBlob } from "./google";
-import { comparePictures, cropSpots, PIXEL_MAX, THUMB_MAX, type PixelResult, type Spot } from "./pixelVerify";
+import { comparePictures, cropSpots, PIXEL_MAX, SAME_K_THUMB, THUMB_MAX, type PixelResult, type Spot } from "./pixelVerify";
 import { fetchThumbBlobs } from "./thumbSource";
 import type { Item } from "./types";
 
@@ -64,7 +64,7 @@ export async function checkPair(ref: Item, other: Item, signal?: AbortSignal): P
     }
   }
   const [a, b] = await pairBlobs(ref, other, "thumb", signal);
-  return { ...(await comparePictures(a, b, THUMB_MAX, signal)), source: "thumb" };
+  return { ...(await comparePictures(a, b, THUMB_MAX, signal, SAME_K_THUMB)), source: "thumb" };
 }
 
 /** Ausschnitte um die auffälligen Stellen (Vergleichsansicht) – aus denselben Bildern wie die Prüfung */

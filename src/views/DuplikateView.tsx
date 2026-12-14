@@ -46,7 +46,12 @@ const PAGE = 30;
 /** So viele noch nicht geprüfte Fotos werden beim Öffnen von selbst geprüft (mehr nur auf Knopfdruck) */
 const AUTO_SCAN = 400;
 /** Gemerkte Urteile der Bildpunkt-Prüfung (Paar von Prüfsummen → Urteil) */
-const PIXEL_CACHE = "drivepool.look.pixel.v1";
+const PIXEL_CACHE = "drivepool.look.pixel.v2";
+/**
+ * Erste Fassung (Farbe so streng wie Helligkeit): „gleich“, „verschieden“ und mit dem Auge Entschiedenes
+ * gelten weiter, „nicht sicher“ wird mit der neuen Rechnung nochmals geprüft.
+ */
+const PIXEL_CACHE_V1 = "drivepool.look.pixel.v1";
 /** Früherer Feinvergleich (nur Screenshots): „verschieden“ gilt weiter */
 const FINE_CACHE = "drivepool.look.fine";
 
@@ -55,6 +60,12 @@ function readPixelCache(): Map<string, PairCheck> {
   try {
     const old = JSON.parse(localStorage.getItem(FINE_CACHE) ?? "{}") as Record<string, boolean>;
     for (const [k, same] of Object.entries(old)) if (same === false) out.set(k, { v: "different" });
+  } catch {
+    /* ignorieren */
+  }
+  try {
+    const v1 = JSON.parse(localStorage.getItem(PIXEL_CACHE_V1) ?? "{}") as Record<string, PairCheck>;
+    for (const [k, c] of Object.entries(v1)) if (c && typeof c.v === "string" && (c.eye || c.v !== "unsure")) out.set(k, c);
   } catch {
     /* ignorieren */
   }
@@ -72,6 +83,7 @@ function writePixelCache(m: Map<string, PairCheck>) {
     const all = [...m];
     const keep = [...all.filter(([, c]) => c.eye), ...all.filter(([, c]) => !c.eye).slice(-8000)];
     localStorage.setItem(PIXEL_CACHE, JSON.stringify(Object.fromEntries(keep)));
+    localStorage.removeItem(PIXEL_CACHE_V1); // übernommen
   } catch {
     /* ignorieren */
   }

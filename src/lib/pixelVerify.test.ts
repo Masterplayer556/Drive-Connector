@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareRGBA, compareSize, judge, PixelCompare, sameAspect, stripes } from "./pixelVerify";
+import { compareRGBA, compareSize, judge, PixelCompare, SAME_K_THUMB, sameAspect, stripes } from "./pixelVerify";
 
 /** Graues Bild mit leichtem Verlauf (RGBA) */
 function picture(w: number, h: number, f: (x: number, y: number) => number = (x, y) => 90 + ((x + 2 * y) % 40)) {
@@ -66,6 +66,66 @@ describe("Bildpunkt-Vergleich", () => {
     expect(compareRGBA(a, dot(a, W, W - 2, H - 2, 2, 80), W, H).verdict).not.toBe("same");
   });
 
+  /** Farbiges Bild: Rot, Grün und Blau mit eigenem Verlauf */
+  const colored = (() => {
+    const p = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        p[i] = 110 + ((x + 2 * y) % 40);
+        p[i + 1] = 80 + ((2 * x + y) % 30);
+        p[i + 2] = 60 + ((x + y) % 50);
+        p[i + 3] = 255;
+      }
+    return p;
+  })();
+
+  it("Farbrauschen wie bei stark komprimierten Kopien (WhatsApp) → gleich", () => {
+    // Farbe je 4×4-Block verschoben, Helligkeit bleibt: so rauscht die grob gespeicherte Farbe eines JPEG
+    const sign: number[] = [];
+    for (let i = 0; i < Math.ceil(W / 4) * Math.ceil(H / 4); i++) sign.push((Math.imul(i + 1, 2654435761) >>> 15) & 1 ? 1 : -1);
+    const b = colored.slice();
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const d = sign[(y >> 2) * Math.ceil(W / 4) + (x >> 2)];
+        b[i] += 8 * d;
+        b[i + 1] -= 4 * d;
+      }
+    const r = compareRGBA(colored, b, W, H);
+    expect(r.verdict).toBe("same");
+    expect(r.k).toBeLessThan(0.5);
+  });
+
+  it("Stelle in anderer Farbe bei gleicher Helligkeit → nicht gleich", () => {
+    const b = colored.slice();
+    for (let y = 68; y < 72; y++)
+      for (let x = 120; x < 124; x++) {
+        const i = (y * W + x) * 4;
+        b[i] += 40;
+        b[i + 1] -= 20;
+      }
+    const r = compareRGBA(colored, b, W, H);
+    expect(r.verdict).not.toBe("same");
+    expect(r.kc).toBeGreaterThan(8);
+    const [x, y] = r.spots[0];
+    expect(Math.abs(x * W - 122)).toBeLessThan(5);
+    expect(Math.abs(y * H - 70)).toBeLessThan(5);
+  });
+
+  it("über Vorschaubilder strenger", () => {
+    const b = dot(a, W, 120, 70, 2, 24);
+    const loose = new PixelCompare(W, H);
+    loose.add(a, b, 0, H);
+    const strict = new PixelCompare(W, H, SAME_K_THUMB);
+    strict.add(a, b, 0, H);
+    const k = loose.result().k;
+    expect(k).toBeGreaterThan(SAME_K_THUMB);
+    expect(k).toBeLessThan(2.6);
+    expect(loose.result().verdict).toBe("same");
+    expect(strict.result().verdict).toBe("unsure");
+  });
+
   it("heller bearbeitet → verschieden", () => {
     const b = a.map((v, i) => (i % 4 === 3 ? v : v + 6));
     const r = compareRGBA(a, b, W, H);
@@ -106,6 +166,9 @@ describe("Bildpunkt-Vergleich", () => {
     expect(judge(30, 1, 0.2)).toBe("different");
     expect(judge(1, 1, 2)).toBe("unsure");
     expect(judge(1, 1, 4)).toBe("different");
+    expect(judge(1, 1, 0.2, 9)).toBe("unsure"); // Farbe zu weit weg
+    expect(judge(2.3, 1, 0.2)).toBe("same");
+    expect(judge(2.3, 1, 0.2, 0, SAME_K_THUMB)).toBe("unsure");
   });
 
   it("Grösse und Seitenverhältnis", () => {
