@@ -18,6 +18,7 @@ import { useThemeId } from "../lib/useTheme";
 import { offlineFolders } from "../lib/offline";
 import { formatBytes } from "../lib/format";
 
+import { useAiEnabled } from "../ai/flag"; // KI-SUCHE
 const AiSettings = lazy(() => import("../ai/AiSettings")); // KI-SUCHE
 const AiWipeSheet = lazy(() => import("../ai/AiWipeSheet")); // KI-SUCHE
 const OfflineList = lazy(() => import("../components/OfflineSheet").then((m) => ({ default: m.OfflineList })));
@@ -137,6 +138,7 @@ function FaceIdItem({ email }: { email: string }) {
 
 export default function MehrView({ session, accounts }: { session: Session; accounts: Account[] }) {
   const ui = useUI();
+  const ai = useAiEnabled(); // KI-SUCHE
   const [hasMfa, setHasMfa] = useState<boolean | null>(null);
   const [factorId, setFactorId] = useState<string | null>(null);
   const [enroll, setEnroll] = useState<Enroll | null>(null);
@@ -312,6 +314,15 @@ export default function MehrView({ session, accounts }: { session: Session; acco
           sub="Doppelte Fotos finden und aufräumen"
           onClick={() => navigate("duplikate")}
         />
+        {ai && (
+          <Item
+            icon="sparkles"
+            bg="linear-gradient(135deg,#f472b6,#a855f7)"
+            title="Random aufräumen"
+            sub="Fotos aus Random in passende Archiv-Ordner (KI-Vorschläge)"
+            onClick={() => navigate("aufraeumen")}
+          />
+        )}
         <Item
           icon="sparkles"
           bg="linear-gradient(135deg,#34d399,#0ea5e9)"

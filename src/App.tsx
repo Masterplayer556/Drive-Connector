@@ -42,6 +42,7 @@ const DuplikateView = lazy(() => import("./views/DuplikateView"));
 const PapierkorbView = lazy(() => import("./views/PapierkorbView"));
 const FavoritenView = lazy(() => import("./views/FavoritenView"));
 const NeuView = lazy(() => import("./views/NeuView"));
+const RandomCleanupView = lazy(() => import("./ai/RandomCleanupView")); // KI-SUCHE
 const StatistikView = lazy(() => import("./views/StatistikView"));
 const RegalView = lazy(() => import("./views/RegalView"));
 const LinksView = lazy(() => import("./views/LinksView"));
@@ -235,6 +236,7 @@ function Shell() {
     "papierkorb",
     "favoriten",
     "neu",
+    "aufraeumen",
     "statistik",
     "links",
     "geteilt",
@@ -319,6 +321,7 @@ function Shell() {
               <FavoritenView accounts={accounts} />
             )}
             {route.name === "neu" && <NeuView accounts={accounts} />}
+            {route.name === "aufraeumen" && <RandomCleanupView accounts={accounts} />}
             {route.name === "statistik" && (
               <StatistikView accounts={accounts} />
             )}
