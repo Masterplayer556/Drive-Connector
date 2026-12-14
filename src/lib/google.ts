@@ -290,8 +290,8 @@ export function answerVideoTokenRequests() {
 }
 
 /** Ganzes Foto als Blob (für die Grossansicht, falls die Vorschau fehlt). */
-export async function downloadBlob(accountId: string, id: string): Promise<Blob> {
-  const res = await authedFetch(accountId, `${DRIVE}/files/${encodeURIComponent(id)}?alt=media`);
+export async function downloadBlob(accountId: string, id: string, signal?: AbortSignal): Promise<Blob> {
+  const res = await authedFetch(accountId, `${DRIVE}/files/${encodeURIComponent(id)}?alt=media`, signal ? { signal } : {});
   if (!res.ok) throw await googleError(res);
   return res.blob();
 }

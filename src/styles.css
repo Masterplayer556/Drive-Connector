@@ -8205,3 +8205,62 @@ html[data-overlay="sheet"],
 html[data-overlay="sheet"] body {
   background: rgb(var(--surface-rgb));
 }
+
+/* ---------- Duplikate: Bildpunkt-Prüfung ---------- */
+.dup-check {
+  font-weight: 700;
+}
+.dup-check.same {
+  color: var(--green);
+}
+.dup-check.unsure {
+  color: var(--amber);
+}
+.dup-check.pending {
+  color: var(--faint);
+  font-weight: 500;
+}
+.pixel-pair {
+  padding: 12px;
+}
+.pixel-heads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pixel-heads .link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.pixel-crops {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pixel-crops img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: rgba(var(--tint-rgb), 0.08);
+}
+.pixel-crops.whole img {
+  aspect-ratio: auto;
+  object-fit: contain;
+  max-height: 46vh;
+}
+.dup-verdict {
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+}
+.dup-verdict.same {
+  color: var(--green);
+}
+.dup-verdict.pending {
+  color: var(--faint);
+  font-weight: 500;
+}

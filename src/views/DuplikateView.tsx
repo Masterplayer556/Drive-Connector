@@ -19,8 +19,9 @@ import {
 } from "../lib/db";
 import { formatBytes } from "../lib/format";
 import { trashItem } from "../lib/google";
-import { fineFor, lookCount, lookGroups, lookMissingCount, scanLook, syncLook, type ScanProgress } from "../lib/lookScan";
-import { applyFine, fineTodo } from "../lib/lookVerify";
+import { lookCount, lookGroups, lookMissingCount, scanLook, syncLook, type ScanProgress } from "../lib/lookScan";
+import { applyPixel, pairKey, pixelTodo, verified, type PairCheck, type PairStatus } from "../lib/lookVerify";
+import { checkPair } from "../lib/pixelRun";
 import { DRIVE_PARALLEL, mapPool } from "../lib/pool";
 import { navigate } from "../lib/route";
 import { accountColor } from "../lib/theme";
@@ -30,25 +31,47 @@ import { AUTO_ROOT } from "./AutoUploadSheet";
 import { useKeepAwake } from "../lib/wakelock";
 
 const Viewer = lazy(() => import("../components/Viewer"));
+const PixelSheet = lazy(() => import("../components/PixelSheet"));
+
+/** Stand der Bildpunkt-Prüfung je Foto (Vergleichsbild = das beste, bleibt vorausgewählt) */
+const CHECK_LABEL: Record<PairStatus, string> = {
+  ref: "Bestes · ",
+  same: "✓ gleich · ",
+  unsure: "? nicht sicher · ",
+  pending: "… wird geprüft · ",
+};
 
 /** So viele Gruppen kommen pro „Weitere anzeigen“ dazu (gezeichnet werden ohnehin nur die nahe am Bildschirm) */
 const PAGE = 30;
 /** So viele noch nicht geprüfte Fotos werden beim Öffnen von selbst geprüft (mehr nur auf Knopfdruck) */
 const AUTO_SCAN = 400;
+/** Gemerkte Urteile der Bildpunkt-Prüfung (Paar von Prüfsummen → Urteil) */
+const PIXEL_CACHE = "drivepool.look.pixel.v1";
+/** Früherer Feinvergleich (nur Screenshots): „verschieden“ gilt weiter */
 const FINE_CACHE = "drivepool.look.fine";
 
-/** Gemerkte Urteile der Feinprüfung (Paar von Prüfsummen → gleich?) */
-function readFineCache(): Map<string, boolean> {
+function readPixelCache(): Map<string, PairCheck> {
+  const out = new Map<string, PairCheck>();
   try {
-    return new Map(Object.entries(JSON.parse(localStorage.getItem(FINE_CACHE) ?? "{}") as Record<string, boolean>));
+    const old = JSON.parse(localStorage.getItem(FINE_CACHE) ?? "{}") as Record<string, boolean>;
+    for (const [k, same] of Object.entries(old)) if (same === false) out.set(k, { v: "different" });
   } catch {
-    return new Map();
+    /* ignorieren */
   }
-}
-function writeFineCache(m: Map<string, boolean>) {
   try {
-    // Nur die neuesten behalten (Map behält die Reihenfolge des Eintragens)
-    localStorage.setItem(FINE_CACHE, JSON.stringify(Object.fromEntries([...m].slice(-5000))));
+    const saved = JSON.parse(localStorage.getItem(PIXEL_CACHE) ?? "{}") as Record<string, PairCheck>;
+    for (const [k, c] of Object.entries(saved)) if (c && typeof c.v === "string") out.set(k, c);
+  } catch {
+    /* ignorieren */
+  }
+  return out;
+}
+function writePixelCache(m: Map<string, PairCheck>) {
+  try {
+    // Nur die neuesten behalten (Map behält die Reihenfolge des Eintragens); mit dem Auge entschiedene immer
+    const all = [...m];
+    const keep = [...all.filter(([, c]) => c.eye), ...all.filter(([, c]) => !c.eye).slice(-8000)];
+    localStorage.setItem(PIXEL_CACHE, JSON.stringify(Object.fromEntries(keep)));
   } catch {
     /* ignorieren */
   }
@@ -63,8 +86,8 @@ interface Group {
   ignored: boolean;
   /** Sieht gleich aus, ist aber nicht dieselbe Datei */
   look: boolean;
-  /** Screenshot/Grafik, die sich nicht genau vergleichen liess → keine Vorauswahl */
-  unsure?: boolean;
+  /** Bildpunkt-Prüfung je Prüfsumme (nur „sieht gleich aus“): nur „ref“/„same“ darf vorausgewählt werden */
+  status?: Record<string, PairStatus>;
 }
 
 /** Standard: das Foto in einem selbst sortierten Ordner behalten (nicht in der automatischen Ablage). */
@@ -106,10 +129,16 @@ function cardEstimate(g: Group): number {
 function defaults(groups: Group[]): Record<string, string[]> {
   return Object.fromEntries(
     groups.map((g) => {
-      if (g.unsure) return [g.id, []]; // nicht sicher gleich → selbst vergleichen und antippen
       const s = suggest(g);
       const k = g.look ? key([...g.items].sort(qualityFirst)[0]) : defaultKeep(g.items);
-      return [g.id, s.size ? [...s] : g.items.map(key).filter((i) => i !== k)];
+      const rm = s.size ? [...s] : g.items.map(key).filter((i) => i !== k);
+      if (!g.look) return [g.id, rm];
+      // Gleich aussehend: nur, was Bildpunkt für Bildpunkt gleich ist – und davon bleibt mindestens eines
+      const ok = g.items.filter((i) => verified(g.status?.[i.md5!]));
+      const sure = rm.filter((k2) => ok.some((i) => key(i) === k2));
+      const kept = ok.filter((i) => !sure.includes(key(i)));
+      if (!kept.length && ok.length) return [g.id, sure.filter((k2) => k2 !== key([...ok].sort(qualityFirst)[0]))];
+      return [g.id, sure];
     }),
   );
 }
@@ -142,8 +171,10 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
   /** count = auf diesem Gerät bekannte Abbilder, missing = Fotos im Pool ohne Abbild (null = noch unbekannt) */
   const [lookInfo, setLookInfo] = useState<{ count: number; missing: number | null }>({ count: 0, missing: null });
   const [scan, setScan] = useState<ScanProgress | null>(null);
-  /** Screenshots werden gerade genauer verglichen */
-  const [fining, setFining] = useState(0);
+  /** Bildpunkt-Prüfung läuft: so viele Paare fertig / insgesamt */
+  const [checking, setChecking] = useState<{ done: number; total: number } | null>(null);
+  /** Paar mit dem Auge vergleichen (nicht sicher) */
+  const [comparing, setComparing] = useState<Group | null>(null);
   const abort = useRef<AbortController | null>(null);
   /** Ansicht noch offen? Nach dem Verlassen startet nichts Neues mehr (Prüfen, Feinvergleich) */
   const alive = useRef(false);
@@ -193,6 +224,43 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
     return run;
   };
 
+  // Bildpunkt-Prüfung: Gruppen aus den Abbildern (roh), gemerkte Urteile, Urteile nur für diese Sitzung
+  const rawLooks = useRef<Item[][]>([]);
+  const lookIgnores = useRef<Map<string, string[]>>(new Map());
+  const pixelCache = useRef<Map<string, PairCheck> | null>(null);
+  /** Liess sich nicht laden → in dieser Sitzung „nicht sicher“ (beim nächsten Öffnen nochmals) */
+  const failed = useRef(new Map<string, PairCheck>());
+  /** Stand je Gruppe, für den die Vorauswahl gesetzt wurde – sonst würde jedes Neuzeichnen Angetipptes zurücksetzen */
+  const applied = useRef(new Map<string, string>());
+  const cacheNow = () => {
+    pixelCache.current ??= readPixelCache();
+    return failed.current.size ? new Map([...pixelCache.current, ...failed.current]) : pixelCache.current;
+  };
+
+  /** Gruppen mit dem aktuellen Stand der Prüfung zeigen */
+  const renderLooks = () => {
+    if (!alive.current) return;
+    const ignores = lookIgnores.current;
+    const g = applyPixel(rawLooks.current, cacheNow())
+      .map((c): Group => {
+        const id = lookKey(c.items.map((i) => i.md5!));
+        const ig = ignores.get(id);
+        return {
+          id,
+          items: c.items,
+          total: c.items.length,
+          look: true,
+          status: c.status,
+          ignored: !!ig && sameList([...ig].sort(), folderKeys(c.items)),
+        };
+      })
+      .sort((a, b) => sizeOf(b) - sizeOf(a));
+    setLooks(g);
+    const changed = g.filter((x) => applied.current.get(x.id) !== JSON.stringify(x.status));
+    for (const x of changed) applied.current.set(x.id, JSON.stringify(x.status));
+    if (changed.length) setRemove((r) => ({ ...r, ...defaults(changed) }));
+  };
+
   /** Gruppen gleich aussehender Fotos aus den Abbildern auf diesem Gerät (ohne Netz bis auf die Fundstellen). */
   const loadLooksOnce = async () => {
     if (!alive.current) return;
@@ -200,7 +268,10 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
     const count = await lookCount();
     if (!alive.current) return;
     setLookInfo((i) => ({ ...i, count }));
-    if (!sets.length) return setLooks([]);
+    if (!sets.length) {
+      rawLooks.current = [];
+      return setLooks([]);
+    }
     const [items, ignores] = await Promise.all([fetchItemsByMd5(sets.flat()), fetchLookIgnores()]);
     if (!alive.current) return;
     const byMd5 = new Map<string, Item[]>();
@@ -209,44 +280,67 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
     const raw = sets
       .map((set) => set.flatMap((m) => byMd5.get(m) ?? []).sort((a, b) => (a.path ?? "").localeCompare(b.path ?? "")))
       .filter((its) => new Set(its.map((i) => i.md5)).size >= 2);
-    const build = (checked: ReturnType<typeof applyFine>) =>
-      checked
-        .filter((c): c is NonNullable<typeof c> => !!c)
-        .map((c): Group => {
-          const id = lookKey(c.items.map((i) => i.md5!));
-          const ig = ignores.get(id);
-          return {
-            id,
-            items: c.items,
-            total: c.items.length,
-            look: true,
-            unsure: c.unsure,
-            ignored: !!ig && sameList([...ig].sort(), folderKeys(c.items)),
-          };
-        })
-        .sort((a, b) => sizeOf(b) - sizeOf(a));
-    const show = (g: Group[]) => {
-      if (!alive.current) return;
-      setLooks(g);
-      setRemove((r) => ({ ...r, ...defaults(g) }));
-    };
-    // Screenshots/Grafiken genauer vergleichen – bis dahin nur zeigen, was schon entschieden ist
-    const cache = readFineCache();
-    const todo = fineTodo(raw, cache);
-    if (!todo.length) return show(build(applyFine(raw, new Map(), cache)));
-    const pending = new Set(todo.map((i) => i.md5));
-    show(build(applyFine(raw.filter((its) => !its.some((i) => pending.has(i.md5))), new Map(), cache)));
-    setFining((n) => n + 1);
+    // Zuerst prüfen, was oben vorgeschlagen wird (Kopien im selben Ordner)
+    rawLooks.current = [
+      ...raw.filter((its) => suggestRemoval(its, qualityFirst).size),
+      ...raw.filter((its) => !suggestRemoval(its, qualityFirst).size),
+    ];
+    lookIgnores.current = ignores;
+    renderLooks();
+    void verifyLooks();
+  };
+
+  /**
+   * Bildpunkt-Prüfung im Hintergrund: ein Paar nach dem anderen, Ergebnis sofort sichtbar. Nimmt bei jedem
+   * Schritt den neuesten Stand der Gruppen (nach Löschen, Neuladen …); beim Verlassen wird abgebrochen.
+   */
+  const verifying = useRef(false);
+  const verifyLooks = async () => {
+    if (verifying.current || !alive.current) return;
+    verifying.current = true;
+    const signal = life.current?.signal;
+    let done = 0;
+    let shown = Date.now();
     try {
-      const signal = life.current?.signal;
-      const fine = await fineFor(todo, signal);
-      if (signal?.aborted || !alive.current) return;
-      const checked = applyFine(raw, fine, cache);
-      writeFineCache(cache);
-      show(build(checked));
+      for (;;) {
+        if (!alive.current || signal?.aborted) break;
+        const todo = pixelTodo(rawLooks.current, cacheNow());
+        if (!todo.length) break;
+        setChecking({ done, total: done + todo.length });
+        const { key: k, ref, other } = todo[0];
+        try {
+          const r = await checkPair(ref, other, signal);
+          pixelCache.current!.set(k, r.verdict === "unsure" ? { v: r.verdict, p: r.spots } : { v: r.verdict });
+        } catch {
+          if (signal?.aborted) break;
+          failed.current.set(k, { v: "unsure" });
+        }
+        done++;
+        if (Date.now() - shown > 1200) {
+          shown = Date.now();
+          writePixelCache(pixelCache.current!);
+          renderLooks();
+        }
+      }
     } finally {
-      setFining((n) => n - 1);
+      verifying.current = false;
+      if (pixelCache.current) writePixelCache(pixelCache.current);
+      if (alive.current) {
+        setChecking(null);
+        renderLooks();
+      }
     }
+  };
+
+  /** Mit dem Auge entschieden (Vergleichsansicht): gleich → darf weg, verschieden → raus aus der Gruppe */
+  const decide = (refMd5: string, otherMd5: string, same: boolean) => {
+    const k = pairKey(refMd5, otherMd5);
+    cacheNow();
+    const prev = pixelCache.current!.get(k) ?? failed.current.get(k);
+    pixelCache.current!.set(k, { v: same ? "same" : "different", p: prev?.p, eye: true });
+    failed.current.delete(k);
+    writePixelCache(pixelCache.current!);
+    renderLooks();
   };
 
   /** Fotos prüfen, die noch kein Abbild haben (egal wie alt – der Server weiss, welche fehlen). */
@@ -437,7 +531,12 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
 
   const groupCard = (g: Group, gi: number) => {
     const rm = remove[g.id] ?? [];
-    const one = g.total >= 3 && rm.length !== 1;
+    const st = g.status;
+    const count = (v: PairStatus) => (st ? Object.values(st).filter((x) => x === v).length : 0);
+    const unsure = count("unsure");
+    const pending = count("pending");
+    // „Nur 1 entfernen“ wählt selbst aus – bei gleich aussehenden nur, wenn alle geprüft gleich sind
+    const one = g.total >= 3 && rm.length !== 1 && (!g.look || (!unsure && !pending));
     // Nur Karten nahe am Bildschirm werden gezeichnet (Windowed) – sonst ein leerer Platzhalter
     return (
       <Windowed key={g.id} estimate={cardEstimate(g)} style={{ ["--i" as string]: gi }}>
@@ -446,7 +545,6 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
             <span className="muted">
               {g.total}×{g.look ? " · sieht gleich aus" : ` · ${formatBytes(g.items[0]?.size)}`}
               {g.items.some(inRandom) && " · Random"}
-              {g.unsure && " · nicht sicher, bitte vergleichen"}
             </span>
             <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
               {(g.look || distinctFolders(g)) && (
@@ -463,6 +561,16 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
               </button>
             </span>
           </div>
+          {g.look && !g.ignored && !unsure && (
+            <span className={`small dup-verdict ${pending ? "pending" : "same"}`}>
+              {pending ? "Wird Pixel für Pixel geprüft …" : "✓ Pixel für Pixel gleich"}
+            </span>
+          )}
+          {g.look && !g.ignored && unsure > 0 && (
+            <button className="link small dup-one" onClick={() => setComparing(g)}>
+              {unsure === 1 ? "1 Foto" : `${unsure} Fotos`} nicht sicher gleich – Unterschied ansehen
+            </button>
+          )}
           {one && (
             <button className="link small dup-one" onClick={() => setRemove((r) => ({ ...r, [g.id]: [pickOne(g.items, preferOf(g))] }))}>
               Nur 1 entfernen, {g.total - 1} behalten
@@ -482,6 +590,7 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
                       <span className="dup-path-text">
                         <span className="dup-folder">{breakable(folderOf(it))}</span>
                         <span className="dup-file">
+                          {g.look && st?.[it.md5!] && <span className={`dup-check ${st[it.md5!]}`}>{CHECK_LABEL[st[it.md5!]]}</span>}
                           {g.look && `${it.width && it.height ? `${it.width}×${it.height} · ` : ""}${formatBytes(it.size)} · `}
                           {it.name}
                         </span>
@@ -542,16 +651,16 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
         <>
           <p className="muted small pad">
             {lookFocus.length > 0
-              ? "Gleiches Bild, aber andere Datei (z. B. neu gespeichert oder andere Auflösung). Vorausgewählt bleibt das beste: höchste Auflösung, dann Originalformat – mit dem Auge kannst du die Fotos gross vergleichen. Screenshots werden zusätzlich genau verglichen. "
+              ? "Gleiches Bild, aber andere Datei (z. B. neu gespeichert oder andere Auflösung). Jedes Foto wird mit dem besten Bildpunkt für Bildpunkt verglichen – vorausgewählt wird nur, was dabei gleich ist. Ist ein Foto nicht sicher gleich, zeigt „Unterschied ansehen“ die Stellen, an denen es sich unterscheidet. "
               : lookInfo.count > 0
                 ? "Keine gleich aussehenden Fotos im selben Ordner. "
                 : ""}
             {lookInfo.count > 0 && `${scanned} Fotos geprüft.`}
-            {fining > 0 && " Screenshots werden genau verglichen …"}
+            {checking && ` Pixel für Pixel geprüft: ${checking.done.toLocaleString("de-CH")} von ${checking.total.toLocaleString("de-CH")} …`}
           </p>
           {lookFocus.length > 0 && (
             <div className="stack pad" style={{ marginTop: 10 }}>
-              <button className="btn danger block" disabled={!lookRemoving.length || fining > 0} onClick={cleanAllLooks}>
+              <button className="btn danger block" disabled={!lookRemoving.length} onClick={cleanAllLooks}>
                 <Icon name="trash" size={18} /> Alle löschen ({lookRemoving.length} · {formatBytes(lookWasted)})
               </button>
             </div>
@@ -705,6 +814,18 @@ export default function DuplikateView({ accounts }: { accounts: Account[] }) {
           {OthersList()}
           {IgnoredList()}
         </>
+      )}
+      {comparing && (
+        <Suspense fallback={null}>
+          <PixelSheet
+            group={comparing}
+            status={comparing.status ?? {}}
+            spots={(a, b) => cacheNow().get(pairKey(a, b))?.p ?? []}
+            onDecide={decide}
+            onView={(it) => openViewer(comparing, it)}
+            onClose={() => setComparing(null)}
+          />
+        </Suspense>
       )}
       {viewing && viewing.items[viewing.index] && (
         <Suspense fallback={null}>
