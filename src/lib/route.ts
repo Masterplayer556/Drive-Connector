@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
-export type RouteName = "drive" | "konten" | "protokoll" | "mehr" | "einrichtung" | "duplikate" | "papierkorb" | "favoriten" | "statistik" | "links" | "regal" | "design" | "pruefung" | "platz" | "aufzaehlung" | "geteilt" | "neu" | "aufraeumen";
+export type RouteName = "drive" | "konten" | "protokoll" | "mehr" | "einrichtung" | "duplikate" | "papierkorb" | "favoriten" | "statistik" | "links" | "regal" | "design" | "pruefung" | "platz" | "aufzaehlung" | "neu" | "aufraeumen";
 
 export interface Route {
   name: RouteName;
   params: URLSearchParams;
 }
 
-const NAMES: RouteName[] = ["drive", "konten", "protokoll", "mehr", "einrichtung", "duplikate", "papierkorb", "favoriten", "statistik", "links", "regal", "design", "pruefung", "platz", "aufzaehlung", "geteilt", "neu", "aufraeumen"];
+const NAMES: RouteName[] = ["drive", "konten", "protokoll", "mehr", "einrichtung", "duplikate", "papierkorb", "favoriten", "statistik", "links", "regal", "design", "pruefung", "platz", "aufzaehlung", "neu", "aufraeumen"];
 
 function parse(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
