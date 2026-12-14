@@ -8,6 +8,8 @@ import { embedConcepts, embedText } from "./engine";
 import { conceptVocabulary, nameWords } from "./dict";
 import { expandNameKeys, FOLDER_KEY, folderKey, isFolderKey, learnedNames, prototypeOf, rankByName } from "./names";
 import { inFolder, inRange, parseQuery, type TimeRange } from "./query";
+import { folderPrototypes, groupSuggestions, randomPhotos, type CleanupGroup } from "./cleanup";
+import { inRandom } from "../lib/duplicates";
 import { frequentConcepts, pickCards, sample, type Term } from "./train";
 import { allTags, inheritsTag, loadFolderTags, loadTags, markerColor, tagHits, tagKey } from "../lib/tags";
 import { applyFeedback, fuse, rank, scoreAll, spread, type Adjust, type Hit } from "./rank";
@@ -530,4 +532,15 @@ async function tagExamples(text: string, items: Map<string, Item>): Promise<{ na
       return { name: low, label: h.tag, keys };
     })
     .filter((t) => t.keys.length);
+}
+
+/**
+ * „Random aufräumen“: gelernte Fotos direkt in „Random“, gruppiert nach dem Archiv-Ordner, zu dem sie am
+ * besten passen (siehe cleanup.ts). `waiting` = Fotos in Random, die noch nicht gelernt sind.
+ */
+export async function randomCleanup(): Promise<{ groups: CleanupGroup[]; waiting: number }> {
+  const [all, items] = await Promise.all([loadVectors(), catalog(true)]);
+  const photos = randomPhotos(items, all);
+  const waiting = [...items].filter(([k, it]) => inRandom(it) && !all.has(k) && !it.mime_type?.startsWith("video/")).length;
+  return { groups: groupSuggestions(photos, all, folderPrototypes(items, all)), waiting };
 }
