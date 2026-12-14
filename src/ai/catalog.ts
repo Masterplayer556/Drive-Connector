@@ -6,7 +6,7 @@ import { fetchThumbBlobs } from "../lib/thumbSource";
 import type { Item } from "../lib/types";
 import { itemKey } from "./store";
 
-const COLS = "account_id,drive_id,name,is_folder,mime_type,parent_drive_id,size,md5,taken_at,description,path,parent_key";
+const COLS = "account_id,drive_id,name,is_folder,mime_type,parent_drive_id,size,md5,taken_at,created_time,description,path,parent_key";
 const PAGE = 1000;
 const FRESH_MS = 10 * 60_000;
 

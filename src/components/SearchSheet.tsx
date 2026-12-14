@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { searchItems, searchTextInPhotos } from "../lib/db";
+import { fetchItemsBetween, searchItems, searchTextInPhotos } from "../lib/db";
+import { inRange, parseWhen } from "../ai/query";
 import { allTags, taggedItems, tagHits, useTags } from "../lib/tags";
 import { TagDots } from "./TagDots";
 import { SelectCheck, SelectionBar, SelectToggle, useSelection } from "./Selection";
@@ -14,6 +15,17 @@ const Viewer = lazy(() => import("./Viewer"));
 const AiSearchResults = lazy(() => import("../ai/AiSearchResults")); // KI-SUCHE
 
 /** Suche über alle Konten (#8): Ordner und Fotos nach Name oder Pfad, mit KI oder nach Text im Bild. */
+/**
+ * Namenssuche mit Zeitfilter: „Tafel gestern“, „März 2025“, „Z: 3.2.–10.2.“ (siehe parseWhen). Ohne weiteren
+ * Text kommen alle Fotos aus dem Zeitraum.
+ */
+async function nameSearch(term: string): Promise<Item[]> {
+  const { rest, when } = parseWhen(term);
+  if (!when) return searchItems(term);
+  if (rest.length < 2) return fetchItemsBetween(when.from, when.to);
+  return (await searchItems(rest, 500)).filter((it) => it.is_folder || inRange(it, when));
+}
+
 export default function SearchSheet({
   accounts,
   onOpenPath,
@@ -88,7 +100,7 @@ export default function SearchSheet({
           ? taggedItems(tagQuery)
           : nameQuery
             ? import("../ai/search").then((m) => m.namedItems(nameQuery))
-            : searchItems(term)
+            : nameSearch(term)
       )
         .then((r) => n === seq.current && setResults(r))
         .catch((e) => {

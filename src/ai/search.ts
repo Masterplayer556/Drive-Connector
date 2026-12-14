@@ -7,7 +7,7 @@ import { aiModel, kombi } from "./flag";
 import { embedConcepts, embedText } from "./engine";
 import { conceptVocabulary, nameWords } from "./dict";
 import { expandNameKeys, FOLDER_KEY, folderKey, isFolderKey, learnedNames, prototypeOf, rankByName } from "./names";
-import { inFolder, parseQuery } from "./query";
+import { inFolder, inRange, parseQuery, type TimeRange } from "./query";
 import { frequentConcepts, pickCards, sample, type Term } from "./train";
 import { allTags, inheritsTag, loadFolderTags, loadTags, markerColor, tagHits, tagKey } from "../lib/tags";
 import { applyFeedback, fuse, rank, scoreAll, spread, type Adjust, type Hit } from "./rank";
@@ -25,6 +25,8 @@ export interface AiResult {
   /** Filter aus dem Suchtext („O: Ferien“, „Video“, „#Tag“) */
   folder: string | null;
   video: boolean;
+  /** Zeitraum aus dem Suchtext („gestern“, „März 2025“), sonst null */
+  when: TimeRange | null;
   tag: string | null;
   /** Nur gefiltert, ohne Beschreibung → neueste zuerst, keine 👍/👎 */
   filterOnly: boolean;
@@ -124,7 +126,7 @@ export const privateAccounts = (accounts: { id: string; role: string }[], keep?:
   new Set(accounts.filter((a) => (a.role === "privat" || a.role === "claude") && a.role !== keep).map((a) => a.id));
 
 export async function aiSearch(query: string, { exclude }: { exclude?: Set<string> } = {}): Promise<AiResult> {
-  const { text, folder, video, tag } = parseQuery(query);
+  const { text, folder, video, tag, when } = parseQuery(query);
   // Bisherige Bewertungen wirken immer – der Schalter in den Einstellungen blendet nur die 👍/👎-Knöpfe aus
   const [all, fb, items] = await Promise.all([loadVectors(), feedback ?? allFeedback().catch(() => []), catalog()]);
   feedback = fb;
@@ -133,17 +135,18 @@ export async function aiSearch(query: string, { exclude }: { exclude?: Set<strin
   const [tagged, tagFolders] = tag ? await Promise.all([loadTags(), loadFolderTags()]) : [null, []];
   const hasTag = (it: Item) =>
     !tag || (tagged?.get(tagKey(it)) ?? []).some((t) => t.toLowerCase() === tag.toLowerCase()) || inheritsTag(it.path, tag, tagFolders);
-  const allowed = (it: Item) => (!folder || inFolder(it.path, folder)) && (!video || !!it.mime_type?.startsWith("video/")) && hasTag(it);
+  const allowed = (it: Item) =>
+    (!folder || inFolder(it.path, folder)) && (!video || !!it.mime_type?.startsWith("video/")) && hasTag(it) && (!when || inRange(it, when));
   let map = without(all, exclude);
-  if (folder || video || tag) map = new Map([...map].filter(([k]) => { const it = items.get(k); return !!it && allowed(it); }));
-  const base = { folder, video, tag, votes: new Map<string, 1 | -1>(), names: [] as AiResult["names"], tagHelp: [] as AiResult["tagHelp"] };
+  if (folder || video || tag || when) map = new Map([...map].filter(([k]) => { const it = items.get(k); return !!it && allowed(it); }));
+  const base = { folder, video, tag, when, votes: new Map<string, 1 | -1>(), names: [] as AiResult["names"], tagHelp: [] as AiResult["tagHelp"] };
 
   // Nur Filter, keine Beschreibung → alle passenden Fotos/Videos, neueste zuerst (auch noch nicht gelernte)
   if (!text) {
     const hidden = exclude ?? new Set<string>();
     const list = [...items.values()]
       .filter((it) => allowed(it) && !hidden.has(it.account_id))
-      .sort((a, b) => (b.taken_at ?? "").localeCompare(a.taken_at ?? ""));
+      .sort((a, b) => (b.taken_at ?? b.created_time ?? "").localeCompare(a.taken_at ?? a.created_time ?? ""));
     return { ...base, items: list.slice(0, 60), english: "", indexed: list.length, q: new Float32Array(0), filterOnly: true };
   }
 
