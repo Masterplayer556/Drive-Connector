@@ -245,10 +245,30 @@ async function currentPath(admin: SupabaseClient, t: Task, cache: Map<string, st
   return path;
 }
 
+/** Tags des Quellordners auch an den Ordner im Zielkonto hängen (vorhandene bleiben). */
+async function copyFolderTags(admin: SupabaseClient, t: Task, dstFolder: string) {
+  const { data } = await admin
+    .from("item_tags")
+    .select("tag")
+    .eq("owner_id", t.owner_id)
+    .eq("account_id", t.src_account)
+    .eq("drive_id", t.src_folder);
+  if (!data?.length) return;
+  const rows = data.map((r) => ({ owner_id: t.owner_id, account_id: t.dst_account, drive_id: dstFolder, tag: r.tag }));
+  const { error } = await admin.from("item_tags").upsert(rows, { onConflict: "owner_id,account_id,drive_id,tag", ignoreDuplicates: true });
+  if (error) console.error("Ordner-Tags mitnehmen", t.src_folder, error.message);
+}
+
 async function moveOne(
   admin: SupabaseClient,
   t: Task,
-  ctx: { emails: Map<string, string>; shared: Set<string>; folders: FolderMaker; paths: Map<string, string> },
+  ctx: {
+    emails: Map<string, string>;
+    shared: Set<string>;
+    folders: FolderMaker;
+    paths: Map<string, string>;
+    tagged: Set<string>;
+  },
 ) {
   const path = await currentPath(admin, t, ctx.paths);
   const src = (await getAccessToken(admin, t.src_account)).token;
@@ -291,6 +311,12 @@ async function moveOne(
 
   // 2. Serverseitige Kopie im Zielkonto – gibt es sie schon (abgebrochener Lauf), wird sie wiederverwendet
   const parent = await ctx.folders.ensure(t.dst_account, t.owner_id, dst, path);
+  // Ordner-Tags gelten für den ganzen Ordner – auch der neue Teil im Zielkonto bekommt sie (einmal pro Ordner)
+  const tagKey = `${t.src_folder}>${parent}`;
+  if (!ctx.tagged.has(tagKey)) {
+    await copyFolderTags(admin, t, parent);
+    ctx.tagged.add(tagKey);
+  }
   type Copy = { id: string; md5Checksum?: string; size?: string; mimeType?: string };
   const q = sameNameQuery(parent, t.name);
   const existing = t.md5
@@ -434,6 +460,8 @@ async function cleanup(admin: SupabaseClient, planId: string, emails: Map<string
           body: JSON.stringify({ trashed: true }),
         });
         await admin.from("items").delete().eq("account_id", r.src_account).eq("drive_id", r.src_folder);
+        // Seine Tags hängen schon am Ordner im Zielkonto (copyFolderTags) – hier nur noch verwaist
+        await admin.from("item_tags").delete().eq("account_id", r.src_account).eq("drive_id", r.src_folder);
       }
     } catch (e) {
       console.error("Aufräumen", r.src_folder, e);
@@ -454,7 +482,7 @@ export async function runRebalance(admin: SupabaseClient, ownerId: string, deadl
     .order("created_at");
   const { data: accs } = await admin.from("accounts").select("id, email").eq("owner_id", ownerId);
   const emails = new Map((accs ?? []).map((a) => [a.id as string, a.email as string]));
-  const ctx = { emails, shared: new Set<string>(), folders: new FolderMaker(admin), paths: new Map<string, string>() };
+  const ctx = { emails, shared: new Set<string>(), folders: new FolderMaker(admin), paths: new Map<string, string>(), tagged: new Set<string>() };
   const summary: { plan_id: string; total: number; done: number; failed: number; status: string }[] = [];
 
   for (const plan of plans ?? []) {
